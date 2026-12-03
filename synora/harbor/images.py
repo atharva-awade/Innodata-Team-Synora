@@ -44,7 +44,8 @@ class BuildProxy:
                 f'ENV HTTPS_PROXY="{self.url}" https_proxy="{self.url}" \\',
                 f'    NO_PROXY="{self.no_proxy}" no_proxy="{self.no_proxy}" \\',
                 f"    GIT_SSL_CAINFO={_CA_IN_IMAGE} PIP_CERT={_CA_IN_IMAGE} \\",
-                f"    SSL_CERT_FILE={_CA_IN_IMAGE} REQUESTS_CA_BUNDLE={_CA_IN_IMAGE}",
+                f"    SSL_CERT_FILE={_CA_IN_IMAGE} REQUESTS_CA_BUNDLE={_CA_IN_IMAGE} \\",
+                f"    CURL_CA_BUNDLE={_CA_IN_IMAGE}",
             ]
         )
         lines = dockerfile.splitlines()
