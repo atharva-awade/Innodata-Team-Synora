@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Literal
 
@@ -27,6 +28,12 @@ from synora.paths import EVIDENCE
 from synora.target import CLICK, Target
 
 Tier = Literal["easy", "medium", "hard", "frontier", "unrated"]
+
+# Gemini CLI release the solver installs in the task container. Later releases abort
+# when the server asks for more than a 30 second wait, which a free-tier key's
+# per-minute token limit does within the first minute of an attempt; this one waits
+# out the server's own retry delay. SYNORA_GEMINI_CLI_VERSION overrides it.
+GEMINI_CLI_VERSION = "0.45.3"
 
 # An attempt whose agent died talking to the model API (overload, quota) says nothing
 # about the task, so it is kept as evidence but not graded.
@@ -65,6 +72,7 @@ class SolverRun(BaseModel):
 
 class Difficulty(BaseModel):
     task: str
+    agent: str = "gemini-cli"
     runs: list[SolverRun]
     tier: Tier
     clause_failure: dict[str, float]
@@ -129,6 +137,8 @@ def tier_of(runs: list[SolverRun]) -> Tier:
         return "easy"
     if fast.solved or (strong.graded and strong.solved == len(strong.graded)):
         return "medium"
+    if not strong.graded:
+        return "unrated"  # the fast model failed and the strong one never finished
     if strong.solved or strong.mean >= 0.5:
         return "hard"
     return "frontier"
@@ -152,7 +162,14 @@ def assess(
     attempts: int = 3,
     target: Target = CLICK,
     ledger: Ledger | None = None,
+    concurrent: int = 1,
 ) -> Difficulty:
+    """Grade a task by how often a blind agent solves it.
+
+    Attempts run one at a time by default: a free-tier key allows about 15 requests
+    and 250k input tokens a minute, which two agents in parallel overrun within a
+    minute, and gemini-cli gives up on a rate limit after a few short retries.
+    """
     if not os.environ.get("GEMINI_API_KEY"):
         raise RuntimeError("the blind solver needs GEMINI_API_KEY in the environment")
     task_dir = task_dir.resolve()
@@ -161,21 +178,37 @@ def assess(
         run_dir = _local_twin(task_dir, build_environment_image(target))
     clauses = clause_test_names(task_dir)
     out_root = EVIDENCE / "solver" / task_dir.name
-    runs = []
-    for model in models:
+    cli_version = os.environ.get("SYNORA_GEMINI_CLI_VERSION", GEMINI_CLI_VERSION)
+
+    def run_model(model: str) -> SolverRun:
         jobs_dir = out_root / model.replace("/", "_")
-        seconds = harbor_run(run_dir, "gemini-cli", attempts, jobs_dir, model=f"gemini/{model}")
-        runs.append(
-            SolverRun(
-                model=model,
-                attempts=read_attempts(jobs_dir, clauses),
-                seconds=seconds,
-                jobs_dir=relative(jobs_dir),
-            )
+        seconds = harbor_run(
+            run_dir,
+            "gemini-cli",
+            attempts,
+            jobs_dir,
+            model=f"gemini/{model}",
+            concurrent=concurrent,
+            agent_kwargs={"version": cli_version} if cli_version else None,
         )
+        return SolverRun(
+            model=model,
+            attempts=read_attempts(jobs_dir, clauses),
+            seconds=seconds,
+            jobs_dir=relative(jobs_dir),
+        )
+
+    # Each model has its own rate limits, so the models run side by side.
+    with ThreadPoolExecutor(max_workers=len(models)) as pool:
+        runs = list(pool.map(run_model, models))
     heat, review = clause_heat(runs, sorted(clauses, key=lambda c: int(c[1:])))
     result = Difficulty(
-        task=task_dir.name, runs=runs, tier=tier_of(runs), clause_failure=heat, review=review
+        task=task_dir.name,
+        agent=f"gemini-cli {cli_version}" if cli_version else "gemini-cli",
+        runs=runs,
+        tier=tier_of(runs),
+        clause_failure=heat,
+        review=review,
     )
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / "difficulty.json").write_text(result.model_dump_json(indent=1), encoding="utf-8")
@@ -185,7 +218,8 @@ def assess(
             "assessed",
             task=task_dir.name,
             tier=result.tier,
-            solved={r.model: f"{r.solved}/{len(r.attempts)}" for r in runs},
+            solved={r.model: f"{r.solved}/{len(r.graded)}" for r in runs},
+            crashed={r.model: len(r.attempts) - len(r.graded) for r in runs},
             review=review,
         )
     return result

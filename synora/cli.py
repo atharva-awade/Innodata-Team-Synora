@@ -199,7 +199,9 @@ def select(
     portfolio = choose(results, load_cartography(CLICK), count=count, flags=flags)
     evidence = EVIDENCE / "tasks"
     shipped = {next(r for r in results if r.slug == s).bundle.task_id for s in portfolio.chosen}
-    for folder in [*TASKS.glob("*"), *evidence.glob("*")]:
+    candidates = {r.bundle.task_id for r in results if r.bundle is not None}
+    harbor_runs = [EVIDENCE / "harbor" / t for t in sorted(candidates - shipped)]
+    for folder in [*TASKS.glob("*"), *evidence.glob("*"), *harbor_runs]:
         if folder.is_dir() and folder.name not in shipped:
             shutil.rmtree(folder)  # a task the new portfolio no longer ships
     for slug in portfolio.chosen:
@@ -260,6 +262,9 @@ def solve(
     ] = None,
     model: Annotated[list[str] | None, typer.Option(help="Gemini models, fast first.")] = None,
     attempts: Annotated[int, typer.Option(help="Attempts per model.")] = 3,
+    concurrent: Annotated[
+        int, typer.Option(help="Attempts run at once (1 keeps a free-tier key under its limits).")
+    ] = 1,
 ) -> None:
     """Run Harbor's gemini-cli agent blind on shipped tasks and grade their difficulty."""
 
@@ -271,7 +276,7 @@ def solve(
     for column in ("task", *models, "tier", "review"):
         table.add_column(column)
     for folder in folders:
-        result = assess(folder, models, attempts=attempts, ledger=_ledger())
+        result = assess(folder, models, attempts=attempts, ledger=_ledger(), concurrent=concurrent)
         cells = [
             f"{r.solved}/{len(r.graded)} (mean {r.mean:.2f})"
             + (

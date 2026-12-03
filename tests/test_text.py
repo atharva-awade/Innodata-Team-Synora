@@ -46,3 +46,8 @@ def test_tidy_python_examples_splits_semicolon_one_liners_only_when_needed():
     assert tidy_python_examples(fine) == fine
     broken = "```python\ndef (:\n```\n"
     assert tidy_python_examples(broken) == broken
+
+
+def test_normalize_hides_shortened_reprs():
+    text = "E   assert [<click.shell...7fdc07e449c0>] == [<click.shell...7fdc07e47080>]"
+    assert normalize(text) == "E   assert [<click.shell...<addr>>] == [<click.shell...<addr>>]"

@@ -563,7 +563,7 @@ function Patch({ task }: { task: TaskView }) {
 function Proof({ task, report }: { task: TaskView; report: Report }) {
   const harbor = task.harbor;
   const upstream = task.upstream;
-  const run = report.runs.at(-1);
+  const run = report.runs.find((r) => r.run_id === task.run_id) ?? report.runs.at(-1);
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="card p-6">

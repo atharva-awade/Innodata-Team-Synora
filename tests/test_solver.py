@@ -17,6 +17,14 @@ def test_tiers_follow_which_model_solves_and_how_often():
     assert tier_of([_run("fast", [0, 0, 0]), _run("strong", [0.2, 0, 0])]) == "frontier"
 
 
+def test_crashed_attempts_are_not_graded():
+    crashed = [None]
+    assert tier_of([_run("fast", crashed), _run("strong", crashed)]) == "unrated"
+    assert tier_of([_run("fast", [1]), _run("strong", crashed)]) == "easy"
+    assert tier_of([_run("fast", [0.4]), _run("strong", crashed)]) == "unrated"
+    assert tier_of([_run("fast", [0.4, None]), _run("strong", [1.0])]) == "medium"
+
+
 def test_clause_heat_flags_a_clause_every_attempt_misses():
     runs = [_run("fast", [0.5, 0.5], [["C2"], ["C1", "C2"]])]
     heat, review = clause_heat(runs, ["C1", "C2", "C3"])

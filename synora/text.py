@@ -15,6 +15,8 @@ _RULES = [
     (re.compile(r"\bin \d+(\.\d+)?s\b"), "in <time>"),
     (re.compile(r"\(\d+:\d{2}:\d{2}\)"), "(<time>)"),
     (re.compile(r"0x[0-9a-fA-F]{6,16}"), "0x<addr>"),
+    # pytest shortens long reprs to their last characters: "<click.shell...7fdc07e449c0>"
+    (re.compile(r"\.\.\.[0-9a-fA-F]{4,16}>"), "...<addr>>"),
     (re.compile(r"/tmp/[\w./-]+"), "<tmp>"),
     (re.compile(r"pytest-of-\w+/pytest-\d+"), "<pytest-tmp>"),
 ]

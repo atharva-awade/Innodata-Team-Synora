@@ -282,7 +282,12 @@ export function Page({ children }: { children: React.ReactNode }) {
 }
 
 function Header({ report }: { report: Report }) {
-  const run = report.runs.at(-1);
+  const shipped = report.tasks.map((t) => t.run_id).filter(Boolean);
+  const runs = report.runs.filter((r) => !shipped.length || shipped.includes(r.run_id));
+  const models = [...new Set(runs.flatMap((r) => [r.models.strong, r.models.fast]))];
+  const source = runs.length
+    ? `, from ${runs.length > 1 ? "runs" : "run"} ${listOf(runs.map((r) => r.run_id))} with ${listOf(models)}`
+    : "";
   return (
     <header className="mb-10">
       <p className="eyebrow">
@@ -293,8 +298,12 @@ function Header({ report }: { report: Report }) {
       </h1>
       <p className="mt-4 max-w-[70ch] text-[15px] leading-relaxed text-ink-2">
         One contract per feature drives the instruction, the hidden tests and the reference patch, written by separate authors. Every number on these pages is read from
-        the evidence files in the repository{run ? `, from run ${run.run_id} with ${run.models.strong} and ${run.models.fast}` : ""}.
+        the evidence files in the repository{source}.
       </p>
     </header>
   );
+}
+
+function listOf(items: string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }

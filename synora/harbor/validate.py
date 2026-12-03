@@ -102,6 +102,8 @@ def harbor_run(
     *,
     model: str | None = None,
     timeout: int | None = None,
+    concurrent: int | None = None,
+    agent_kwargs: dict[str, str] | None = None,
 ) -> float:
     """Run one Harbor job into a fresh `jobs_dir`; return wall-clock seconds."""
     if jobs_dir.exists():
@@ -110,6 +112,10 @@ def harbor_run(
     command = [_harbor(), "run", "-p", str(task_dir), "-a", agent, "-k", str(attempts)]
     if model:
         command += ["-m", model]
+    if concurrent:
+        command += ["-n", str(concurrent)]
+    for key, value in (agent_kwargs or {}).items():
+        command += ["--ak", f"{key}={value}"]
     command += ["-o", str(jobs_dir), "--no-delete", "-y", "-q"]
     started = time.monotonic()
     subprocess.run(command, capture_output=True, text=True, timeout=timeout)

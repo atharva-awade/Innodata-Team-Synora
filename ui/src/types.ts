@@ -123,6 +123,7 @@ export type Review = {
 
 export type TaskView = {
   slug: string;
+  run_id?: string;
   title: string;
   axis: string;
   status: "accepted" | "rejected";

@@ -9,6 +9,22 @@ would notice a wrong implementation.
 
 Built for Track 1 (Coding Task Factory) of the Innodata AI Hackathon by Team Synora.
 
+## The five shipped tasks
+
+| Task | Axis | Mutants caught | Decoys caught | Blind solver (flash-lite 3.1 / 3.5) |
+| --- | --- | --- | --- | --- |
+| [click-configurable-argument-help-heading](tasks/click-configurable-argument-help-heading) | help output | 1 of 1 | 5 of 5 | easy (1.0 / 1.0) |
+| [click-range-step-constraint](tasks/click-range-step-constraint) | value conversion | 24 of 27 | 4 of 5 | easy (1.0 / 1.0) |
+| [click-result-assertion-helpers](tasks/click-result-assertion-helpers) | testing utilities | 19 of 25 | 5 of 6 | easy (1.0 / 1.0) |
+| [click-custom-confirm-labels](tasks/click-custom-confirm-labels) | terminal UI | 43 of 52 | 5 of 6 | easy (1.0 / 1.0) |
+| [click-case-insensitive-shell-completion](tasks/click-case-insensitive-shell-completion) | shell completion | 28 of 38 | 5 of 5 | medium (0.4 / 1.0) |
+
+Each scores 0.0 with Harbor's `nop` agent and 1.0 with `oracle`, and passed the
+maintainer review. They came from three recorded runs (`runs/r1`, `r2`, `r3`: 40
+candidates, 15 accepted); `report/index.html` shows every gate result, including
+the rejected candidates. The solver column is one attempt per model on a free-tier
+key, so read it as a first signal, not a measured rate.
+
 ## How a task is made
 
 ```
@@ -124,6 +140,14 @@ it talks to the `v1beta` endpoint (preview models and JSON-schema output live
 there), retries rate limits, overloads and dropped connections with the server's
 own `retryDelay` hint, and with `SYNORA_WAIT_FOR_QUOTA=1` sleeps through a daily
 quota until it resets at midnight Pacific instead of failing the candidate.
+
+The blind solver installs Gemini CLI 0.45.3 in the task container
+(`SYNORA_GEMINI_CLI_VERSION` overrides it). Later releases give up whenever the
+server asks for a wait longer than 30 seconds, which a free-tier key's per-minute
+token limit does within the first minute of an attempt; 0.45.3 waits for the
+server's own retry delay. Attempts run one at a time per model and the two models
+run side by side, since each model has its own limits. An attempt whose agent
+died talking to the model API is kept as evidence but not graded.
 
 Replay a recorded run with no key and no model traffic:
 

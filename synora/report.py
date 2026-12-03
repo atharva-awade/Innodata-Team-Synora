@@ -16,6 +16,7 @@ from synora.harbor.validate import ValidationResult
 from synora.paths import EVIDENCE, ROOT, RUNS, TASKS
 from synora.portfolio import Portfolio
 from synora.target import CLICK, Target
+from synora.text import tidy_python_examples
 
 TEMPLATE = Path(__file__).resolve().parent / "ui" / "report.html"
 PLACEHOLDER = "/*__SYNORA_DATA__*/null"
@@ -65,11 +66,16 @@ def _reviews(run_dirs: list[Path], ledger: list[dict]) -> dict[str, dict]:
 
 
 def _task_view(
-    result: CandidateResult, evidence: Path, selected: bool, review: dict | None = None
+    result: CandidateResult,
+    evidence: Path,
+    selected: bool,
+    review: dict | None = None,
+    run_id: str = "",
 ) -> dict:
     bundle = result.bundle
     view = {
         "slug": result.slug,
+        "run_id": run_id,
         "title": result.title,
         "axis": result.axis,
         "status": result.status,
@@ -84,7 +90,7 @@ def _task_view(
     strength = result.strength
     view |= {
         "id": bundle.task_id,
-        "instruction": bundle.instruction,
+        "instruction": tidy_python_examples(bundle.instruction).rstrip() + "\n",
         "contract": bundle.contract.model_dump(),
         "patch": bundle.patch,
         "feature_tests": [t.model_dump() for t in bundle.feature_tests],
@@ -165,6 +171,7 @@ def collect(
         for d in run_dirs
     ]
     results = [r for d in run_dirs for r in load_results(d)]
+    run_of = {r.slug: d.name for d in run_dirs for r in load_results(d)}
     ledger = [e for d in run_dirs for e in _ledger(d / "ledger.jsonl")]
     ledger.sort(key=lambda e: e["ts"])
     portfolio_raw = _read(evidence / "portfolio.json")
@@ -192,9 +199,15 @@ def collect(
 
     by_slug = {r.slug: r for r in results}
     reviews = _reviews(run_dirs, ledger)
-    tasks = [_task_view(by_slug[s], evidence, True, reviews.get(s)) for s in chosen if s in by_slug]
+    tasks = [
+        _task_view(by_slug[s], evidence, True, reviews.get(s), run_of[s])
+        for s in chosen
+        if s in by_slug
+    ]
     others = [
-        _task_view(r, evidence, False, reviews.get(r.slug)) for r in results if r.slug not in chosen
+        _task_view(r, evidence, False, reviews.get(r.slug), run_of[r.slug])
+        for r in results
+        if r.slug not in chosen
     ]
 
     return {
