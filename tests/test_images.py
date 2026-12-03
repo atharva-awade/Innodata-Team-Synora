@@ -12,7 +12,9 @@ def test_inject_puts_proxy_block_right_after_from():
         "COPY build-ca.pem /usr/local/share/synora-build-ca.pem",
     ]
     assert out[-1] == "RUN echo hi"
-    assert any('HTTPS_PROXY="http://proxy:3128"' in line for line in out)
+    assert not any("PROXY" in line for line in out)
+    assert any("NODE_EXTRA_CA_CERTS" in line for line in out)
+    assert proxy.build_args()["https_proxy"] == "http://proxy:3128"
 
 
 def test_from_env_needs_both_proxy_and_an_existing_bundle(monkeypatch, tmp_path):

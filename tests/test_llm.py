@@ -63,3 +63,51 @@ def test_resolve_models_prefers_newest_stable(monkeypatch):
     assert resolve_models(names) == {"strong": "gemini-3.1-pro", "fast": "gemini-3.1-flash"}
     monkeypatch.setenv("SYNORA_MODEL_STRONG", "pinned-pro")
     assert resolve_models(names)["strong"] == "pinned-pro"
+
+
+def test_thinking_joins_the_key_only_when_set():
+    plain = _request()
+    assert plain.model_copy(update={"thinking": "high"}).key() != plain.key()
+    assert LLMRequest(role="demo", model="m", system="s", prompt="hello", thinking=None).key() == (
+        plain.key()
+    )
+
+
+def test_resolve_thinking_defaults_and_overrides(monkeypatch):
+    from synora.llm import resolve_thinking
+
+    monkeypatch.delenv("SYNORA_THINKING_STRONG", raising=False)
+    monkeypatch.delenv("SYNORA_THINKING_FAST", raising=False)
+    assert resolve_thinking() == {"strong": "high"}
+    monkeypatch.setenv("SYNORA_THINKING_FAST", "low")
+    monkeypatch.setenv("SYNORA_THINKING_STRONG", "")
+    assert resolve_thinking() == {"fast": "low"}
+
+
+def test_retry_after_reads_the_server_hint():
+    from synora.llm import _retry_after
+
+    assert _retry_after("429 ... {'@type': 'RetryInfo', 'retryDelay': '31s'}") == 31.0
+    assert _retry_after('"retryDelay": "7.5s"') == 7.5
+    assert _retry_after("503 overloaded") == 0.0
+
+
+def test_only_malformed_requests_are_not_retried():
+    from synora.llm import _retryable
+
+    class APIError(Exception):
+        def __init__(self, code):
+            self.code = code
+
+    assert _retryable(APIError(429)) and _retryable(APIError(503))
+    assert not _retryable(APIError(400)) and not _retryable(APIError(404))
+    assert _retryable(ConnectionResetError(104, "Connection reset by peer"))
+
+
+def test_quota_reset_is_next_pacific_midnight():
+    from datetime import UTC, datetime
+
+    from synora.llm import seconds_until_quota_reset
+
+    # 06:30 UTC on 3 Dec is 22:30 PST on 2 Dec: midnight is 1.5 hours away.
+    assert seconds_until_quota_reset(datetime(2026, 12, 3, 6, 30, tzinfo=UTC)) == 5460

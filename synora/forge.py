@@ -24,13 +24,20 @@ from synora.authoring.authors import (
     Candidate,
     Edit,
     EditList,
+    Review,
     TestDraft,
     render_instruction,
 )
 from synora.authoring.context import RepoView
 from synora.baseline import load_baseline
 from synora.cartography import load_cartography
-from synora.gates.execution import ExecutionVerdict, SuiteOutcome, judge, run_once
+from synora.gates.execution import (
+    ExecutionVerdict,
+    SuiteOutcome,
+    judge,
+    prune_tests,
+    run_once,
+)
 from synora.gates.mutation import added_lines
 from synora.gates.strength import StrengthReport, Variant, measure, patched_sources
 from synora.gates.traceability import Corpus, TraceReport, clause_tags, trace
@@ -43,16 +50,17 @@ from synora.gates.upstream import (
 from synora.harbor.images import build_environment_image
 from synora.lab import build_lab_image
 from synora.ledger import Ledger
-from synora.llm import Cassette, ModelClient, resolve_models
+from synora.llm import Cassette, ModelClient, resolve_models, resolve_thinking
 from synora.models import Contract, TaskBundle, TestFile
 from synora.paths import CACHE, RUNS
 from synora.source import export_source
 from synora.target import CLICK, Target
 from synora.text import collection_summary, failure_block
-from synora.workspace import Workspace
+from synora.workspace import Workspace, replace_once
 
 MAX_ROUNDS = 5
 QUALITY_REVISIONS = 1
+REVIEW_REVISIONS = 2
 MUTATION_FLOOR = 0.6
 SHUFFLE_SEEDS = (1013, 2027)
 
@@ -63,7 +71,19 @@ class RunManifest(BaseModel):
     base_commit: str
     upstream_commit: str
     models: dict[str, str]
+    thinking: dict[str, str] = Field(default_factory=dict)
+    retire_stale_clauses: bool = Field(
+        default=False,
+        description="retire a clause whose tests pass on the unmodified library twice",
+    )
     axes: list[str]
+    per_axis: int = 1
+    review_gate: bool = Field(
+        default=False, description="maintainer review inside the loop, before strength"
+    )
+    prior_features: list[str] = Field(
+        default_factory=list, description="features earlier runs tried; never proposed again"
+    )
     created: str
 
 
@@ -96,17 +116,33 @@ def untested_clauses(contract: Contract, test_source: str) -> list[str]:
 
 
 class Factory:
-    def __init__(self, run_id: str, mode: Literal["live", "replay"], target: Target = CLICK):
+    def __init__(
+        self,
+        run_id: str,
+        mode: Literal["live", "replay"],
+        target: Target = CLICK,
+        *,
+        axes: list[str] | None = None,
+        per_axis: int = 1,
+    ):
+        """`axes` and `per_axis` shape a new run; a replay takes them from the manifest."""
         self.target = target
+        self._requested = (axes, per_axis)
         self.run_dir = RUNS / run_id
         self.run_dir.mkdir(parents=True, exist_ok=True)
-        self.ledger = Ledger(self.run_dir / "ledger.jsonl")
+        # A replay keeps the recorded ledger and summary as they were and writes its
+        # own next to them, so the live evidence is never overwritten.
+        prefix = "" if mode == "live" else "replay-"
+        self.ledger = Ledger(self.run_dir / f"{prefix}ledger.jsonl")
+        self._summary = self.run_dir / f"{prefix}summary.json"
+        if mode == "replay":
+            self.ledger.path.unlink(missing_ok=True)
         self.client = ModelClient(Cassette(self.run_dir / "cassette", mode), self.ledger)
         self.mode = mode
         self.manifest = self._manifest(run_id)
         source = export_source(target)
         self.view = RepoView(source, target, load_cartography(target))
-        self.authors = Authors(self.client, self.manifest.models, self.view)
+        self.authors = Authors(self.client, self.manifest.models, self.view, self.manifest.thinking)
         self.baseline = load_baseline(target)
         self.image = build_environment_image(target)
         self.lab_image = build_lab_image(target)
@@ -129,11 +165,28 @@ class Factory:
             base_commit=self.target.commit,
             upstream_commit=upstream_head(self.target),
             models=models,
-            axes=[name for name, _, _ in self.target.axes],
+            thinking=resolve_thinking(),
+            retire_stale_clauses=True,
+            review_gate=True,
+            axes=self._requested[0] or [name for name, _, _ in self.target.axes],
+            per_axis=self._requested[1],
+            prior_features=self._prior_features(run_id),
             created=datetime.now(UTC).isoformat(timespec="seconds"),
         )
         path.write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
         return manifest
+
+    def _prior_features(self, run_id: str) -> list[str]:
+        """Every feature an earlier run already tried, accepted or not."""
+        seen: list[str] = []
+        for ledger in sorted(RUNS.glob("*/ledger.jsonl")):
+            if ledger.parent.name == run_id:
+                continue
+            for event in Ledger(ledger).read():
+                if event["stage"] == "ideate" and event["kind"] == "chosen":
+                    data = event["data"]
+                    seen.append(f"{data['title']} ({data['axis']})")
+        return list(dict.fromkeys(seen))
 
     def _list_models(self) -> list[str]:
         sdk = self.client._sdk()
@@ -152,7 +205,7 @@ class Factory:
     def ideate(self, axes: list[str], per_axis: int) -> list[tuple[str, Candidate]]:
         chosen: list[tuple[str, Candidate]] = []
         for axis in axes:
-            avoid = [f"{c.title} ({a})" for a, c in chosen]
+            avoid = [*self.manifest.prior_features, *(f"{c.title} ({a})" for a, c in chosen)]
             candidates = self.authors.ideate(axis, avoid)
             existing = set(self.view.carto.exports)
             fresh = [c for c in candidates if not _names_exist(c, existing)]
@@ -187,7 +240,10 @@ class Factory:
         edits = self.authors.implement(contract, instruction)
         workspace = Workspace(self.view.root, CACHE / "work" / contract.slug)
         rounds: list[Round] = []
+        stale_rounds: dict[str, int] = {}
         quality_revisions = 0
+        review_revisions = 0
+        reviewed: Review | None = None
         accepted: tuple[TaskBundle, ExecutionVerdict, TraceReport, StrengthReport] | None = None
 
         for number in range(1, MAX_ROUNDS + 1):
@@ -211,9 +267,47 @@ class Factory:
                 base = run_once(self.image, bundle, apply_patch=False, label="base")
                 patched = run_once(self.image, bundle, apply_patch=True, label="patched")
                 verdict = judge(bundle, base, patched, self.baseline.stable_passing)
+                if verdict.wrong_guards:
+                    tests, bundle = self._drop_guards(contract, instruction, patch, tests, verdict)
+                stale = self._stale_clauses(contract, tests, verdict, base, stale_rounds)
+                if stale:
+                    contract, instruction, tests = self._retire(contract, background, tests, stale)
+                    bundle = self._bundle(contract, instruction, patch, tests)
+                    verdict = judge(bundle, base, patched, self.baseline.stable_passing)
+                    report = trace(contract, instruction, tests.feature_module, self.corpus)
                 problems.extend(verdict.problems)
-                if verdict.ok and report.ok:
+                review = None
+                if verdict.ok and report.ok and self.manifest.review_gate:
                     self.ledger.event("gate", "execution_passed", task=contract.slug, round=number)
+                    review = self._review(contract, instruction, patch)
+                    if "premise_true" in review.flags or (
+                        review.flags
+                        and (review_revisions >= REVIEW_REVISIONS or number == MAX_ROUNDS)
+                    ):
+                        rounds.append(Round(number=number, problems=problems, actions=[]))
+                        return self._outcome(
+                            axis,
+                            contract,
+                            "rejected",
+                            rounds,
+                            reason="maintainer review: " + review.notes[:300],
+                            gate="review",
+                        )
+                    if review.flags:
+                        review_revisions += 1
+                        problems.append("review: " + ", ".join(review.flags))
+                        impl_feedback.append(
+                            "A maintainer read your patch next to the current source and would "
+                            f"not merge it yet: {review.notes}\nFix that while keeping every "
+                            "clause of the contract working."
+                        )
+                    else:
+                        reviewed = review
+                if verdict.ok and report.ok and (review is None or not review.flags):
+                    if not self.manifest.review_gate:
+                        self.ledger.event(
+                            "gate", "execution_passed", task=contract.slug, round=number
+                        )
                     strength = self._strength(contract, bundle)
                     advice = _quality_feedback(report, strength)
                     if advice and quality_revisions < QUALITY_REVISIONS and number < MAX_ROUNDS:
@@ -226,7 +320,7 @@ class Factory:
                         accepted = (bundle, verdict, report, strength)
                         rounds.append(Round(number=number, problems=problems, actions=["accepted"]))
                         break
-                else:
+                elif not (verdict.ok and report.ok):
                     self._route(
                         contract,
                         tests,
@@ -307,6 +401,8 @@ class Factory:
             commit=upstream.upstream_commit,
         )
         bundle.metrics = task_metrics(bundle, rounds, strength, verdict)
+        if reviewed is not None:
+            bundle.metrics["review_realism"] = reviewed.realism
         status = "accepted" if upstream.ok else "rejected"
         return self._outcome(
             axis,
@@ -407,6 +503,96 @@ class Factory:
         )
         return sorted(unstable)
 
+    def _review(self, contract: Contract, instruction: str, patch: str) -> Review:
+        review = self.authors.review(contract, instruction, patch)
+        self.ledger.event(
+            "review",
+            "ruled",
+            task=contract.slug,
+            flags=review.flags,
+            realism=review.realism,
+            notes=review.notes[:300],
+        )
+        return review
+
+    def _stale_clauses(
+        self,
+        contract: Contract,
+        tests: TestDraft,
+        verdict: ExecutionVerdict,
+        base: SuiteOutcome,
+        stale_rounds: dict[str, int],
+    ) -> list[str]:
+        """Clauses whose every test passed on the unmodified library, two rounds running.
+
+        Such a clause describes behaviour the library already has. Rewriting its tests
+        cannot make them fail, so the clause is retired instead of exhausting the budget.
+        """
+        if not self.manifest.retire_stale_clauses:
+            return []
+        try:
+            tags = clause_tags(tests.feature_module)
+        except SyntaxError:
+            return []
+        outcomes: dict[str, list[bool]] = {}
+        for test_id in verdict.feature_ids:
+            name = test_id.rsplit("::", 1)[-1].split("[", 1)[0]
+            for clause in tags.get(name, []):
+                outcomes.setdefault(clause, []).append(base.outcomes.get(test_id) == "passed")
+        for clause in [c.id for c in contract.clauses]:
+            if outcomes.get(clause) and all(outcomes[clause]):
+                stale_rounds[clause] = stale_rounds.get(clause, 0) + 1
+            else:
+                stale_rounds[clause] = 0
+        stale = [c for c, n in stale_rounds.items() if n >= 2]
+        return stale if len(contract.clauses) - len(stale) >= 3 else []
+
+    def _retire(
+        self, contract: Contract, background: str, tests: TestDraft, stale: list[str]
+    ) -> tuple[Contract, str, TestDraft]:
+        kept = [c for c in contract.clauses if c.id not in stale]
+        unchanged = [f"Unchanged: {c.text}" for c in contract.clauses if c.id in stale]
+        contract = contract.model_copy(
+            update={"clauses": kept, "non_goals": [*contract.non_goals, *unchanged]}
+        )
+        tags = clause_tags(tests.feature_module)
+        doomed = {name for name, ids in tags.items() if ids and set(ids) <= set(stale)}
+        tests = tests.model_copy(
+            update={"feature_module": prune_tests(tests.feature_module, doomed)}
+        )
+        self.ledger.event(
+            "contract",
+            "clauses_retired",
+            task=contract.slug,
+            clauses=stale,
+            tests=sorted(doomed),
+            reason="their tests pass on the unmodified library: existing behaviour",
+        )
+        return contract, render_instruction(contract, background), tests
+
+    def _drop_guards(
+        self,
+        contract: Contract,
+        instruction: str,
+        patch: str,
+        tests: TestDraft,
+        verdict: ExecutionVerdict,
+    ) -> tuple[TestDraft, TaskBundle]:
+        """Remove guard tests that fail on the unmodified library: they guessed wrong."""
+        names = {t.rsplit("::", 1)[-1].split("[", 1)[0] for t in verdict.wrong_guards}
+
+        def pruned(test_id: str) -> bool:
+            in_guard = test_id.startswith("tests/test_guard_")
+            return in_guard and test_id.rsplit("::", 1)[-1].split("[", 1)[0] in names
+
+        verdict.guard_ids = [t for t in verdict.guard_ids if not pruned(t)]
+        verdict.pass_to_pass = [t for t in verdict.pass_to_pass if not pruned(t)]
+        tests = tests.model_copy(update={"guard_module": prune_tests(tests.guard_module, names)})
+        self.ledger.event(
+            "gate", "guards_dropped", task=contract.slug, tests=sorted(verdict.wrong_guards)
+        )
+        return tests, self._bundle(contract, instruction, patch, tests)
+
     def _bundle(
         self, contract: Contract, instruction: str, patch: str, tests: TestDraft
     ) -> TaskBundle:
@@ -450,10 +636,20 @@ class Factory:
 
         guards = [p for p in verdict.problems if p.startswith("guard test")]
         if guards:
-            details = [failure_block(base.log, p.split(": ", 1)[1]) for p in guards[:4]]
+            # A guard that passes at base and breaks with the patch is either pinning
+            # behaviour the contract changes on purpose (the test is wrong) or catching a
+            # real regression (the implementation is wrong). Both sides hear about it.
+            details = "\n\n".join(
+                failure_block(patched.log, p.split(": ", 1)[1]) for p in guards[:4]
+            )
             test_feedback.append(
-                "Guard tests must pass on the unmodified library and after the change:\n"
-                + "\n\n".join(details)
+                "These guard tests pass on the unmodified library but fail once the feature "
+                "is implemented. If a clause changes that behaviour on purpose, replace the "
+                "guard; otherwise keep it:\n" + details
+            )
+            impl_feedback.append(
+                "Your change breaks existing behaviour that no clause asks you to change. "
+                "Keep it working:\n" + details
             )
 
         regressions = [p.split(": ", 1)[1] for p in verdict.problems if p.startswith("regression")]
@@ -534,11 +730,8 @@ class Factory:
 
     # ---- whole run ------------------------------------------------------------------
 
-    def run(
-        self, axes: list[str] | None = None, per_axis: int = 1, workers: int = 3
-    ) -> list[CandidateResult]:
-        axes = axes or self.manifest.axes
-        chosen = self.ideate(axes, per_axis)
+    def run(self, workers: int = 3) -> list[CandidateResult]:
+        chosen = self.ideate(self.manifest.axes, self.manifest.per_axis)
         with ThreadPoolExecutor(max_workers=workers) as pool:
             results = list(pool.map(lambda pair: self._safe_build(*pair), chosen))
         out = self.run_dir / "candidates"
@@ -552,7 +745,7 @@ class Factory:
             "rejected": {r.slug: r.reason for r in results if r.status == "rejected"},
             "usage": self.client.usage.model_dump(),
         }
-        (self.run_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        self._summary.write_text(json.dumps(summary, indent=2), encoding="utf-8")
         return results
 
     def _safe_build(self, axis: str, candidate: Candidate) -> CandidateResult:
@@ -590,11 +783,14 @@ def apply_in_memory(sources: dict[str, str], edits: list[Edit]) -> tuple[dict[st
         if current is None:
             problems.append(f"edit {number}: {edit.file} is not an implementation file")
             continue
-        hits = current.count(edit.search) if edit.search else 0
-        if hits != 1:
-            problems.append(f"edit {number}: search text matches {hits} times in {edit.file}")
+        if not edit.search:
+            problems.append(f"edit {number}: search text matches 0 times in {edit.file}")
             continue
-        changed[edit.file] = current.replace(edit.search, edit.replace, 1)
+        updated, problem = replace_once(current, edit.search, edit.replace)
+        if problem:
+            problems.append(f"edit {number}: search text {problem} in {edit.file}")
+            continue
+        changed[edit.file] = updated
     changed = {k: v for k, v in changed.items() if v != sources.get(k)}
     return changed, problems
 

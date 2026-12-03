@@ -37,15 +37,22 @@ class BuildProxy:
         no_proxy = os.environ.get("SYNORA_BUILD_NO_PROXY", os.environ.get("NO_PROXY", ""))
         return cls(url=url, ca_bundle=Path(ca), no_proxy=no_proxy)
 
+    def build_args(self) -> dict[str, str]:
+        """Docker's predefined proxy build arguments: never stored in the image."""
+        names = ("HTTPS_PROXY", "https_proxy", "NO_PROXY", "no_proxy")
+        values = (self.url, self.url, self.no_proxy, self.no_proxy)
+        return dict(zip(names, values, strict=True))
+
     def inject(self, dockerfile: str) -> str:
+        # Only the CA bundle goes into the image: outbound TLS is inspected at run time
+        # too. The proxy itself is passed with `build_args`, so RUN steps see it and the
+        # finished image does not (a loopback proxy address would point at the container).
         block = "\n".join(
             [
                 f"COPY build-ca.pem {_CA_IN_IMAGE}",
-                f'ENV HTTPS_PROXY="{self.url}" https_proxy="{self.url}" \\',
-                f'    NO_PROXY="{self.no_proxy}" no_proxy="{self.no_proxy}" \\',
-                f"    GIT_SSL_CAINFO={_CA_IN_IMAGE} PIP_CERT={_CA_IN_IMAGE} \\",
+                f"ENV GIT_SSL_CAINFO={_CA_IN_IMAGE} PIP_CERT={_CA_IN_IMAGE} \\",
                 f"    SSL_CERT_FILE={_CA_IN_IMAGE} REQUESTS_CA_BUNDLE={_CA_IN_IMAGE} \\",
-                f"    CURL_CA_BUNDLE={_CA_IN_IMAGE}",
+                f"    CURL_CA_BUNDLE={_CA_IN_IMAGE} NODE_EXTRA_CA_CERTS={_CA_IN_IMAGE}",
             ]
         )
         lines = dockerfile.splitlines()
@@ -70,8 +77,13 @@ def build_environment_image(target: Target) -> str:
         dockerfile = proxy.inject(dockerfile)
     (context / "Dockerfile").write_text(dockerfile, encoding="utf-8")
     tag = image_tag(target)
-    docker.build(context, tag, host_network=proxy is not None)
+    docker.build(context, tag, build_args=proxy_build_args())
     return tag
+
+
+def proxy_build_args() -> dict[str, str]:
+    proxy = BuildProxy.from_env()
+    return proxy.build_args() if proxy else {}
 
 
 def uses_local_twin() -> bool:

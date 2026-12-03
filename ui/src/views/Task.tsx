@@ -6,7 +6,7 @@ import { Segmented } from "../components/Segmented";
 import { ArrowLeft, Check, Chip, Cross, Empty, Meter, Mono, SectionTitle, Verdict } from "../components/ui";
 import { axisLabel, int, pct, short, testFunction, testParam } from "../lib/format";
 import { href } from "../lib/route";
-import type { Report, TaskView, TestFile, Variant } from "../types";
+import type { Report, Review, TaskView, TestFile, Variant } from "../types";
 import { Page } from "./Portfolio";
 
 const TABS = [
@@ -106,6 +106,7 @@ function Instruction({ task, report }: { task: TaskView; report: Report }) {
         <Markdown source={task.instruction ?? ""} />
       </article>
       <aside className="flex flex-col gap-4">
+        {task.review && <ReviewCard review={task.review} />}
         <div className="card p-5">
           <p className="eyebrow">Starting point</p>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13px]">
@@ -143,6 +144,41 @@ function Instruction({ task, report }: { task: TaskView; report: Report }) {
           </div>
         )}
       </aside>
+    </div>
+  );
+}
+
+const REVIEW_CHECKS: [string, string][] = [
+  ["premise_true", "Premise matches today's library"],
+  ["default_preserved", "Default behaviour unchanged"],
+  ["design_sound", "Reference patch is mergeable"],
+];
+
+function ReviewCard({ review }: { review: Review }) {
+  return (
+    <div className="card p-5">
+      <p className="eyebrow">Maintainer review</p>
+      <ul className="mt-3 flex flex-col gap-2 text-[13px]">
+        {REVIEW_CHECKS.map(([flag, label]) => {
+          const ok = !review.flags.includes(flag);
+          return (
+            <li key={flag} className="flex items-center justify-between gap-3">
+              <span className="text-ink-2">{label}</span>
+              <Verdict ok={ok} label={ok ? "yes" : "no"} />
+            </li>
+          );
+        })}
+        {review.realism != null && (
+          <li className="flex items-center justify-between gap-3">
+            <span className="text-ink-2">Realism</span>
+            <span className="font-medium text-ink tabular-nums">{review.realism} / 5</span>
+          </li>
+        )}
+      </ul>
+      {review.notes && <p className="mt-3 text-[12.5px] leading-relaxed text-ink-2">{review.notes}</p>}
+      <p className="mt-3 text-[12px] text-ink-3">
+        A separate reviewer reads the instruction, the current source and the patch, never the tests. Ruled {review.source}.
+      </p>
     </div>
   );
 }

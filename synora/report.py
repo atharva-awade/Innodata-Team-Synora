@@ -20,7 +20,7 @@ from synora.target import CLICK, Target
 TEMPLATE = Path(__file__).resolve().parent / "ui" / "report.html"
 PLACEHOLDER = "/*__SYNORA_DATA__*/null"
 LEDGER_LIMIT = 4000
-GATES = ["contract", "execution", "strength", "order", "upstream"]
+GATES = ["contract", "execution", "review", "strength", "order", "upstream"]
 
 
 def _read(path: Path) -> dict | None:
@@ -40,7 +40,33 @@ def _harbor(task_id: str, evidence: Path) -> dict | None:
     }
 
 
-def _task_view(result: CandidateResult, evidence: Path, selected: bool) -> dict:
+def _reviews(run_dirs: list[Path], ledger: list[dict]) -> dict[str, dict]:
+    """Last maintainer ruling per task: the in-loop gate, else the post-hoc review."""
+    rulings: dict[str, dict] = {}
+    for run_dir in run_dirs:
+        for record in _read(run_dir / "reviews.json") or []:
+            if record.get("review"):
+                rulings[record["task"]] = record["review"] | {"source": "after the run"}
+    for event in ledger:
+        if event["stage"] == "review" and event["kind"] == "ruled" and event["task"]:
+            if rulings.get(event["task"], {}).get("source") == "after the run":
+                continue
+            rulings[event["task"]] = {
+                "flags": event["data"].get("flags", []),
+                "realism": event["data"].get("realism"),
+                "notes": event["data"].get("notes", ""),
+                "source": "in the loop",
+            }
+    for ruling in rulings.values():
+        if "flags" not in ruling:
+            names = ("premise_true", "default_preserved", "design_sound")
+            ruling["flags"] = [n for n in names if not ruling.get(n, True)]
+    return rulings
+
+
+def _task_view(
+    result: CandidateResult, evidence: Path, selected: bool, review: dict | None = None
+) -> dict:
     bundle = result.bundle
     view = {
         "slug": result.slug,
@@ -51,6 +77,7 @@ def _task_view(result: CandidateResult, evidence: Path, selected: bool) -> dict:
         "gate": result.gate,
         "selected": selected,
         "rounds": [r.model_dump() for r in result.rounds],
+        "review": review,
     }
     if bundle is None:
         return view
@@ -82,15 +109,27 @@ def _task_view(result: CandidateResult, evidence: Path, selected: bool) -> dict:
     return view
 
 
-def _funnel(ledger: list[dict], results: list[CandidateResult], chosen: list[str]) -> list[dict]:
+def _funnel(
+    ledger: list[dict],
+    results: list[CandidateResult],
+    chosen: list[str],
+    reviews: dict[str, dict] | None = None,
+) -> list[dict]:
+    """Candidates still standing after each gate. A task accepted by a run without the
+    in-loop review, but flagged by the review afterwards, stops at the review."""
+    reviews = reviews or {}
     proposed = {e["task"] for e in ledger if e["stage"] == "ideate"}
     built = {r.slug for r in results}
+
+    def stop(r: CandidateResult) -> str | None:
+        if r.status == "accepted":
+            return "review" if reviews.get(r.slug, {}).get("flags") else None
+        return r.gate if r.gate in GATES else GATES[0]
+
     passed: dict[str, set[str]] = {}
     for gate_index, gate in enumerate(GATES):
         passed[gate] = {
-            r.slug
-            for r in results
-            if r.status == "accepted" or (r.gate in GATES and GATES.index(r.gate) > gate_index)
+            r.slug for r in results if stop(r) is None or GATES.index(stop(r)) > gate_index
         }
     rows = [
         {"stage": "proposed", "count": len(proposed | built)},
@@ -99,6 +138,7 @@ def _funnel(ledger: list[dict], results: list[CandidateResult], chosen: list[str
     labels = {
         "contract": "contract written",
         "execution": "fail-to-pass and traceability",
+        "review": "maintainer review",
         "strength": "strength floor",
         "order": "order independent",
         "upstream": "absent upstream",
@@ -151,8 +191,11 @@ def collect(
                 usage[key] = usage.get(key, 0) + value
 
     by_slug = {r.slug: r for r in results}
-    tasks = [_task_view(by_slug[s], evidence, True) for s in chosen if s in by_slug]
-    others = [_task_view(r, evidence, False) for r in results if r.slug not in chosen]
+    reviews = _reviews(run_dirs, ledger)
+    tasks = [_task_view(by_slug[s], evidence, True, reviews.get(s)) for s in chosen if s in by_slug]
+    others = [
+        _task_view(r, evidence, False, reviews.get(r.slug)) for r in results if r.slug not in chosen
+    ]
 
     return {
         "generated": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -166,7 +209,7 @@ def collect(
         "runs": [m.model_dump() for m in manifests],
         "baseline": baseline,
         "usage": usage,
-        "funnel": _funnel(ledger, results, chosen),
+        "funnel": _funnel(ledger, results, chosen, reviews),
         "tasks": tasks,
         "candidates": others,
         "portfolio": portfolio.model_dump() if portfolio else None,

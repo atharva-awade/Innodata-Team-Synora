@@ -1,4 +1,4 @@
-"""Turn noisy test output into stable text.
+"""Text clean-up: stable test output for feedback, tidy examples for instructions.
 
 Feedback sent to a model must be identical between a live run and its replay,
 so timings, memory addresses and temporary paths are replaced first.
@@ -6,7 +6,10 @@ so timings, memory addresses and temporary paths are replaced first.
 
 from __future__ import annotations
 
+import ast
+import io
 import re
+import tokenize
 
 _RULES = [
     (re.compile(r"\bin \d+(\.\d+)?s\b"), "in <time>"),
@@ -45,3 +48,59 @@ def failure_block(log: str, test_id: str, limit: int = 3500) -> str:
 
 def collection_summary(errors: dict[str, str], limit: int = 3000) -> str:
     return normalize("\n\n".join(f"{k}:\n{v}" for k, v in sorted(errors.items())))[:limit]
+
+
+_PY_BLOCK = re.compile(r"(```python\n)(.*?)(```)", re.DOTALL)
+
+
+def tidy_python_examples(markdown: str) -> str:
+    """Give every ```python example one statement per line when that makes it parse.
+
+    Authors sometimes squeeze an example onto one line with semicolons, which is not
+    valid Python once a decorator or a `def` is involved. Splitting on the semicolons
+    the tokenizer sees (never inside strings) fixes that; a block that parses already,
+    or still does not parse after splitting, is left exactly as written.
+    """
+
+    def fix(match: re.Match[str]) -> str:
+        code = match.group(2)
+        if _parses(code):
+            return match.group(0)
+        split = _split_statements(code)
+        if split is None or not _parses(split):
+            return match.group(0)
+        return match.group(1) + split + match.group(3)
+
+    return _PY_BLOCK.sub(fix, markdown)
+
+
+def _parses(code: str) -> bool:
+    try:
+        ast.parse(code)
+    except SyntaxError:
+        return False
+    return True
+
+
+def _split_statements(code: str) -> str | None:
+    lines = code.splitlines(keepends=True)
+    cuts: dict[int, list[int]] = {}
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(code).readline):
+            if token.type == tokenize.OP and token.string == ";":
+                cuts.setdefault(token.start[0] - 1, []).append(token.start[1])
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+        return None
+    out: list[str] = []
+    for number, line in enumerate(lines):
+        if number not in cuts:
+            out.append(line.rstrip("\n"))
+            continue
+        indent = line[: len(line) - len(line.lstrip())]
+        start = 0
+        for column in [*cuts[number], len(line)]:
+            piece = line[start:column].strip()
+            if piece:
+                out.append(indent + piece)
+            start = column + 1
+    return "\n".join(out) + "\n"

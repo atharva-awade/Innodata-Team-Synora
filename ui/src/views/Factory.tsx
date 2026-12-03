@@ -15,6 +15,8 @@ const STAGE_TONE: Record<string, "accent" | "pass" | "fail" | "hold" | "neutral"
   model: "neutral",
   harbor: "pass",
   solver: "accent",
+  review: "accent",
+  contract: "neutral",
 };
 
 function summary(e: LedgerEvent): string {
@@ -38,6 +40,16 @@ function summary(e: LedgerEvent): string {
       return (d.unstable as string[]).length ? `order dependent: ${(d.unstable as string[]).length} tests` : `stable under ${(d.seeds as number[]).length} shuffled orders`;
     case "gate.upstream":
       return d.ok ? `absent on main ${String(d.commit).slice(0, 7)}` : `already on main: ${(d.passing_upstream as string[]).length} tests pass`;
+    case "review.ruled":
+      return (d.flags as string[]).length
+        ? `maintainer review flags ${(d.flags as string[]).join(", ").replaceAll("_", " ")}`
+        : `maintainer review clean, realism ${d.realism}/5`;
+    case "contract.clauses_retired":
+      return `retired ${(d.clauses as string[]).join(", ")}: already true of the library`;
+    case "gate.guards_dropped":
+      return `dropped ${(d.tests as string[]).length} guard tests that fail on the unmodified library`;
+    case "model.quota_wait":
+      return `daily quota reached on ${d.model}; waiting ${Math.round(Number(d.seconds) / 60)} min for the reset`;
     case "candidate.accepted":
       return "accepted";
     case "candidate.rejected":
@@ -132,10 +144,22 @@ export function Factory({ report, fresh }: { report: Report; fresh: Set<string> 
               <a key={c.slug} href={href({ page: "task", slug: c.slug, tab: "proof" })} className="flex items-start gap-4 px-5 py-3.5 transition-colors hover:bg-sunken">
                 <div className="min-w-0 flex-1">
                   <p className="text-[13.5px] font-medium text-ink">{c.title}</p>
-                  <p className="mt-0.5 text-[12.5px] text-ink-3">{c.status === "rejected" ? c.reason : "passed every gate; another task covered the same ground"}</p>
+                  <p className="mt-0.5 text-[12.5px] text-ink-3">
+                    {c.status === "rejected"
+                      ? c.reason
+                      : c.review?.flags.length
+                        ? `passed every gate; maintainer review: ${c.review.notes}`
+                        : "passed every gate; another task covered the same ground"}
+                  </p>
                 </div>
                 <span className="text-[12px] text-ink-3">{axisLabel(c.axis)}</span>
-                {c.status === "rejected" ? <Chip tone="fail">{c.gate || "rejected"}</Chip> : <Chip>not selected</Chip>}
+                {c.status === "rejected" ? (
+                  <Chip tone="fail">{c.gate || "rejected"}</Chip>
+                ) : c.review?.flags.length ? (
+                  <Chip tone="hold">review flagged</Chip>
+                ) : (
+                  <Chip>not selected</Chip>
+                )}
               </a>
             ))}
           </div>

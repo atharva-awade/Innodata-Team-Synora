@@ -9,7 +9,7 @@ from __future__ import annotations
 import shutil
 
 from synora import docker
-from synora.harbor.images import build_environment_image, uses_local_twin
+from synora.harbor.images import build_environment_image, proxy_build_args
 from synora.paths import CACHE
 from synora.target import Target
 
@@ -38,5 +38,5 @@ def build_lab_image(target: Target) -> str:
         encoding="utf-8",
     )
     tag = lab_tag(target)
-    docker.build(context, tag, host_network=uses_local_twin())
+    docker.build(context, tag, build_args=proxy_build_args())
     return tag

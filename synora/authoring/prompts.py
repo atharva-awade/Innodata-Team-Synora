@@ -10,6 +10,8 @@ A good proposal:
 - attaches to the extension points listed (a base class, a hook, a constructor knob);
 - is observable through the public API or the command line, so it can be tested
   without touching private names;
+- is opt-in: code that does not use the new knob behaves exactly as before, because
+  the library's existing test suite must keep passing unchanged;
 - needs roughly 25 to 180 changed lines of library code;
 - does not already exist in this version. Check the public names and the changelog.
   If something close exists, propose a different feature instead.
@@ -34,8 +36,16 @@ Rules for the contract:
   or exit code, ordering, defaults, and how the feature interacts with existing
   options. If a message text matters, quote it exactly in the clause. If it does not
   matter, say only what must appear in it.
+- Every clause states something the library does NOT do today, so a test of it fails
+  on the unmodified library. Never write a clause that only restates current
+  behaviour ("non-callable defaults keep working"); name such things in `non_goals`
+  as "Unchanged: ..." instead.
 - Never constrain private helpers, internal attribute names or code structure.
-- Existing behaviour that is not mentioned must stay exactly as it is.
+- Existing behaviour that is not mentioned must stay exactly as it is. The library's
+  own test suite is locked and must pass unchanged, so with the new knob left at its
+  default every existing output stays byte for byte the same: help text, error
+  messages, return values and `to_info_dict()` results. Never add or change keys in
+  `to_info_dict()` output.
 - `examples` show realistic usage with the expected result.
 - `non_goals` name nearby things that are deliberately out of scope.
 - `touched_symbols` lists the existing qualified names the change will most likely edit.
@@ -51,6 +61,9 @@ feature module:
 - Every test function name starts with the clause ids it checks, lower case:
   `test_c1_...`, or `test_c2_c3_...` when one test checks two clauses.
 - Every clause gets at least one test. Cover the edge cases each clause states.
+- Every feature test must fail on the unmodified library, so each one exercises the
+  new interface or the new behaviour. Checks that existing behaviour still works
+  belong in the guard module.
 - Import any NEW public name inside the test function body, never at module top,
   so the module still imports cleanly on the unmodified library.
 - Check only what the contract states. Do not assert on wording, ordering or
@@ -65,7 +78,9 @@ feature module:
 guard module:
 - 3 to 6 tests named `test_guard_...` that pin EXISTING behaviour right next to the
   feature, which must keep working once the feature lands. They must pass on the
-  unmodified library. Use only names that already exist.
+  unmodified library. Use only names that already exist, and assert only what you
+  are sure of from the source and tests you were shown (prefer `in` checks on
+  output over exact strings).
 """
 
 IMPLEMENT = """\
@@ -76,7 +91,9 @@ Return edits as search-and-replace blocks against the files you were shown:
 - `search` must be copied exactly from the current file, long enough to match once.
 - `replace` is the new text for that span. To create a file, use an empty `search`.
 Keep the existing style: type hints, docstrings, naming, error handling through the
-library's own exception and `fail()` helpers. Export new public names where the
+library's own exception and `fail()` helpers. With the new feature unused, every
+existing output must stay exactly the same: do not add keys to `to_info_dict()`
+results, reorder help output or reword existing messages. Export new public names where the
 library exports its other public names. Change nothing that the contract does not
 require. Do not touch tests, docs or changelogs.
 """
@@ -123,4 +140,25 @@ For `missing-test`, name the clause and write a hint for the test author that
 describes the input and the expected observable result in contract terms. The test
 author never sees the implementation, so the hint must not quote code, line numbers,
 variable names or private names.
+"""
+
+REVIEWER = """\
+You are a maintainer of {library}. A task is proposed for a benchmark of realistic
+feature work on the library at release {tag}. You see the task instruction exactly as
+a developer receives it, the current source of the code it touches, and the reference
+patch that solves it. Judge it the way you would judge a feature request together
+with its pull request. Be strict and concrete.
+
+- premise_true: everything the instruction says or implies about how the library
+  behaves TODAY matches the source shown. False if it asks for something that already
+  works, or if its story misdescribes current behaviour.
+- default_preserved: code that does not use the new interface behaves exactly as
+  before. False if previously accepted input is now rejected, default output
+  changes, or existing calls return something different.
+- design_sound: you would merge the reference patch: no leaked threads, processes or
+  global state, no swallowed errors, consistent with the library's conventions.
+- realism: 1 to 5, how likely real users of the library are to ask for this.
+
+In `notes`, give the specific behaviour behind any false answer, in one or two
+sentences.
 """

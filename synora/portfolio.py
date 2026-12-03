@@ -8,6 +8,10 @@ rules in different parts of the library end up far apart.
 
 Selection is greedy max-min: start from the highest-quality task, then keep adding
 the task whose nearest already-chosen neighbour is farthest away.
+
+Tasks the maintainer review flagged (false premise, changed default behaviour, or a
+design a maintainer would not merge) are only considered once every unflagged task
+has been placed.
 """
 
 from __future__ import annotations
@@ -17,10 +21,9 @@ from itertools import combinations
 
 from pydantic import BaseModel, Field
 
-from synora.cartography import Cartography
+from synora.cartography import Cartography, touched_symbols
 from synora.forge import CandidateResult
 
-_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@")
 _STOP = frozenset(
     re.findall(
         r"\w+",
@@ -46,28 +49,9 @@ class Portfolio(BaseModel):
     fingerprints: list[Fingerprint]
     min_distance: float
     order: list[dict] = Field(default_factory=list)
-
-
-def touched_symbols(patch: str, carto: Cartography) -> list[str]:
-    """Base-tree symbols whose line span overlaps a hunk of the patch."""
-    spans: list[tuple[str, int, int]] = []
-    current = None
-    for line in patch.splitlines():
-        if line.startswith("--- "):
-            path = line[4:].strip()
-            current = path[2:] if path.startswith("a/") else None
-        hunk = _HUNK.match(line)
-        if hunk and current:
-            start, count = int(hunk.group(1)), int(hunk.group(2) or 1)
-            spans.append((current, start, start + max(count, 1) - 1))
-    found = {
-        symbol.qualname
-        for symbol in carto.symbols
-        for file, start, end in spans
-        if symbol.file == file and symbol.start <= end and symbol.end >= start
-    }
-    # Keep the innermost names: a method implies its class.
-    return sorted(n for n in found if not any(o != n and o.startswith(n + ".") for o in found))
+    flagged: dict[str, list[str]] = Field(
+        default_factory=dict, description="review flags of tasks held back"
+    )
 
 
 def fingerprint(result: CandidateResult, carto: Cartography) -> Fingerprint:
@@ -115,7 +99,14 @@ def quality(result: CandidateResult) -> float:
     return round(score, 4)
 
 
-def select(results: list[CandidateResult], carto: Cartography, count: int = 5) -> Portfolio:
+def select(
+    results: list[CandidateResult],
+    carto: Cartography,
+    count: int = 5,
+    flags: dict[str, list[str]] | None = None,
+) -> Portfolio:
+    """`flags` maps a task to its maintainer-review flags; flagged tasks go last."""
+    flags = {k: v for k, v in (flags or {}).items() if v}
     accepted = [r for r in results if r.status == "accepted" and r.bundle is not None]
     prints = {r.slug: fingerprint(r, carto) for r in accepted}
     scores = {r.slug: quality(r) for r in accepted}
@@ -123,16 +114,18 @@ def select(results: list[CandidateResult], carto: Cartography, count: int = 5) -
     for a, b in combinations(sorted(prints), 2):
         matrix[a][b] = matrix[b][a] = distance(prints[a], prints[b])
 
-    remaining = sorted(prints, key=lambda s: (-scores[s], s))
+    remaining = sorted(prints, key=lambda s: (bool(flags.get(s)), -scores[s], s))
     chosen: list[str] = []
     order: list[dict] = []
     while remaining and len(chosen) < count:
+        clean = [s for s in remaining if not flags.get(s)]
+        pool = clean or sorted(remaining, key=lambda s: (len(flags[s]), -scores[s], s))[:1]
         if not chosen:
-            pick = remaining[0]
+            pick = pool[0]
             nearest = None
         else:
             pick = max(
-                remaining,
+                pool,
                 key=lambda s: (min(matrix[s][c] for c in chosen), scores[s], s),
             )
             nearest = min(chosen, key=lambda c: matrix[pick][c])
@@ -155,4 +148,5 @@ def select(results: list[CandidateResult], carto: Cartography, count: int = 5) -
         fingerprints=[prints[s] for s in sorted(prints)],
         min_distance=min(pairs) if pairs else 0.0,
         order=order,
+        flagged=flags,
     )

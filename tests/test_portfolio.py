@@ -90,3 +90,16 @@ def test_select_prefers_quality_first_then_spread():
     assert set(portfolio.chosen) == {"int-a", "path", "choice"}
     assert portfolio.min_distance > 0.5
     assert portfolio.order[1]["nearest"] == "int-a"
+
+
+def test_flagged_tasks_are_placed_only_after_every_clean_one():
+    results = [
+        _result("task-a", "x-axis", 20, "alpha beta", mutation=1.0),
+        _result("task-b", "y-axis", 55, "gamma delta", mutation=0.9),
+        _result("task-c", "z-axis", 110, "epsilon zeta", mutation=0.8),
+    ]
+    flags = {"task-a": ["premise_true"]}
+    portfolio = select(results, CARTO, count=2, flags=flags)
+    assert "task-a" not in portfolio.chosen
+    assert portfolio.flagged == flags
+    assert select(results, CARTO, count=3, flags=flags).chosen[-1] == "task-a"

@@ -65,3 +65,49 @@ def test_names_exist_flags_a_proposal_that_only_names_existing_classes():
     assert not _names_exist(
         _candidate("Add `Percent`", "a `Percent` type like `IntRange`"), exports
     )
+
+
+def test_stale_clauses_need_two_rounds_and_leave_three_clauses():
+    from types import SimpleNamespace
+
+    from synora.authoring.authors import TestDraft
+    from synora.forge import Factory
+    from synora.gates.execution import ExecutionVerdict, SuiteOutcome
+    from synora.models import Clause, Contract
+
+    contract = Contract(
+        slug="demo-feature",
+        title="Demo",
+        axis="parsing-rules",
+        summary="s",
+        clauses=[Clause(id=f"C{n}", text=f"rule {n}") for n in range(1, 5)],
+    )
+    module = "def test_c1_new():\n    pass\n\n\ndef test_c2_old():\n    pass\n"
+    tests = TestDraft(feature_module=module, guard_module="")
+    ids = ["tests/test_feature_demo.py::test_c1_new", "tests/test_feature_demo.py::test_c2_old"]
+    verdict = ExecutionVerdict(
+        ok=False, fail_to_pass=[], pass_to_pass=[], problems=[], feature_ids=ids, guard_ids=[]
+    )
+    base = SuiteOutcome(
+        label="base", applied_patch=False, seed=None, outcomes={ids[0]: "failed", ids[1]: "passed"}
+    )
+    fake = SimpleNamespace(manifest=SimpleNamespace(retire_stale_clauses=True))
+    rounds: dict[str, int] = {}
+    assert Factory._stale_clauses(fake, contract, tests, verdict, base, rounds) == []
+    assert Factory._stale_clauses(fake, contract, tests, verdict, base, rounds) == ["C2"]
+
+    fake.manifest.retire_stale_clauses = False
+    assert Factory._stale_clauses(fake, contract, tests, verdict, base, {"C2": 5}) == []
+
+
+def test_node_ids_ignore_tests_a_module_no_longer_defines():
+    from synora.gates.execution import node_ids
+    from synora.models import TestFile
+
+    outcomes = {
+        "tests/test_feature_x.py::test_c1_a": "passed",
+        "tests/test_feature_x.py::test_c2_b[1]": "passed",
+        "tests/test_other.py::test_z": "passed",
+    }
+    files = [TestFile(name="test_feature_x.py", content="def test_c2_b(x):\n    pass\n")]
+    assert node_ids(files, outcomes) == ["tests/test_feature_x.py::test_c2_b[1]"]

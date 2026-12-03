@@ -114,6 +114,13 @@ export type Metrics = Partial<
   >
 >;
 
+export type Review = {
+  flags: string[];
+  realism: number | null;
+  notes: string;
+  source: "in the loop" | "after the run";
+};
+
 export type TaskView = {
   slug: string;
   title: string;
@@ -137,6 +144,7 @@ export type TaskView = {
   upstream?: Upstream | null;
   harbor?: Harbor | null;
   difficulty?: Difficulty | null;
+  review?: Review | null;
 };
 
 export type LedgerEvent = {

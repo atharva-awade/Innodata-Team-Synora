@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -294,3 +295,28 @@ def cartography_path(target: Target) -> Path:
 
 def load_cartography(target: Target) -> Cartography:
     return Cartography.model_validate_json(cartography_path(target).read_text(encoding="utf-8"))
+
+
+_HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@")
+
+
+def touched_symbols(patch: str, carto: Cartography) -> list[str]:
+    """Base-tree symbols whose line span overlaps a hunk of the patch."""
+    spans: list[tuple[str, int, int]] = []
+    current = None
+    for line in patch.splitlines():
+        if line.startswith("--- "):
+            path = line[4:].strip()
+            current = path[2:] if path.startswith("a/") else None
+        hunk = _HUNK.match(line)
+        if hunk and current:
+            start, count = int(hunk.group(1)), int(hunk.group(2) or 1)
+            spans.append((current, start, start + max(count, 1) - 1))
+    found = {
+        symbol.qualname
+        for symbol in carto.symbols
+        for file, start, end in spans
+        if symbol.file == file and symbol.start <= end and symbol.end >= start
+    }
+    # Keep the innermost names: a method implies its class.
+    return sorted(n for n in found if not any(o != n and o.startswith(n + ".") for o in found))

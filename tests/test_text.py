@@ -31,3 +31,18 @@ def test_failure_block_falls_back_to_matching_lines():
     assert failure_block("ERROR tests/x.py::test_gone - boom\n", "tests/x.py::test_gone") == (
         "ERROR tests/x.py::test_gone - boom"
     )
+
+
+def test_tidy_python_examples_splits_semicolon_one_liners_only_when_needed():
+    from synora.text import tidy_python_examples
+
+    squeezed = (
+        'Intro\n\n```python\nimport click; @click.command(); def cli(): pass; x = "a; b"\n```\n'
+    )
+    tidy = tidy_python_examples(squeezed)
+    assert '```python\nimport click\n@click.command()\ndef cli(): pass\nx = "a; b"\n```' in tidy
+
+    fine = "```python\nx = 1; y = 2\n```\n"
+    assert tidy_python_examples(fine) == fine
+    broken = "```python\ndef (:\n```\n"
+    assert tidy_python_examples(broken) == broken

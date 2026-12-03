@@ -13,6 +13,7 @@ from synora import __version__
 from synora.models import TaskBundle
 from synora.paths import ASSETS, TEMPLATES
 from synora.target import Target
+from synora.text import tidy_python_examples
 
 _jinja = Environment(
     loader=FileSystemLoader(TEMPLATES),
@@ -83,7 +84,7 @@ def write_task(bundle: TaskBundle, target: Target, tasks_dir: Path) -> Path:
     if root.exists():
         shutil.rmtree(root)
 
-    _write(root / "instruction.md", bundle.instruction.rstrip() + "\n")
+    _write(root / "instruction.md", tidy_python_examples(bundle.instruction).rstrip() + "\n")
     _write(root / "task.toml", tomli_w.dumps(task_config(bundle, target)))
     _write(root / "environment" / "Dockerfile", render_dockerfile(target))
 

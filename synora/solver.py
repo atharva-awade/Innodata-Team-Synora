@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -25,7 +26,13 @@ from synora.ledger import Ledger
 from synora.paths import EVIDENCE
 from synora.target import CLICK, Target
 
-Tier = Literal["easy", "medium", "hard", "frontier"]
+Tier = Literal["easy", "medium", "hard", "frontier", "unrated"]
+
+# An attempt whose agent died talking to the model API (overload, quota) says nothing
+# about the task, so it is kept as evidence but not graded.
+_API_FAILURE = re.compile(
+    r"ApiError|RESOURCE_EXHAUSTED|UNAVAILABLE|high demand|Status: (429|5\d\d)", re.I
+)
 
 
 class Attempt(BaseModel):
@@ -33,6 +40,7 @@ class Attempt(BaseModel):
     failing_features: list[str] = Field(default_factory=list)
     failing_regressions: int = 0
     failing_clauses: list[str] = Field(default_factory=list)
+    crash: str = Field(default="", description="why the agent stopped before finishing")
 
 
 class SolverRun(BaseModel):
@@ -42,12 +50,16 @@ class SolverRun(BaseModel):
     jobs_dir: str
 
     @property
+    def graded(self) -> list[Attempt]:
+        return [a for a in self.attempts if a.reward is not None]
+
+    @property
     def solved(self) -> int:
-        return sum(a.reward == 1.0 for a in self.attempts)
+        return sum(a.reward == 1.0 for a in self.graded)
 
     @property
     def mean(self) -> float:
-        values = [a.reward or 0.0 for a in self.attempts]
+        values = [a.reward or 0.0 for a in self.graded]
         return round(sum(values) / len(values), 3) if values else 0.0
 
 
@@ -78,6 +90,9 @@ def read_attempts(jobs_dir: Path, clauses: dict[str, list[str]]) -> list[Attempt
         if "verifier_result" not in data and "trial_name" not in data:
             continue
         reward = ((data.get("verifier_result") or {}).get("rewards") or {}).get("reward")
+        crash = _api_failure(data.get("exception_info"))
+        if crash:
+            reward = None
         summary_path = result.parent / "verifier" / "summary.json"
         summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
         failing = summary.get("failing_features", [])
@@ -88,17 +103,31 @@ def read_attempts(jobs_dir: Path, clauses: dict[str, list[str]]) -> list[Attempt
                 failing_features=failing,
                 failing_regressions=len(summary.get("failing_regressions", [])),
                 failing_clauses=sorted(c for c, tests in clauses.items() if names & set(tests)),
+                crash=crash,
             )
         )
     return attempts
 
 
+def _api_failure(exception: dict | None) -> str:
+    if not exception:
+        return ""
+    text = f"{exception.get('exception_type', '')} {exception.get('exception_message', '')}"
+    if not _API_FAILURE.search(text):
+        return ""
+    status = re.search(r"Status: (\d{3})|code: (\d{3})", text)
+    code = next((g for g in status.groups() if g), "") if status else ""
+    return f"model API failure{f' ({code})' if code else ''}: {exception.get('exception_type')}"
+
+
 def tier_of(runs: list[SolverRun]) -> Tier:
-    """Runs are ordered fast model first, strong model last."""
+    """Runs are ordered fast model first, strong model last. Only graded attempts count."""
     fast, strong = runs[0], runs[-1]
-    if fast.solved == len(fast.attempts) and fast.attempts:
+    if not any(run.graded for run in runs):
+        return "unrated"
+    if fast.graded and fast.solved == len(fast.graded):
         return "easy"
-    if fast.solved or strong.solved == len(strong.attempts):
+    if fast.solved or (strong.graded and strong.solved == len(strong.graded)):
         return "medium"
     if strong.solved or strong.mean >= 0.5:
         return "hard"

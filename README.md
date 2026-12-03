@@ -25,6 +25,8 @@ map the repository ─► propose features per behaviour axis
                       ▼
    gates ─► failures routed back to the author who has to fix them
                       ▼
+   maintainer review ─► design notes back to the implementer
+                      ▼
    package ─► harbor lint, nop, oracle ─► portfolio selection
 ```
 
@@ -34,6 +36,13 @@ whether the test or the implementation disagrees with the contract and sends the
 failure to that side only. Every model call is stored in a cassette keyed by the
 full request, so a run can be replayed offline.
 
+Two repairs happen without spending a round. A guard test that already fails on
+the unmodified library guessed wrong about existing behaviour, so it is dropped
+from the package. A clause whose tests pass on the unmodified library two rounds
+running describes behaviour click already has, so it is retired to the
+instruction's "Out of scope" list as "Unchanged: ..." instead of exhausting the
+repair budget.
+
 ### Gates
 
 | Gate | What it proves |
@@ -42,6 +51,7 @@ full request, so a run can be replayed offline.
 | Execution | Feature tests fail at base and pass with the patch. Guard tests (existing behaviour next to the feature) pass both ways. Every locked test still passes. |
 | Traceability | Every clause has a test named after it, every test names a clause, and every new public name or asserted message a test relies on appears in the instruction or already exists in the library. |
 | Strength | In a lab image with the patch applied: which added lines the feature tests execute, and a kill matrix over AST mutants of the patch's own lines plus one decoy implementation per clause that breaks only that clause. A model triages surviving mutants as equivalent, outside the contract, or a real gap; gaps go back to the test author as behaviour hints that never quote code. |
+| Maintainer review | A separate reviewer reads the instruction, the current source of everything the patch touches, and the patch, but never the tests. It answers three questions: is the instruction's premise true of the library today, does code that ignores the new interface behave exactly as before, and would a maintainer merge the reference patch. A false premise rejects the task. The other two send the reviewer's notes to the implementer (twice at most). |
 | Order | The full suite runs again with the patch under two shuffle seeds. |
 | Upstream absence | The feature tests also fail on the newest commit of click's main branch, so the feature does not already exist. |
 | Harbor | `harbor lint --select ALL` is clean, `nop` scores 0.0, `oracle` scores 1.0. |
@@ -55,6 +65,10 @@ exercise those symbols, and clause vocabulary. Selection is greedy max-min: the
 highest-quality task first, then repeatedly the task farthest from everything
 already chosen. The distance matrix and the order are kept in
 `evidence/portfolio.json`.
+
+Tasks the maintainer review flagged are placed only after every clean task. Runs
+made before the review joined the loop are reviewed afterwards with
+`synora review`, from the same prompt and through the same cassette.
 
 ## Grading inside a task
 
@@ -83,10 +97,33 @@ Generate tasks (needs `GEMINI_API_KEY`):
 
 ```bash
 synora forge --run-id r1 --per-axis 2   # two candidates on each of the eight axes
-synora select --run-id r1               # pick five, copy them to tasks/, rerun nop and oracle
+synora forge --run-id r2 --axis help-output --axis terminal-ui   # more, on chosen axes
+synora review --run-id r1 --run-id r2   # maintainer review of every accepted task
+synora select --run-id r1 --run-id r2   # pick five, copy them to tasks/, rerun nop and oracle
 synora solve                            # blind solver and difficulty tiers
 synora report                           # report/index.html
 ```
+
+A new run never proposes a feature an earlier run already tried: the run manifest
+records them, together with the axes, candidates per axis, models and thinking
+levels, so a replay rebuilds exactly the same run.
+
+### Models
+
+Two tiers, resolved from the models the key can reach and recorded in each run's
+manifest. The strong tier writes contracts, tests, implementations, triage and the
+maintainer review; the fast tier writes the feature-request background, referees
+failures and writes decoys. Pin them with `SYNORA_MODEL_STRONG` and
+`SYNORA_MODEL_FAST`; `SYNORA_THINKING_STRONG` (default `high`) and
+`SYNORA_THINKING_FAST` set the thinking level per tier.
+
+The shipped runs used `gemini-3.5-flash-lite` (strong, thinking high) and
+`gemini-3.1-flash-lite` (fast) on a free-tier key, where Pro models have no quota
+and full Flash models allow about 20 requests a day. The client is built for that:
+it talks to the `v1beta` endpoint (preview models and JSON-schema output live
+there), retries rate limits, overloads and dropped connections with the server's
+own `retryDelay` hint, and with `SYNORA_WAIT_FOR_QUOTA=1` sleeps through a daily
+quota until it resets at midnight Pacific instead of failing the candidate.
 
 Replay a recorded run with no key and no model traffic:
 
@@ -101,8 +138,9 @@ make judge
 ```
 
 Builds one container with Python, Harbor and the Docker CLI, shares the host's
-Docker socket, and runs: baseline lock, the recorded run replayed through every
-gate, selection, the Harbor matrix on the shipped tasks, and the report. It ends
+Docker socket, and runs: baseline lock, every recorded run replayed through every
+gate, the maintainer reviews replayed, selection, the Harbor matrix on the shipped
+tasks, and the report. No model key is needed. It ends
 by checking that `tasks/` came out byte for byte the same as the committed copy.
 
 ### Control room
@@ -115,9 +153,9 @@ run is going, `synora serve` serves the same page and streams the ledger into it
 If the machine reaches the internet only through such a proxy, set
 `SYNORA_BUILD_PROXY` (the proxy URL) and `SYNORA_BUILD_CA_BUNDLE` (a PEM bundle
 that includes the proxy's CA). Synora then builds a local twin of the
-environment image with the proxy settings added after `FROM`, and points Harbor
-at it as a prebuilt image. Shipped task packages always keep the canonical
-Dockerfile.
+environment image with the CA bundle added after `FROM` and the proxy passed as
+build arguments (so it never stays in the image), and points Harbor at it as a
+prebuilt image. Shipped task packages always keep the canonical Dockerfile.
 
 ## Layout
 
@@ -127,6 +165,7 @@ synora/
   authoring/       contract, instruction, test, patch, referee, decoy and triage authors
   gates/           execution, traceability, mutation, strength (lab runner), upstream
   harbor/          packager, image builder, validator, in-task grading assets
+  review.py        maintainer review of a finished run's accepted tasks
   portfolio.py     fingerprints and max-min selection
   solver.py        blind solver through Harbor's gemini-cli agent
   report.py        evidence report data; serve.py streams it live

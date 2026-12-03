@@ -14,3 +14,7 @@ evidence/harbor/**/agent/
 node_modules/
 ui/dist/
 .DS_Store
+
+# written by replays; the recorded run keeps its own ledger and summary
+runs/*/replay-ledger.jsonl
+runs/*/replay-summary.json

@@ -50,6 +50,20 @@ class TestDraft(BaseModel):
     guard_module: str = Field(description="full source of the guard test module")
 
 
+class Review(BaseModel):
+    # No docstring: it would enter the JSON schema and so every review's cassette key.
+    premise_true: bool
+    default_preserved: bool
+    design_sound: bool
+    realism: int = Field(ge=1, le=5)
+    notes: str = ""
+
+    @property
+    def flags(self) -> list[str]:
+        names = ("premise_true", "default_preserved", "design_sound")
+        return [name for name in names if not getattr(self, name)]
+
+
 class Edit(BaseModel):
     file: str = Field(description="path relative to the repository root, e.g. src/click/types.py")
     search: str
@@ -86,15 +100,29 @@ def _contract_text(contract: Contract) -> str:
 
 
 class Authors:
-    def __init__(self, client: ModelClient, models: dict[str, str], view: RepoView):
+    def __init__(
+        self,
+        client: ModelClient,
+        models: dict[str, str],
+        view: RepoView,
+        thinking: dict[str, str] | None = None,
+    ):
         self.client = client
         self.models = models
         self.view = view
+        self.thinking = thinking or {}
 
     def _request(
         self, role: str, system: str, prompt: str, tier: str = "strong", **kw
     ) -> LLMRequest:
-        return LLMRequest(role=role, model=self.models[tier], system=system, prompt=prompt, **kw)
+        return LLMRequest(
+            role=role,
+            model=self.models[tier],
+            system=system,
+            prompt=prompt,
+            thinking=self.thinking.get(tier),
+            **kw,
+        )
 
     def ideate(self, axis: str, avoid: list[str], count: int = 3) -> list[Candidate]:
         modules = self.view.axis_modules(axis)
@@ -211,6 +239,24 @@ class Authors:
         )
         request = self._request(f"triage-{contract.slug}", prompts.TRIAGE, prompt)
         return self.client.complete_json(request, TriageList)
+
+    def review(self, contract: Contract, instruction: str, patch: str) -> Review:
+        """Maintainer review. Sees the instruction, current source and patch; never tests."""
+        target = self.view.target
+        prompt = "\n\n".join(
+            [
+                "Task instruction:\n" + instruction,
+                "Current source of the code the patch touches:\n" + self.view.patch_context(patch),
+                "Reference patch:\n" + patch,
+            ]
+        )
+        request = self._request(
+            f"review-{contract.slug}",
+            prompts.REVIEWER.format(library=target.name, tag=target.tag),
+            prompt,
+            temperature=0.0,
+        )
+        return self.client.complete_json(request, Review)
 
 
 def _slug(text: str) -> str:

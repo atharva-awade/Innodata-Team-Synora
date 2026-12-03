@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import difflib
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -65,14 +67,11 @@ class Workspace:
                 problems.append(f"edit {number}: {edit.file} does not exist")
                 continue
             text = path.read_text(encoding="utf-8")
-            hits = text.count(edit.search)
-            if hits != 1:
-                problems.append(
-                    f"edit {number}: search text matches {hits} times in {edit.file}; "
-                    "it must match exactly once"
-                )
+            updated, problem = replace_once(text, edit.search, edit.replace)
+            if problem:
+                problems.append(f"edit {number}: search text {problem} in {edit.file}")
                 continue
-            path.write_text(text.replace(edit.search, edit.replace, 1), encoding="utf-8")
+            path.write_text(updated, encoding="utf-8")
         return problems
 
     def diff(self) -> str:
@@ -82,3 +81,37 @@ class Workspace:
     def changed_files(self) -> list[str]:
         self._git("add", "-A")
         return [line for line in self._git("diff", "--cached", "--name-only").splitlines() if line]
+
+
+def replace_once(text: str, search: str, replace: str) -> tuple[str, str]:
+    """Replace the one span of `text` that `search` names. Returns (text, problem).
+
+    An exact match is used when there is exactly one. Otherwise the search is matched
+    line by line with trailing whitespace and surrounding blank lines ignored, which
+    absorbs the usual copy drift without ever guessing between two candidate spans.
+    """
+    hits = text.count(search)
+    if hits == 1:
+        return text.replace(search, replace, 1), ""
+    if hits > 1:
+        lines = [text[: m.start()].count("\n") + 1 for m in re.finditer(re.escape(search), text)]
+        where = ", ".join(str(n) for n in lines[:6])
+        return text, f"matches {hits} times (lines {where}); include more surrounding lines"
+
+    wanted = [line.rstrip() for line in search.strip("\n").splitlines()]
+    if not wanted:
+        return text, "is empty"
+    lines = text.splitlines(keepends=True)
+    stripped = [line.rstrip() for line in lines]
+    size = len(wanted)
+    starts = [i for i in range(len(lines) - size + 1) if stripped[i : i + size] == wanted]
+    if len(starts) == 1:
+        start = starts[0]
+        tail = "\n" if lines[start + size - 1].endswith("\n") else ""
+        body = replace.strip("\n") + tail if replace.strip("\n") else ""
+        return "".join([*lines[:start], body, *lines[start + size :]]), ""
+    if len(starts) > 1:
+        return text, f"matches {len(starts)} times; include more surrounding lines"
+    closest = difflib.get_close_matches(wanted[0], [s for s in stripped if s.strip()], n=1)
+    hint = f"; the closest line in the file is {closest[0].strip()!r}" if closest else ""
+    return text, f"matches 0 times{hint}"

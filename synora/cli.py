@@ -106,8 +106,10 @@ def forge(
     replay: Annotated[
         bool, typer.Option(help="Answer every model call from the cassette.")
     ] = False,
-    axis: Annotated[list[str] | None, typer.Option(help="Axes to cover (default: all).")] = None,
-    per_axis: Annotated[int, typer.Option(help="Candidates to build per axis.")] = 1,
+    axis: Annotated[
+        list[str] | None, typer.Option(help="Axes to cover (default: all). New runs only.")
+    ] = None,
+    per_axis: Annotated[int, typer.Option(help="Candidates to build per axis. New runs only.")] = 1,
     workers: Annotated[int, typer.Option(help="Candidates built in parallel.")] = 3,
     harbor: Annotated[bool, typer.Option(help="Lint and run nop/oracle on accepted tasks.")] = True,
 ) -> None:
@@ -116,10 +118,11 @@ def forge(
     from synora.harbor.packager import write_task
     from synora.harbor.validate import validate_task
 
-    factory = Factory(run_id, "replay" if replay else "live")
+    factory = Factory(run_id, "replay" if replay else "live", axes=axis or None, per_axis=per_axis)
     console.print(f"models: {factory.manifest.models}")
     console.print(f"upstream main: {factory.manifest.upstream_commit[:12]}")
-    results = factory.run(axis or None, per_axis=per_axis, workers=workers)
+    console.print(f"axes: {len(factory.manifest.axes)} x {factory.manifest.per_axis}")
+    results = factory.run(workers=workers)
 
     table = Table(title=f"run {run_id}")
     for column in ("axis", "task", "status", "rounds", "F2P", "harbor"):
@@ -150,6 +153,29 @@ def forge(
 
 
 @app.command()
+def review(
+    run_id: Annotated[list[str], typer.Option(help="Runs to review (repeatable).")],
+    replay: Annotated[bool, typer.Option(help="Answer from the run's cassette.")] = False,
+) -> None:
+    """Maintainer review of every accepted task: premise, default behaviour, design."""
+    from synora.paths import RUNS
+    from synora.review import load_reviews, review_run
+
+    table = Table(title="maintainer review")
+    for column in ("run", "task", "realism", "flags", "notes"):
+        table.add_column(column)
+    for run in run_id:
+        review_run(run, "replay" if replay else "live")
+        for slug, record in load_reviews(RUNS / run).items():
+            if record.review is None:
+                table.add_row(run, slug, "", "error", record.error[:80])
+                continue
+            r = record.review
+            table.add_row(run, slug, str(r.realism), ", ".join(r.flags), r.notes[:120])
+    console.print(table)
+
+
+@app.command()
 def select(
     run_id: Annotated[list[str], typer.Option(help="Runs to choose from (repeatable).")],
     count: Annotated[int, typer.Option(help="How many tasks to ship.")] = 5,
@@ -164,11 +190,18 @@ def select(
     from synora.harbor.validate import validate_task
     from synora.paths import RUNS
     from synora.portfolio import select as choose
+    from synora.review import load_reviews
 
     results = [r for run in run_id for r in load_results(RUNS / run)]
     source_of = {r.slug: RUNS / run for run in run_id for r in load_results(RUNS / run)}
-    portfolio = choose(results, load_cartography(CLICK), count=count)
+    reviews = {k: v for run in run_id for k, v in load_reviews(RUNS / run).items()}
+    flags = {k: v.review.flags for k, v in reviews.items() if v.review}
+    portfolio = choose(results, load_cartography(CLICK), count=count, flags=flags)
     evidence = EVIDENCE / "tasks"
+    shipped = {next(r for r in results if r.slug == s).bundle.task_id for s in portfolio.chosen}
+    for folder in [*TASKS.glob("*"), *evidence.glob("*")]:
+        if folder.is_dir() and folder.name not in shipped:
+            shutil.rmtree(folder)  # a task the new portfolio no longer ships
     for slug in portfolio.chosen:
         result = next(r for r in results if r.slug == slug)
         task_id = result.bundle.task_id
@@ -181,6 +214,8 @@ def select(
         folder.mkdir(parents=True, exist_ok=True)
         record = result.model_dump(exclude={"bundle"})
         record["metrics"] = result.bundle.metrics
+        if slug in reviews:
+            record["review"] = reviews[slug].model_dump()
         (folder / "gates.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
     (EVIDENCE / "portfolio.json").write_text(portfolio.model_dump_json(indent=1), encoding="utf-8")
 
@@ -237,7 +272,15 @@ def solve(
         table.add_column(column)
     for folder in folders:
         result = assess(folder, models, attempts=attempts, ledger=_ledger())
-        cells = [f"{r.solved}/{len(r.attempts)} (mean {r.mean:.2f})" for r in result.runs]
+        cells = [
+            f"{r.solved}/{len(r.graded)} (mean {r.mean:.2f})"
+            + (
+                f", {len(r.attempts) - len(r.graded)} crashed"
+                if len(r.graded) < len(r.attempts)
+                else ""
+            )
+            for r in result.runs
+        ]
         table.add_row(folder.name, *cells, result.tier, ", ".join(result.review))
     console.print(table)
 

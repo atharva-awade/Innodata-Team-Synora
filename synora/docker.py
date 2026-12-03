@@ -29,10 +29,15 @@ class RunResult:
     stderr: str
 
 
-def build(context: Path, tag: str, *, host_network: bool = False, timeout: int = 1800) -> str:
+def build(
+    context: Path, tag: str, *, build_args: dict[str, str] | None = None, timeout: int = 1800
+) -> str:
+    """Build an image. Proxy build arguments imply host networking (the proxy is local)."""
     args = ["docker", "build", "-q", "-t", tag]
-    if host_network:
+    if build_args:
         args += ["--network", "host"]
+        for name, value in build_args.items():
+            args += ["--build-arg", f"{name}={value}"]
     proc = subprocess.run([*args, str(context)], capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
         raise DockerError(f"docker build failed for {tag}:\n{proc.stderr[-4000:]}")

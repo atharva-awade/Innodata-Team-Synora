@@ -13,8 +13,11 @@ import json
 import os
 import re
 import time
+from datetime import UTC, datetime, timedelta
+from datetime import time as dtime
 from pathlib import Path
 from typing import Literal, TypeVar
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -41,10 +44,15 @@ class LLMRequest(BaseModel):
     temperature: float = 0.2
     seed: int | None = 7
     json_schema: dict | None = None
-    max_output_tokens: int = 16384
+    # Thinking tokens count against this cap, so it leaves room for both.
+    max_output_tokens: int = 65536
+    thinking: str | None = None
 
     def key(self) -> str:
-        canonical = json.dumps(self.model_dump(), sort_keys=True, ensure_ascii=False)
+        # `thinking` joins the key only when set, so cassettes recorded before it existed
+        # still replay.
+        fields = self.model_dump(exclude={"thinking"} if self.thinking is None else None)
+        canonical = json.dumps(fields, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:24]
 
 
@@ -91,7 +99,7 @@ class Usage(BaseModel):
 class ModelClient:
     """Gemini behind a cassette. The API key is read from GEMINI_API_KEY."""
 
-    def __init__(self, cassette: Cassette, ledger: Ledger | None = None, max_retries: int = 5):
+    def __init__(self, cassette: Cassette, ledger: Ledger | None = None, max_retries: int = 8):
         self.cassette = cassette
         self.ledger = ledger
         self.max_retries = max_retries
@@ -104,8 +112,14 @@ class ModelClient:
             if not api_key:
                 raise ModelError("GEMINI_API_KEY is not set; use --replay to run from a cassette")
             from google import genai
+            from google.genai import types
 
-            self._client = genai.Client(api_key=api_key)
+            # Preview models and JSON-schema output are served on v1beta only; the SDK
+            # defaults to v1. SYNORA_GEMINI_API_VERSION overrides it.
+            version = os.environ.get("SYNORA_GEMINI_API_VERSION", "v1beta")
+            self._client = genai.Client(
+                api_key=api_key, http_options=types.HttpOptions(api_version=version)
+            )
         return self._client
 
     def _call(self, request: LLMRequest) -> LLMResponse:
@@ -117,11 +131,14 @@ class ModelClient:
             seed=request.seed,
             max_output_tokens=request.max_output_tokens,
         )
+        if request.thinking:
+            config.thinking_config = types.ThinkingConfig(thinking_level=request.thinking)
         if request.json_schema is not None:
             config.response_mime_type = "application/json"
             config.response_json_schema = request.json_schema
 
         delay = 4.0
+        waited = False
         last: Exception | None = None
         for _ in range(self.max_retries):
             started = time.monotonic()
@@ -132,8 +149,23 @@ class ModelClient:
             except Exception as exc:  # the SDK raises several error types
                 last = exc
                 message = str(exc)
-                if any(code in message for code in ("429", "500", "502", "503", "504")):
-                    time.sleep(delay)
+                if "PerDay" in message:
+                    # A daily quota does not come back within any sensible backoff. With
+                    # SYNORA_WAIT_FOR_QUOTA set, sleep until it resets instead of failing.
+                    if not os.environ.get("SYNORA_WAIT_FOR_QUOTA") or waited:
+                        raise ModelError(
+                            f"daily quota exhausted for {request.model}: {message}"
+                        ) from exc
+                    waited = True
+                    pause = seconds_until_quota_reset()
+                    if self.ledger:
+                        self.ledger.event(
+                            "model", "quota_wait", model=request.model, seconds=round(pause)
+                        )
+                    time.sleep(pause)
+                    continue
+                if _retryable(exc):
+                    time.sleep(max(delay, _retry_after(message)))
                     delay = min(delay * 2, 60)
                     continue
                 raise ModelError(message) from exc
@@ -198,6 +230,29 @@ class ModelClient:
         raise ModelError(f"{request.role}: response never matched the schema: {error}")
 
 
+def seconds_until_quota_reset(now: datetime | None = None) -> float:
+    """Gemini daily quotas reset at midnight Pacific time; add a minute of slack."""
+    pacific = ZoneInfo("America/Los_Angeles")
+    now = (now or datetime.now(UTC)).astimezone(pacific)
+    midnight = datetime.combine(now.date() + timedelta(days=1), dtime(0), tzinfo=pacific)
+    return (midnight - now).total_seconds() + 60
+
+
+def _retryable(exc: Exception) -> bool:
+    """Rate limits, server errors and dropped connections are retried; a request the
+    server rejected as malformed (any other 4xx) is not."""
+    code = getattr(exc, "code", None)
+    if isinstance(code, int):
+        return code == 429 or code >= 500
+    return True
+
+
+def _retry_after(message: str) -> float:
+    """The server's own retryDelay hint, in seconds, capped at two minutes."""
+    match = re.search(r"retryDelay['\"]?:\s*['\"](\d+(?:\.\d+)?)s", message)
+    return min(float(match.group(1)), 120.0) if match else 0.0
+
+
 def _strip_fences(text: str) -> str:
     match = re.search(r"```(?:json)?\s*(.*?)```", text, re.DOTALL)
     return match.group(1) if match else text
@@ -226,3 +281,12 @@ def resolve_models(available: list[str]) -> dict[str, str]:
     if not strong:
         raise ModelError("could not find a Gemini Pro model; set SYNORA_MODEL_STRONG")
     return {"strong": strong, "fast": fast}
+
+
+def resolve_thinking() -> dict[str, str]:
+    """Thinking level per tier. Lite models think only when asked, so the authors ask."""
+    levels = {
+        "strong": os.environ.get("SYNORA_THINKING_STRONG", "high"),
+        "fast": os.environ.get("SYNORA_THINKING_FAST", ""),
+    }
+    return {tier: level for tier, level in levels.items() if level}

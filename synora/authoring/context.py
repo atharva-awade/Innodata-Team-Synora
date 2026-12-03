@@ -6,7 +6,7 @@ import ast
 import re
 from pathlib import Path
 
-from synora.cartography import Cartography, Symbol
+from synora.cartography import Cartography, Symbol, touched_symbols
 from synora.target import Target
 
 
@@ -63,6 +63,21 @@ class RepoView:
             if any(seam.symbol.startswith(m + ".") for m in modules)
         ]
         return "\n".join(rows)
+
+    def patch_context(self, patch: str, max_chars: int = 120_000) -> str:
+        """Current source of every symbol a patch touches, innermost spans only."""
+        by_name = {s.qualname: s for s in self.carto.symbols}
+        spans: dict[str, list[tuple[int, int, str]]] = {}
+        for name in touched_symbols(patch, self.carto):
+            symbol = by_name[name]
+            spans.setdefault(symbol.file, []).append((symbol.start, symbol.end, name))
+        blocks = []
+        for file, ranges in sorted(spans.items()):
+            lines = self.read(file).splitlines()
+            for start, end, name in sorted(ranges):
+                body = "\n".join(lines[start - 1 : end])
+                blocks.append(f"# {file}, {name} (lines {start}-{end})\n{body}")
+        return "\n\n".join(blocks)[:max_chars]
 
     def files_for_symbols(self, qualnames: list[str]) -> list[str]:
         files: list[str] = []

@@ -4,6 +4,10 @@ A candidate passes only when
   - every feature test fails at base and passes with the patch,
   - every guard test passes both at base and with the patch,
   - every test in the locked baseline still passes with the patch.
+
+A guard test that already fails at base is a wrong guess about existing behaviour,
+not a defect of the task: it is reported in `wrong_guards` and dropped from the
+package instead of costing a repair round.
 """
 
 from __future__ import annotations
@@ -46,11 +50,35 @@ class ExecutionVerdict(BaseModel):
     problems: list[str]
     feature_ids: list[str]
     guard_ids: list[str]
+    wrong_guards: list[str] = Field(
+        default_factory=list, description="guard tests that fail on the unmodified library"
+    )
 
 
 def node_ids(files: list[TestFile], outcomes: dict[str, str]) -> list[str]:
-    prefixes = tuple(f"tests/{f.name}::" for f in files)
-    return sorted(t for t in outcomes if t.startswith(prefixes))
+    """Outcome ids that belong to `files`, limited to names the files still define."""
+    ids: list[str] = []
+    for test in files:
+        prefix = f"tests/{test.name}::"
+        defined = _top_level_names(test.content)
+        ids += [
+            t
+            for t in outcomes
+            if t.startswith(prefix)
+            and (defined is None or t[len(prefix) :].split("::")[0].split("[")[0] in defined)
+        ]
+    return sorted(ids)
+
+
+def _top_level_names(source: str) -> set[str] | None:
+    import ast
+
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return None
+    kinds = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    return {node.name for node in tree.body if isinstance(node, kinds)}
 
 
 def run_once(
@@ -136,9 +164,11 @@ def judge(
         else:
             fail_to_pass.append(test_id)
 
+    wrong_guards = [t for t in guard_ids if base.outcomes.get(t) != "passed"]
     for test_id in guard_ids:
-        if base.outcomes.get(test_id) != "passed" or patched.outcomes.get(test_id) != "passed":
-            problems.append(f"guard test is not green before and after: {test_id}")
+        if test_id not in wrong_guards and patched.outcomes.get(test_id) != "passed":
+            problems.append(f"guard test breaks with the patch: {test_id}")
+    guard_ids = [t for t in guard_ids if t not in wrong_guards]
 
     regressions = [t for t in stable_passing if patched.outcomes.get(t) != "passed"]
     problems.extend(f"regression with the patch: {t}" for t in regressions[:20])
@@ -153,4 +183,32 @@ def judge(
         problems=problems,
         feature_ids=feature_ids,
         guard_ids=guard_ids,
+        wrong_guards=wrong_guards,
     )
+
+
+def prune_tests(source: str, names: set[str]) -> str:
+    """Remove the named top-level test functions (with their decorators) from a module.
+
+    Returns "" when no test function is left, so an empty guard module is not shipped.
+    """
+    import ast
+
+    tree = ast.parse(source)
+    lines = source.splitlines(keepends=True)
+    drop: set[int] = set()
+    kept = 0
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            continue
+        if node.name in names:
+            start = min([node.lineno, *(d.lineno for d in node.decorator_list)])
+            drop.update(range(start - 1, node.end_lineno or node.lineno))
+        elif node.name.startswith("test"):
+            kept += 1
+    if not kept:
+        return ""
+    text = "".join(line for i, line in enumerate(lines) if i not in drop)
+    while "\n\n\n\n" in text:
+        text = text.replace("\n\n\n\n", "\n\n\n")
+    return text
