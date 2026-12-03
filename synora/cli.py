@@ -242,5 +242,35 @@ def solve(
     console.print(table)
 
 
+@app.command()
+def report(
+    run_id: Annotated[
+        list[str] | None, typer.Option(help="Runs to include (default: all).")
+    ] = None,
+) -> None:
+    """Write report/index.html: every gate result in one self-contained page."""
+    from synora.report import collect, write_report
+
+    page = write_report(collect(run_id or None))
+    console.print(f"wrote {page}")
+
+
+@app.command()
+def serve(
+    port: Annotated[int, typer.Option(help="Port to listen on.")] = 8765,
+    host: Annotated[str, typer.Option(help="Interface to bind.")] = "127.0.0.1",
+    run_id: Annotated[list[str] | None, typer.Option(help="Runs to follow (default: all).")] = None,
+) -> None:
+    """Serve the live control room; it follows the ledger while a run is going."""
+    from synora.serve import serve as start
+
+    server = start(host, port, run_id or None)
+    console.print(f"control room on http://{host}:{port}  (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.shutdown()
+
+
 if __name__ == "__main__":
     app()

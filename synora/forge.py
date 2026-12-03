@@ -79,6 +79,7 @@ class CandidateResult(BaseModel):
     title: str
     status: Literal["accepted", "rejected"]
     reason: str = ""
+    gate: str = Field(default="", description="the gate that rejected the candidate")
     rounds: list[Round] = Field(default_factory=list)
     bundle: TaskBundle | None = None
     trace: TraceReport | None = None
@@ -262,6 +263,7 @@ class Factory:
                 "rejected",
                 rounds,
                 reason="did not pass the execution and traceability gates within the repair budget",
+                gate="execution",
             )
         bundle, verdict, report, strength = accepted
         bundle.fail_to_pass = verdict.fail_to_pass
@@ -278,6 +280,7 @@ class Factory:
                 strength=strength,
                 reason=strength.error
                 or f"tests miss too many broken implementations ({strength.mutation_score:.0%})",
+                gate="strength",
             )
 
         unstable = self._shuffled(bundle)
@@ -291,6 +294,7 @@ class Factory:
                 trace=report,
                 strength=strength,
                 reason="results depend on test order: " + ", ".join(unstable[:5]),
+                gate="order",
             )
 
         upstream = check_upstream(bundle, self.upstream_image(), self.manifest.upstream_commit)
@@ -314,6 +318,7 @@ class Factory:
             strength=strength,
             upstream=upstream,
             reason="" if upstream.ok else "feature tests already pass on upstream main",
+            gate="" if upstream.ok else "upstream",
         )
 
     # ---- gates that run after the execution gate -------------------------------------
@@ -499,7 +504,9 @@ class Factory:
         **parts,
     ) -> CandidateResult:
         if status == "rejected":
-            self.ledger.event("candidate", "rejected", task=contract.slug, reason=reason)
+            self.ledger.event(
+                "candidate", "rejected", task=contract.slug, reason=reason, gate=parts.get("gate")
+            )
         else:
             self.ledger.event("candidate", "accepted", task=contract.slug)
         return CandidateResult(
@@ -512,10 +519,17 @@ class Factory:
             **parts,
         )
 
-    def _reject(self, axis: str, candidate: Candidate, reason: str) -> CandidateResult:
-        self.ledger.event("candidate", "rejected", task=candidate.slug, reason=reason)
+    def _reject(
+        self, axis: str, candidate: Candidate, reason: str, gate: str = "contract"
+    ) -> CandidateResult:
+        self.ledger.event("candidate", "rejected", task=candidate.slug, reason=reason, gate=gate)
         return CandidateResult(
-            axis=axis, slug=candidate.slug, title=candidate.title, status="rejected", reason=reason
+            axis=axis,
+            slug=candidate.slug,
+            title=candidate.title,
+            status="rejected",
+            reason=reason,
+            gate=gate,
         )
 
     # ---- whole run ------------------------------------------------------------------
@@ -545,7 +559,7 @@ class Factory:
         try:
             return self.build(axis, candidate)
         except Exception as exc:
-            return self._reject(axis, candidate, f"{type(exc).__name__}: {exc}"[:500])
+            return self._reject(axis, candidate, f"{type(exc).__name__}: {exc}"[:500], "error")
 
 
 def _names_exist(candidate: Candidate, exports: set[str]) -> bool:
