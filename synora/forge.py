@@ -9,7 +9,6 @@ execution gate -> referee-driven repair rounds -> upstream-absence gate
 
 from __future__ import annotations
 
-import ast
 import json
 import re
 import threading
@@ -20,11 +19,21 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from synora.authoring.authors import Authors, Candidate, EditList, TestDraft, render_instruction
+from synora.authoring.authors import (
+    Authors,
+    Candidate,
+    Edit,
+    EditList,
+    TestDraft,
+    render_instruction,
+)
 from synora.authoring.context import RepoView
 from synora.baseline import load_baseline
 from synora.cartography import load_cartography
 from synora.gates.execution import ExecutionVerdict, SuiteOutcome, judge, run_once
+from synora.gates.mutation import added_lines
+from synora.gates.strength import StrengthReport, Variant, measure, patched_sources
+from synora.gates.traceability import Corpus, TraceReport, clause_tags, trace
 from synora.gates.upstream import (
     UpstreamVerdict,
     build_upstream_image,
@@ -32,6 +41,7 @@ from synora.gates.upstream import (
     upstream_head,
 )
 from synora.harbor.images import build_environment_image
+from synora.lab import build_lab_image
 from synora.ledger import Ledger
 from synora.llm import Cassette, ModelClient, resolve_models
 from synora.models import Contract, TaskBundle, TestFile
@@ -41,8 +51,10 @@ from synora.target import CLICK, Target
 from synora.text import collection_summary, failure_block
 from synora.workspace import Workspace
 
-MAX_ROUNDS = 4
-CLAUSE_TEST = re.compile(r"^test_((?:c\d+_)+)")
+MAX_ROUNDS = 5
+QUALITY_REVISIONS = 1
+MUTATION_FLOOR = 0.6
+SHUFFLE_SEEDS = (1013, 2027)
 
 
 class RunManifest(BaseModel):
@@ -69,18 +81,9 @@ class CandidateResult(BaseModel):
     reason: str = ""
     rounds: list[Round] = Field(default_factory=list)
     bundle: TaskBundle | None = None
+    trace: TraceReport | None = None
+    strength: StrengthReport | None = None
     upstream: UpstreamVerdict | None = None
-
-
-def clause_tags(test_source: str) -> dict[str, list[str]]:
-    """Map each test function to the clause ids in its name."""
-    tags: dict[str, list[str]] = {}
-    for node in ast.walk(ast.parse(test_source)):
-        if isinstance(node, ast.FunctionDef):
-            match = CLAUSE_TEST.match(node.name)
-            if match:
-                tags[node.name] = [f"C{n}" for n in re.findall(r"c(\d+)_", match.group(1))]
-    return tags
 
 
 def untested_clauses(contract: Contract, test_source: str) -> list[str]:
@@ -105,6 +108,8 @@ class Factory:
         self.authors = Authors(self.client, self.manifest.models, self.view)
         self.baseline = load_baseline(target)
         self.image = build_environment_image(target)
+        self.lab_image = build_lab_image(target)
+        self.corpus = Corpus(source, target.package)
         self._upstream_image: str | None = None
         self._lock = threading.Lock()
 
@@ -181,21 +186,18 @@ class Factory:
         edits = self.authors.implement(contract, instruction)
         workspace = Workspace(self.view.root, CACHE / "work" / contract.slug)
         rounds: list[Round] = []
-        verdict: ExecutionVerdict | None = None
-        bundle: TaskBundle | None = None
+        quality_revisions = 0
+        accepted: tuple[TaskBundle, ExecutionVerdict, TraceReport, StrengthReport] | None = None
 
         for number in range(1, MAX_ROUNDS + 1):
-            problems, actions = [], []
-            test_feedback, impl_feedback = [], []
+            problems: list[str] = []
+            test_feedback: list[str] = []
+            impl_feedback: list[str] = []
 
-            missing = untested_clauses(contract, tests.feature_module)
-            if missing:
-                problems.append(f"clauses without a test: {', '.join(missing)}")
-                test_feedback.append(
-                    "These clauses have no test named after them: "
-                    + ", ".join(missing)
-                    + ". Every clause needs at least one test_cN_... function."
-                )
+            report = trace(contract, instruction, tests.feature_module, self.corpus)
+            if not report.ok:
+                problems.append("traceability: " + report.feedback().splitlines()[0])
+                test_feedback.append(report.feedback())
 
             workspace.reset()
             apply_problems = workspace.apply(edits.edits)
@@ -209,22 +211,34 @@ class Factory:
                 patched = run_once(self.image, bundle, apply_patch=True, label="patched")
                 verdict = judge(bundle, base, patched, self.baseline.stable_passing)
                 problems.extend(verdict.problems)
-                if verdict.ok and not missing:
-                    rounds.append(Round(number=number, problems=[], actions=["accepted"]))
+                if verdict.ok and report.ok:
                     self.ledger.event("gate", "execution_passed", task=contract.slug, round=number)
-                    break
-                self._route(
-                    contract,
-                    tests,
-                    bundle,
-                    base,
-                    patched,
-                    verdict,
-                    patch,
-                    test_feedback,
-                    impl_feedback,
-                )
+                    strength = self._strength(contract, bundle)
+                    advice = _quality_feedback(report, strength)
+                    if advice and quality_revisions < QUALITY_REVISIONS and number < MAX_ROUNDS:
+                        quality_revisions += 1
+                        problems.append(
+                            f"strength: {len(strength.survivors)} broken variants went unnoticed"
+                        )
+                        test_feedback.append(advice)
+                    else:
+                        accepted = (bundle, verdict, report, strength)
+                        rounds.append(Round(number=number, problems=problems, actions=["accepted"]))
+                        break
+                else:
+                    self._route(
+                        contract,
+                        tests,
+                        bundle,
+                        base,
+                        patched,
+                        verdict,
+                        patch,
+                        test_feedback,
+                        impl_feedback,
+                    )
 
+            actions = []
             if test_feedback:
                 actions.append("tests revised")
                 tests = self.authors.tests(contract, instruction, "\n\n".join(test_feedback))
@@ -240,19 +254,44 @@ class Factory:
                 problems=problems[:10],
                 actions=actions,
             )
-        else:
-            return CandidateResult(
-                axis=axis,
-                slug=contract.slug,
-                title=contract.title,
-                status="rejected",
-                reason="did not pass the execution gate within the repair budget",
-                rounds=rounds,
-            )
 
-        assert bundle is not None and verdict is not None
+        if accepted is None:
+            return self._outcome(
+                axis,
+                contract,
+                "rejected",
+                rounds,
+                reason="did not pass the execution and traceability gates within the repair budget",
+            )
+        bundle, verdict, report, strength = accepted
         bundle.fail_to_pass = verdict.fail_to_pass
         bundle.pass_to_pass = verdict.pass_to_pass
+
+        if strength.error or strength.mutation_score < MUTATION_FLOOR:
+            return self._outcome(
+                axis,
+                contract,
+                "rejected",
+                rounds,
+                bundle=bundle,
+                trace=report,
+                strength=strength,
+                reason=strength.error
+                or f"tests miss too many broken implementations ({strength.mutation_score:.0%})",
+            )
+
+        unstable = self._shuffled(bundle)
+        if unstable:
+            return self._outcome(
+                axis,
+                contract,
+                "rejected",
+                rounds,
+                bundle=bundle,
+                trace=report,
+                strength=strength,
+                reason="results depend on test order: " + ", ".join(unstable[:5]),
+            )
 
         upstream = check_upstream(bundle, self.upstream_image(), self.manifest.upstream_commit)
         self.ledger.event(
@@ -263,25 +302,105 @@ class Factory:
             passing_upstream=upstream.passing_upstream,
             commit=upstream.upstream_commit,
         )
-        if not upstream.ok:
-            return CandidateResult(
-                axis=axis,
-                slug=contract.slug,
-                title=contract.title,
-                status="rejected",
-                reason="feature tests already pass on upstream main",
-                rounds=rounds,
-                upstream=upstream,
-            )
-        return CandidateResult(
-            axis=axis,
-            slug=contract.slug,
-            title=contract.title,
-            status="accepted",
-            rounds=rounds,
+        bundle.metrics = task_metrics(bundle, rounds, strength, verdict)
+        status = "accepted" if upstream.ok else "rejected"
+        return self._outcome(
+            axis,
+            contract,
+            status,
+            rounds,
             bundle=bundle,
+            trace=report,
+            strength=strength,
             upstream=upstream,
+            reason="" if upstream.ok else "feature tests already pass on upstream main",
         )
+
+    # ---- gates that run after the execution gate -------------------------------------
+
+    def _strength(self, contract: Contract, bundle: TaskBundle) -> StrengthReport:
+        """Mutants of the patch plus one decoy per clause, then triage of what survived."""
+        sources = patched_sources(self.view.root, bundle.patch)
+        decoys = self._decoys(contract, {k: v for k, v in sources.items() if k.startswith("src/")})
+        strength = measure(self.lab_image, bundle, self.view.root, decoys=decoys)
+        tags = clause_tags(bundle.feature_tests[0].content)
+        for variant in strength.of_kind("decoy"):
+            names = {t.rsplit("::", 1)[-1].split("[", 1)[0] for t in variant.killed_by}
+            variant.aligned = any(variant.clause in tags.get(n, []) for n in names)
+
+        survivors = [v for v in strength.of_kind("mutant") if v.status == "survived"]
+        if survivors:
+            listing = [
+                {"id": v.id, "file": v.file, "line": v.line, "from": v.original, "to": v.mutated}
+                for v in survivors
+            ]
+            rulings = {
+                r.id: r for r in self.authors.triage(contract, bundle.patch, listing).rulings
+            }
+            for variant in survivors:
+                ruling = rulings.get(variant.id)
+                if ruling:
+                    variant.triage = ruling.verdict
+                    variant.clause = ruling.clause or None
+                    variant.how = ruling.hint
+        self.ledger.event(
+            "gate",
+            "strength",
+            task=contract.slug,
+            mutants=len(strength.of_kind("mutant")),
+            mutation_score=round(strength.mutation_score, 3),
+            decoys=len(strength.of_kind("decoy")),
+            decoys_killed=sum(v.status == "killed" for v in strength.of_kind("decoy")),
+            patch_coverage=round(strength.coverage.ratio, 3),
+        )
+        return strength
+
+    def _decoys(
+        self, contract: Contract, sources: dict[str, str]
+    ) -> list[tuple[Variant, dict[str, str]]]:
+        decoys = []
+        for clause in contract.clauses:
+            try:
+                edits = self.authors.decoy(contract, clause.id, sources)
+            except Exception as exc:
+                self.ledger.event(
+                    "decoy", "failed", task=contract.slug, clause=clause.id, error=str(exc)[:300]
+                )
+                continue
+            files, problems = apply_in_memory(sources, edits.edits)
+            if problems or not files:
+                self.ledger.event(
+                    "decoy", "unusable", task=contract.slug, clause=clause.id, problems=problems[:3]
+                )
+                continue
+            variant = Variant(
+                id=f"d-{clause.id.lower()}",
+                kind="decoy",
+                file=", ".join(sorted(files)),
+                operator="clause-decoy",
+                original=edits.notes.strip()[:300],
+                clause=clause.id,
+            )
+            decoys.append((variant, files))
+        return decoys
+
+    def _shuffled(self, bundle: TaskBundle) -> list[str]:
+        """Tests whose outcome changes when the suite runs in a different order."""
+        expected = set(bundle.fail_to_pass) | set(bundle.pass_to_pass)
+        unstable: set[str] = set()
+        for seed in SHUFFLE_SEEDS:
+            outcome = run_once(
+                self.image, bundle, apply_patch=True, label=f"shuffle-{seed}", seed=seed
+            )
+            unstable.update(t for t in expected if outcome.outcomes.get(t) != "passed")
+        self.ledger.event(
+            "gate",
+            "order",
+            task=bundle.contract.slug,
+            seeds=list(SHUFFLE_SEEDS),
+            unstable=sorted(unstable)[:20],
+        )
+        return sorted(unstable)
 
     def _bundle(
         self, contract: Contract, instruction: str, patch: str, tests: TestDraft
@@ -370,6 +489,29 @@ class Factory:
                 f"Clarified contract reading: {ruling.clause_fix}\n{ruling.reason}"
             )
 
+    def _outcome(
+        self,
+        axis: str,
+        contract: Contract,
+        status: Literal["accepted", "rejected"],
+        rounds: list[Round],
+        reason: str = "",
+        **parts,
+    ) -> CandidateResult:
+        if status == "rejected":
+            self.ledger.event("candidate", "rejected", task=contract.slug, reason=reason)
+        else:
+            self.ledger.event("candidate", "accepted", task=contract.slug)
+        return CandidateResult(
+            axis=axis,
+            slug=contract.slug,
+            title=contract.title,
+            status=status,
+            reason=reason,
+            rounds=rounds,
+            **parts,
+        )
+
     def _reject(self, axis: str, candidate: Candidate, reason: str) -> CandidateResult:
         self.ledger.event("candidate", "rejected", task=candidate.slug, reason=reason)
         return CandidateResult(
@@ -423,3 +565,72 @@ def load_results(run_dir: Path) -> list[CandidateResult]:
 
 def edits_summary(edits: EditList) -> str:
     return "\n".join(sorted({e.file for e in edits.edits}))
+
+
+def apply_in_memory(sources: dict[str, str], edits: list[Edit]) -> tuple[dict[str, str], list[str]]:
+    """Apply search-and-replace edits to in-memory files; return the changed files."""
+    changed: dict[str, str] = {}
+    problems: list[str] = []
+    for number, edit in enumerate(edits, start=1):
+        current = changed.get(edit.file, sources.get(edit.file))
+        if current is None:
+            problems.append(f"edit {number}: {edit.file} is not an implementation file")
+            continue
+        hits = current.count(edit.search) if edit.search else 0
+        if hits != 1:
+            problems.append(f"edit {number}: search text matches {hits} times in {edit.file}")
+            continue
+        changed[edit.file] = current.replace(edit.search, edit.replace, 1)
+    changed = {k: v for k, v in changed.items() if v != sources.get(k)}
+    return changed, problems
+
+
+def _quality_feedback(report: TraceReport, strength: StrengthReport) -> str:
+    """Advice for the test author after the gates pass, phrased without implementation code."""
+    parts = []
+    if report.ungrounded_literals:
+        parts.append(report.feedback())
+    hints = [
+        f"{v.clause}: {v.how}"
+        for v in strength.of_kind("mutant")
+        if v.status == "survived" and v.triage == "missing-test" and v.how
+    ]
+    if hints:
+        parts.append(
+            "A reviewer found behaviour the contract requires that no test checks yet:\n"
+            + "\n".join(f"- {h}" for h in dict.fromkeys(hints))
+        )
+    decoys = [v for v in strength.of_kind("decoy") if v.status == "survived"]
+    if decoys:
+        parts.append(
+            "These wrong implementations pass every test. Add checks that reject them:\n"
+            + "\n".join(f"- {v.clause}: {v.original}" for v in decoys)
+        )
+    return "\n\n".join(parts)
+
+
+def task_metrics(
+    bundle: TaskBundle, rounds: list[Round], strength: StrengthReport, verdict: ExecutionVerdict
+) -> dict[str, float | int | str]:
+    mutants = strength.of_kind("mutant")
+    decoys = strength.of_kind("decoy")
+    added = added_lines(bundle.patch, prefix="")
+    return {
+        "clauses": len(bundle.contract.clauses),
+        "feature_tests": len(verdict.fail_to_pass),
+        "guard_tests": len(verdict.guard_ids),
+        "regression_tests": len(verdict.pass_to_pass) - len(verdict.guard_ids),
+        "repair_rounds": len(rounds),
+        "patch_files": len(added),
+        "patch_lines_added": sum(len(v) for v in added.values()),
+        "patch_coverage": round(strength.coverage.ratio, 3),
+        "mutants": len(mutants),
+        "mutants_killed": sum(v.status == "killed" for v in mutants),
+        "mutants_equivalent": sum(v.triage == "equivalent" for v in mutants),
+        "mutation_score": round(strength.mutation_score, 3),
+        "mutation_score_raw": round(strength.raw_mutation_score, 3),
+        "decoys": len(decoys),
+        "decoys_killed": sum(v.status == "killed" for v in decoys),
+        "decoys_caught_by_own_clause": sum(bool(v.aligned) for v in decoys),
+        "shuffle_seeds": len(SHUFFLE_SEEDS),
+    }

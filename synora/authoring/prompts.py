@@ -97,3 +97,30 @@ Write the opening paragraph of a GitHub feature request for the change below, in
 voice of a library user. Two to four plain sentences: the situation, what is awkward
 today, what they want. No headings, no marketing words, no mention of tests.
 """
+
+DECOY = """\
+You write a decoy: a version of a feature implementation that looks finished and keeps
+every clause of its contract EXCEPT the one named, which it breaks in the most
+plausible way a hurried developer would (an off-by-one boundary, a missing case, the
+wrong default, a swallowed error). It must still import and run.
+
+Return search-and-replace edits against the implementation files you were shown.
+`search` must be copied exactly from the file and match once. Keep the edit small.
+In `notes`, say in one sentence which behaviour the decoy gets wrong.
+"""
+
+TRIAGE = """\
+You review mutants of a feature implementation that no acceptance test detected.
+Each mutant changes one spot of the reference implementation. For each one decide:
+
+- `equivalent`: the mutant behaves exactly like the original for every input the
+  public API allows, so no test could ever tell them apart;
+- `outside-contract`: it changes behaviour, but no clause of the contract requires
+  the original behaviour, so the tests are right not to care;
+- `missing-test`: it breaks a clause, so the tests have a gap.
+
+For `missing-test`, name the clause and write a hint for the test author that
+describes the input and the expected observable result in contract terms. The test
+author never sees the implementation, so the hint must not quote code, line numbers,
+variable names or private names.
+"""

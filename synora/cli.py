@@ -149,5 +149,61 @@ def forge(
     )
 
 
+@app.command()
+def select(
+    run_id: Annotated[list[str], typer.Option(help="Runs to choose from (repeatable).")],
+    count: Annotated[int, typer.Option(help="How many tasks to ship.")] = 5,
+    harbor: Annotated[bool, typer.Option(help="Re-run lint, nop and oracle on the picks.")] = True,
+) -> None:
+    """Pick the most varied strong tasks across runs and publish them to tasks/."""
+    import json
+    import shutil
+
+    from synora.cartography import load_cartography
+    from synora.forge import load_results
+    from synora.harbor.validate import validate_task
+    from synora.paths import RUNS
+    from synora.portfolio import select as choose
+
+    results = [r for run in run_id for r in load_results(RUNS / run)]
+    source_of = {r.slug: RUNS / run for run in run_id for r in load_results(RUNS / run)}
+    portfolio = choose(results, load_cartography(CLICK), count=count)
+    evidence = EVIDENCE / "tasks"
+    for slug in portfolio.chosen:
+        result = next(r for r in results if r.slug == slug)
+        task_id = result.bundle.task_id
+        staged = source_of[slug] / "tasks" / task_id
+        target = TASKS / task_id
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(staged, target)
+        folder = evidence / task_id
+        folder.mkdir(parents=True, exist_ok=True)
+        record = result.model_dump(exclude={"bundle"})
+        record["metrics"] = result.bundle.metrics
+        (folder / "gates.json").write_text(json.dumps(record, indent=1), encoding="utf-8")
+    (EVIDENCE / "portfolio.json").write_text(portfolio.model_dump_json(indent=1), encoding="utf-8")
+
+    table = Table(title=f"portfolio (min pairwise distance {portfolio.min_distance:.2f})")
+    for column in ("task", "axis", "quality", "nearest", "distance", "harbor"):
+        table.add_column(column)
+    for step in portfolio.order:
+        result = next(r for r in results if r.slug == step["task"])
+        verdict = ""
+        if harbor:
+            check = validate_task(TASKS / result.bundle.task_id, ledger=_ledger())
+            verdict = "ok" if check.ok else "failed"
+        distance = step["distance_to_nearest"]
+        table.add_row(
+            step["task"],
+            result.axis,
+            f"{step['quality']:.2f}",
+            step["nearest"] or "",
+            "" if distance is None else f"{distance:.2f}",
+            verdict,
+        )
+    console.print(table)
+
+
 if __name__ == "__main__":
     app()

@@ -61,6 +61,17 @@ class EditList(BaseModel):
     notes: str = ""
 
 
+class MutantRuling(BaseModel):
+    id: str
+    verdict: Literal["equivalent", "outside-contract", "missing-test"]
+    clause: str = ""
+    hint: str = Field(default="", description="for missing-test: input and expected result")
+
+
+class TriageList(BaseModel):
+    rulings: list[MutantRuling]
+
+
 class RefereeVerdict(BaseModel):
     side: Literal["tests", "implementation", "contract"]
     clauses: list[str]
@@ -175,6 +186,31 @@ class Authors:
         )
         request = self._request(f"referee-{contract.slug}", prompts.REFEREE, prompt, tier="fast")
         return self.client.complete_json(request, RefereeVerdict)
+
+    def decoy(self, contract: Contract, clause: str, sources: dict[str, str]) -> EditList:
+        prompt = "\n\n".join(
+            [
+                "Contract:\n" + _contract_text(contract),
+                f"Clause to break: {clause}",
+                "Reference implementation files:\n"
+                + "\n\n".join(f"# {path}\n{text}" for path, text in sorted(sources.items())),
+            ]
+        )
+        request = self._request(
+            f"decoy-{contract.slug}-{clause}", prompts.DECOY, prompt, tier="fast", temperature=0.5
+        )
+        return self.client.complete_json(request, EditList)
+
+    def triage(self, contract: Contract, patch: str, survivors: list[dict]) -> TriageList:
+        prompt = "\n\n".join(
+            [
+                "Contract:\n" + _contract_text(contract),
+                "Reference implementation diff:\n" + patch[:20000],
+                "Mutants no test detected:\n" + json.dumps(survivors, indent=1),
+            ]
+        )
+        request = self._request(f"triage-{contract.slug}", prompts.TRIAGE, prompt)
+        return self.client.complete_json(request, TriageList)
 
 
 def _slug(text: str) -> str:
