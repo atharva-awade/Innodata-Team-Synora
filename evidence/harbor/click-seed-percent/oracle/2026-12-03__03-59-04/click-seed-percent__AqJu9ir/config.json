@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-seed-percent"
+    },
+    "trial_name": "click-seed-percent__AqJu9ir",
+    "trials_dir": "<repo>/evidence/harbor/click-seed-percent/oracle/2026-12-03__03-59-04",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d3839cff-c4c0-430c-8fc6-d1c36c27e9f2"
+}

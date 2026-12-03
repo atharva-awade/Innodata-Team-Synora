@@ -1,0 +1,20 @@
+{
+  "reward": 0.0,
+  "feature_passed": 0,
+  "feature_total": 9,
+  "regressions_failed": 0,
+  "regressions_total": 2410,
+  "failing_features": [
+    "tests/test_feature_percent.py::test_percent_converts_to_fraction[ 12.5 % -0.125]",
+    "tests/test_feature_percent.py::test_percent_converts_to_fraction[0%-0.0]",
+    "tests/test_feature_percent.py::test_percent_converts_to_fraction[100-1.0]",
+    "tests/test_feature_percent.py::test_percent_converts_to_fraction[45%-0.45]",
+    "tests/test_feature_percent.py::test_percent_converts_to_fraction[45-0.45]",
+    "tests/test_feature_percent.py::test_percent_rejects_invalid_values[-1%]",
+    "tests/test_feature_percent.py::test_percent_rejects_invalid_values[150]",
+    "tests/test_feature_percent.py::test_percent_rejects_invalid_values[]",
+    "tests/test_feature_percent.py::test_percent_rejects_invalid_values[lots]"
+  ],
+  "failing_regressions": [],
+  "collection_errors": []
+}

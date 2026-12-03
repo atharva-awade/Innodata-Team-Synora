@@ -1,0 +1,50 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2839639 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -62,6 +62,7 @@ from .types import FloatRange as FloatRange
+ from .types import INT as INT
+ from .types import IntRange as IntRange
+ from .types import ParamType as ParamType
++from .types import Percent as Percent
+ from .types import Path as Path
+ from .types import STRING as STRING
+ from .types import Tuple as Tuple
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..7046096 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1430,6 +1430,33 @@ BOOL: t.Final[BoolParamType] = BoolParamType()
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
+ 
++class Percent(ParamType[float]):
++    """Convert a percentage such as ``45%`` or ``45`` to the fraction ``0.45``.
++
++    Values outside 0 to 100 inclusive fail validation.
++    """
++
++    name = "percent"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> float:
++        if isinstance(value, float):
++            return value
++        text = str(value).strip()
++        number = text[:-1].strip() if text.endswith("%") else text
++        try:
++            amount = float(number)
++        except ValueError:
++            self.fail(f"{value!r} is not a valid percentage.", param, ctx)
++        if not 0 <= amount <= 100:
++            self.fail(f"{value!r} is not between 0% and 100%.", param, ctx)
++        return amount / 100
++
++    def __repr__(self) -> str:
++        return "PERCENT"
++
++
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]
+     default: str

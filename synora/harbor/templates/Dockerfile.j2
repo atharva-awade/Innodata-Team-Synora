@@ -1,0 +1,24 @@
+# {{ target.name }} at {{ target.tag }} ({{ target.commit }}), unmodified.
+# The base image already ships git, so the build needs no system package manager.
+FROM {{ target.python_image }}
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONHASHSEED=0 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN useradd --create-home --uid 1000 agent
+
+WORKDIR /app
+
+RUN git init -q . \
+ && git fetch -q --depth 1 {{ target.url }} {{ target.commit }} \
+ && git -c advice.detachedHead=false checkout -q FETCH_HEAD \
+ && test "$(git rev-parse HEAD)" = "{{ target.commit }}"
+
+RUN python -m pip install {{ target.build_requirements | join(" ") }} {{ target.test_requirements | join(" ") }} \
+ && python -m pip install --no-deps --no-build-isolation -e . \
+ && chown -R agent:agent /app
+
+USER agent
+RUN git config --global --add safe.directory /app

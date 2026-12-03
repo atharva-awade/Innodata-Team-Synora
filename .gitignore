@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.env.*
+.pytest_cache/
+.ruff_cache/
+
+.synora-cache/
+evidence/harbor/**/artifacts/
+evidence/harbor/**/agent/
+
+node_modules/
+ui/dist/
+.DS_Store
