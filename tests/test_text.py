@@ -51,3 +51,12 @@ def test_tidy_python_examples_splits_semicolon_one_liners_only_when_needed():
 def test_normalize_hides_shortened_reprs():
     text = "E   assert [<click.shell...7fdc07e449c0>] == [<click.shell...7fdc07e47080>]"
     assert normalize(text) == "E   assert [<click.shell...<addr>>] == [<click.shell...<addr>>]"
+
+
+def test_strip_controls_keeps_text_and_layout():
+    from synora.text import strip_controls
+
+    assert strip_controls("click.confirm('\x89\x90\x91Continuar?')\n\tok") == (
+        "click.confirm('Continuar?')\n\tok"
+    )
+    assert strip_controls("\u2019 ¿qué? \x00\x1b") == "\u2019 ¿qué? "

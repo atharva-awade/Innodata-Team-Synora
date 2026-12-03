@@ -10,7 +10,7 @@
         0.0
       ],
       "expected": 0.0,
-      "seconds": 41.9,
+      "seconds": 43.3,
       "jobs_dir": "evidence/harbor/click-result-assertion-helpers/nop"
     },
     {
@@ -20,7 +20,7 @@
         1.0
       ],
       "expected": 1.0,
-      "seconds": 43.1,
+      "seconds": 43.8,
       "jobs_dir": "evidence/harbor/click-result-assertion-helpers/oracle"
     }
   ],

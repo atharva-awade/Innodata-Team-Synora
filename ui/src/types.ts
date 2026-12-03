@@ -163,6 +163,7 @@ export type Portfolio = {
   fingerprints: { task: string; axis: string; symbols: string[]; tests: string[]; words: string[] }[];
   min_distance: number;
   order: { task: string; quality: number; nearest: string | null; distance_to_nearest: number | null }[];
+  below_bar?: Record<string, string[]>;
 };
 
 export type RunManifest = {
@@ -172,6 +173,8 @@ export type RunManifest = {
   upstream_commit: string;
   models: { strong: string; fast: string };
   axes: string[];
+  bar?: { mutation_floor: number; coverage_floor: number; decoy_floor: number; min_patch_lines: number; quality_revisions: number };
+  ambition?: "standard" | "hard";
   created: string;
 };
 

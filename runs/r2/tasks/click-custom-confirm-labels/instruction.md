@@ -24,7 +24,7 @@ Add optional yes_text and no_text parameters to click.confirm to customize confi
 Custom Spanish confirmation prompt
 
 ```python
-import click; click.confirm('Continuar?', yes_text='s', no_text='n')
+import click; click.confirm('Continuar?', yes_text='s', no_text='n')
 ```
 
 ## Out of scope

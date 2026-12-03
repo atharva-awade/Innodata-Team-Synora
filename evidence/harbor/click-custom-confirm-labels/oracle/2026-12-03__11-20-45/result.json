@@ -1,0 +1,63 @@
+{
+    "id": "71f7a8ae-1d96-4198-9931-11b9958bbaf0",
+    "started_at": "2026-12-03T11:20:45.770175",
+    "updated_at": "2026-12-03T11:21:23.329189",
+    "finished_at": "2026-12-03T11:21:23.329189",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "feature_passed": 6.0,
+                        "feature_total": 6.0,
+                        "regressions_failed": 0.0,
+                        "regressions_total": 2413.0,
+                        "reward": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "click-custom-confirm-labels__LQBHruC"
+                        ]
+                    },
+                    "feature_passed": {
+                        "6": [
+                            "click-custom-confirm-labels__LQBHruC"
+                        ]
+                    },
+                    "feature_total": {
+                        "6": [
+                            "click-custom-confirm-labels__LQBHruC"
+                        ]
+                    },
+                    "regressions_failed": {
+                        "0": [
+                            "click-custom-confirm-labels__LQBHruC"
+                        ]
+                    },
+                    "regressions_total": {
+                        "2413": [
+                            "click-custom-confirm-labels__LQBHruC"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

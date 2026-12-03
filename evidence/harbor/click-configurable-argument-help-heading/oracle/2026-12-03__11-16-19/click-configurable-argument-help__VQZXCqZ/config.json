@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-configurable-argument-help-heading"
+    },
+    "trial_name": "click-configurable-argument-help__VQZXCqZ",
+    "trials_dir": "<repo>/evidence/harbor/click-configurable-argument-help-heading/oracle/2026-12-03__11-16-19",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "fbbefa23-d025-4e26-be9e-16d42c617438"
+}

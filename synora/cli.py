@@ -110,6 +110,10 @@ def forge(
         list[str] | None, typer.Option(help="Axes to cover (default: all). New runs only.")
     ] = None,
     per_axis: Annotated[int, typer.Option(help="Candidates to build per axis. New runs only.")] = 1,
+    ambition: Annotated[
+        str,
+        typer.Option(help="standard, or hard for cross-module features. New runs only."),
+    ] = "standard",
     workers: Annotated[int, typer.Option(help="Candidates built in parallel.")] = 3,
     harbor: Annotated[bool, typer.Option(help="Lint and run nop/oracle on accepted tasks.")] = True,
 ) -> None:
@@ -118,10 +122,24 @@ def forge(
     from synora.harbor.packager import write_task
     from synora.harbor.validate import validate_task
 
-    factory = Factory(run_id, "replay" if replay else "live", axes=axis or None, per_axis=per_axis)
+    if ambition not in ("standard", "hard"):
+        raise typer.BadParameter("ambition is standard or hard")
+    factory = Factory(
+        run_id,
+        "replay" if replay else "live",
+        axes=axis or None,
+        per_axis=per_axis,
+        ambition=ambition,
+    )
     console.print(f"models: {factory.manifest.models}")
     console.print(f"upstream main: {factory.manifest.upstream_commit[:12]}")
     console.print(f"axes: {len(factory.manifest.axes)} x {factory.manifest.per_axis}")
+    bar = factory.manifest.bar
+    console.print(
+        f"bar: mutants {bar.mutation_floor:.0%}, coverage {bar.coverage_floor:.0%}, "
+        f"decoys {bar.decoy_floor:.0%}, {bar.min_patch_lines}+ lines; "
+        f"ambition {factory.manifest.ambition}"
+    )
     results = factory.run(workers=workers)
 
     table = Table(title=f"run {run_id}")
@@ -186,7 +204,7 @@ def select(
     import shutil
 
     from synora.cartography import load_cartography
-    from synora.forge import load_results
+    from synora.forge import RunManifest, bar_misses, load_results, strictest
     from synora.harbor.validate import validate_task
     from synora.paths import RUNS
     from synora.portfolio import select as choose
@@ -196,7 +214,13 @@ def select(
     source_of = {r.slug: RUNS / run for run in run_id for r in load_results(RUNS / run)}
     reviews = {k: v for run in run_id for k, v in load_reviews(RUNS / run).items()}
     flags = {k: v.review.flags for k, v in reviews.items() if v.review}
-    portfolio = choose(results, load_cartography(CLICK), count=count, flags=flags)
+    manifests = [
+        RunManifest.model_validate_json((RUNS / run / "manifest.json").read_text(encoding="utf-8"))
+        for run in run_id
+    ]
+    bar = strictest([m.bar for m in manifests])
+    below = {r.slug: bar_misses(r, bar) for r in results if r.status == "accepted"}
+    portfolio = choose(results, load_cartography(CLICK), count=count, flags=flags, below_bar=below)
     evidence = EVIDENCE / "tasks"
     shipped = {next(r for r in results if r.slug == s).bundle.task_id for s in portfolio.chosen}
     candidates = {r.bundle.task_id for r in results if r.bundle is not None}

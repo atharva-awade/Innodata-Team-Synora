@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Code } from "../components/Code";
 import { Markdown } from "../components/Markdown";
 import { Segmented } from "../components/Segmented";
+import { Tip } from "../glass/Tip";
 import { ArrowLeft, Check, Chip, Cross, Empty, Meter, Mono, SectionTitle, Verdict } from "../components/ui";
 import { axisLabel, int, pct, short, testFunction, testParam } from "../lib/format";
 import { href } from "../lib/route";
@@ -61,8 +62,11 @@ export function Task({ report, slug, tab }: { report: Report; slug: string; tab:
 
       {task.contract ? (
         <>
-          <div className="mb-6 overflow-x-auto pb-1">
-            <Segmented label="Task sections" options={TABS} value={TABS.some((t) => t.value === tab) ? tab : "instruction"} onChange={go} />
+          {/* The section bar floats under the navigation while the long code views scroll beneath it. */}
+          <div className="pointer-events-none sticky top-[64px] z-30 -mx-4 mb-2 px-4 pt-1 pb-5 max-md:overflow-x-auto">
+            <div className="pointer-events-auto inline-flex">
+              <Segmented label="Task sections" floating options={TABS} value={TABS.some((t) => t.value === tab) ? tab : "instruction"} onChange={go} />
+            </div>
           </div>
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }}>
@@ -100,7 +104,7 @@ function Back() {
 function Instruction({ task, report }: { task: TaskView; report: Report }) {
   const contract = task.contract!;
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <article className="card px-8 py-7">
         <p className="eyebrow mb-4">instruction.md, as the agent receives it</p>
         <Markdown source={task.instruction ?? ""} />
@@ -109,7 +113,7 @@ function Instruction({ task, report }: { task: TaskView; report: Report }) {
         {task.review && <ReviewCard review={task.review} />}
         <div className="card p-5">
           <p className="eyebrow">Starting point</p>
-          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13px]">
+          <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px]">
             <dt className="text-ink-3">Repository</dt>
             <dd className="text-ink">{report.target.name}</dd>
             <dt className="text-ink-3">Tag</dt>
@@ -224,7 +228,7 @@ function Tests({ task }: { task: TaskView }) {
   const cases = (name: string) => (task.fail_to_pass ?? []).filter((t) => testFunction(t) === name).length;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
       <div>
         <SectionTitle title="Contract" detail="Select a clause to see the tests that check it." />
         <ol className="flex flex-col gap-2">
@@ -296,7 +300,7 @@ function Module({ file, lit, caption }: { file: TestFile; lit?: Set<number>; cap
         <Mono className="text-ink">tests/{file.name}</Mono>
         <span className="text-[12px] text-ink-3">{caption}</span>
       </div>
-      <Code code={file.content.trimEnd()} lang="python" lit={lit} firstLine={1} />
+      <Code code={file.content.trimEnd()} lang="python" lit={lit} firstLine={1} copy />
     </div>
   );
 }
@@ -392,10 +396,22 @@ function Strength({ task }: { task: TaskView }) {
                         const hit = c.hit(v.killed_by);
                         return (
                           <td key={c.id} className="px-[3px] py-2.5">
-                            <span
-                              title={`${c.id}: ${hit ? "failed" : "passed"}`}
-                              className={`mx-auto block size-[16px] rounded-[4px] ${hit ? (c.guard ? "bg-ink-2" : "bg-accent") : "bg-[var(--color-line)] opacity-60"}`}
-                            />
+                            <Tip
+                              className="w-full justify-center"
+                              content={
+                                <>
+                                  <span className="block font-mono text-[11px] text-ink-3">{c.id.split("::")[0].replace(/^tests\//, "")}</span>
+                                  <span className="block font-mono text-[11.5px] break-words text-ink">{c.id.split("::").slice(1).join("::")}</span>
+                                  <span className="mt-1 block text-[12px] text-ink-3">
+                                    {hit ? "Failed on this variant: caught." : "Passed on this variant."}
+                                  </span>
+                                </>
+                              }
+                            >
+                              <span
+                                className={`block size-[16px] rounded-[4px] ${hit ? (c.guard ? "bg-ink-2" : "bg-accent") : "bg-[var(--color-line)] opacity-60"}`}
+                              />
+                            </Tip>
                           </td>
                         );
                       })}
@@ -553,7 +569,7 @@ function Patch({ task }: { task: TaskView }) {
           <span className="inline-block size-2.5 rounded-sm bg-hold-tint shadow-[inset_0_0_0_1px_rgb(165_104_10_/_0.3)]" /> added line no feature test executes
         </span>
       </div>
-      <Code code={patch.trimEnd()} lang="diff" missed={marks} />
+      <Code code={patch.trimEnd()} lang="diff" missed={marks} copy />
     </div>
   );
 }
@@ -565,7 +581,7 @@ function Proof({ task, report }: { task: TaskView; report: Report }) {
   const upstream = task.upstream;
   const run = report.runs.find((r) => r.run_id === task.run_id) ?? report.runs.at(-1);
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <div className="card p-6">
         <SectionTitle title="Validation matrix" detail="harbor run -a nop and -a oracle on the shipped package." aside={<Verdict ok={harbor?.ok} />} />
         {harbor ? (

@@ -4,6 +4,7 @@ BIN     = $(VENV)/bin
 RUN_ID ?= $(shell ls -t runs 2>/dev/null | head -1)
 ALL_RUNS ?= $(shell ls runs 2>/dev/null)
 RUN_FLAGS = $(foreach run,$(ALL_RUNS),--run-id $(run))
+AMBITION ?= standard
 
 JUDGE_IMAGE ?= synora-judge
 JUDGE_USER  ?= --user $(shell id -u):$(shell id -g) --group-add $(shell stat -c %g /var/run/docker.sock 2>/dev/null || echo 0)
@@ -30,8 +31,8 @@ baseline: install
 selfcheck: install
 	$(BIN)/synora selfcheck
 
-forge: install          ## live run: needs GEMINI_API_KEY
-	$(BIN)/synora forge --run-id $(RUN_ID)
+forge: install          ## live run: needs GEMINI_API_KEY (AMBITION=hard for harder tasks)
+	$(BIN)/synora forge --run-id $(RUN_ID) --ambition $(AMBITION)
 
 replay: install         ## same run from its cassette: no key, no model traffic
 	$(BIN)/synora forge --run-id $(RUN_ID) --replay

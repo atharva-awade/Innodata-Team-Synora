@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-case-insensitive-shell-completion"
+    },
+    "trial_name": "click-case-insensitive-shell-com__MbUYnST",
+    "trials_dir": "<repo>/evidence/harbor/click-case-insensitive-shell-completion/nop/2026-12-03__11-21-28",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "8a09b837-1934-4ade-9f63-3b8902264cc6"
+}

@@ -55,6 +55,16 @@ def collection_summary(errors: dict[str, str], limit: int = 3000) -> str:
 _PY_BLOCK = re.compile(r"(```python\n)(.*?)(```)", re.DOTALL)
 
 
+# C0 and C1 control characters other than tab and newlines. A model sometimes emits
+# them where it meant punctuation (an inverted question mark came out as three).
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
+
+
+def strip_controls(text: str) -> str:
+    """Drop control characters that no reader can see and no font can draw."""
+    return _CONTROL.sub("", text)
+
+
 def tidy_python_examples(markdown: str) -> str:
     """Give every ```python example one statement per line when that makes it parse.
 

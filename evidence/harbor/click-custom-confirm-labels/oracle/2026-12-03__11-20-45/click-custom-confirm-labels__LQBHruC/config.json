@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-custom-confirm-labels"
+    },
+    "trial_name": "click-custom-confirm-labels__LQBHruC",
+    "trials_dir": "<repo>/evidence/harbor/click-custom-confirm-labels/oracle/2026-12-03__11-20-45",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "71f7a8ae-1d96-4198-9931-11b9958bbaf0"
+}

@@ -90,7 +90,7 @@ export function Markdown({ source }: { source: string }) {
           case "code":
             return (
               <div key={i} className="my-2 overflow-hidden rounded-xl bg-sunken shadow-[inset_0_0_0_1px_var(--color-line)]">
-                <Code code={block.code} lang={block.lang === "console" ? "console" : "python"} />
+                <Code code={block.code} lang={block.lang === "console" ? "console" : "python"} copy />
               </div>
             );
         }

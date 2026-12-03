@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { HighlighterCore, ShikiTransformer, ThemeRegistrationRaw } from "shiki/core";
+import { CopyButton } from "../glass/CopyButton";
 
 /** A quiet theme in the page's own palette: ink for code, cobalt for structure. */
 const theme: ThemeRegistrationRaw = {
@@ -48,9 +49,21 @@ type Props = {
   /** Show line numbers starting here; omit for none. */
   firstLine?: number;
   className?: string;
+  /** Float a glass copy button over the block, shown while the pointer is on it. */
+  copy?: boolean;
 };
 
-export function Code({ code, lang, lit, missed, firstLine, className = "" }: Props) {
+export function Code({ copy = false, ...props }: Props) {
+  if (!copy) return <Highlighted {...props} />;
+  return (
+    <div className="group/code relative">
+      <Highlighted {...props} />
+      <CopyButton text={props.code} reveal className="absolute top-2.5 right-2.5" />
+    </div>
+  );
+}
+
+function Highlighted({ code, lang, lit, missed, firstLine, className = "" }: Omit<Props, "copy">) {
   const [html, setHtml] = useState<string | null>(null);
 
   useEffect(() => {

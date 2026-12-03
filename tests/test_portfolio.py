@@ -103,3 +103,18 @@ def test_flagged_tasks_are_placed_only_after_every_clean_one():
     assert "task-a" not in portfolio.chosen
     assert portfolio.flagged == flags
     assert select(results, CARTO, count=3, flags=flags).chosen[-1] == "task-a"
+
+
+def test_tasks_below_the_strictest_bar_fill_in_after_those_that_meet_it():
+    results = [
+        _result("task-a", "x-axis", 20, "alpha beta", mutation=1.0),
+        _result("task-b", "y-axis", 55, "gamma delta", mutation=0.9),
+        _result("task-c", "z-axis", 110, "epsilon zeta", mutation=0.8),
+    ]
+    below = {"task-a": ["the reference patch adds only 4 lines of library code"], "task-c": []}
+    portfolio = select(results, CARTO, count=2, below_bar=below)
+    assert portfolio.chosen == ["task-b", "task-c"]
+    assert portfolio.below_bar == {"task-a": below["task-a"]}
+    assert select(results, CARTO, count=3, below_bar=below).chosen[-1] == "task-a"
+    flagged = select(results, CARTO, count=3, flags={"task-b": ["design_sound"]}, below_bar=below)
+    assert flagged.chosen == ["task-c", "task-a", "task-b"]

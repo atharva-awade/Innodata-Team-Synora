@@ -73,6 +73,27 @@ repair budget.
 | Harbor | `harbor lint --select ALL` is clean, `nop` scores 0.0, `oracle` scores 1.0. |
 | Blind solver | Harbor's own `gemini-cli` agent attempts each shipped task k times per model. The pattern of solves sets a difficulty tier, and a clause that every attempt misses is flagged for wording review. |
 
+### The quality bar
+
+Each run records the bar it was built under in `runs/<id>/manifest.json`. Runs r1
+to r3 used the first one: reject a candidate whose tests kill fewer than 60% of
+the mutants the contract says they should catch. New runs use a stricter bar:
+
+| Check | New runs |
+| --- | --- |
+| In-contract mutants the tests kill | 80% |
+| Added patch lines the feature tests execute | 80% |
+| Clause decoys the tests reject | 80% |
+| Added library lines, not counting blanks and comments | at least 20, checked when the execution gate first passes |
+
+While a candidate is below the bar, its test author gets a second hardening
+revision with the surviving mutants and decoys described as behaviour.
+`synora forge --ambition hard` (or `make forge AMBITION=hard`) also asks for
+features that change how two or more modules work together: 60 to 200 changed
+lines and 6 to 9 clauses, at least two of which pin interactions with existing
+options and one an exact error path. Recorded manifests carry no bar, so their
+replays apply the first bar and send the original prompts.
+
 ### Choosing five
 
 Accepted tasks are fingerprinted by what they touch, not what they are called:

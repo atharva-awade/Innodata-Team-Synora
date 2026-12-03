@@ -4,7 +4,7 @@ import { Chip, Empty, Mono, SectionTitle } from "../components/ui";
 import { eventKey } from "../data";
 import { axisLabel, clock, int } from "../lib/format";
 import { href } from "../lib/route";
-import type { LedgerEvent, Report } from "../types";
+import type { LedgerEvent, Report, RunManifest } from "../types";
 import { Page } from "./Portfolio";
 
 const STAGE_TONE: Record<string, "accent" | "pass" | "fail" | "hold" | "neutral"> = {
@@ -18,6 +18,19 @@ const STAGE_TONE: Record<string, "accent" | "pass" | "fail" | "hold" | "neutral"
   review: "accent",
   contract: "neutral",
 };
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+function barText(run: RunManifest): string {
+  const bar = run.bar;
+  if (!bar) return "";
+  const parts = [`tests kill ${pct(bar.mutation_floor)} of in-contract mutants`];
+  if (bar.coverage_floor) parts.push(`run ${pct(bar.coverage_floor)} of the patch`);
+  if (bar.decoy_floor) parts.push(`reject ${pct(bar.decoy_floor)} of clause decoys`);
+  const size = bar.min_patch_lines ? `; patches add at least ${bar.min_patch_lines} library lines` : "";
+  const hard = run.ambition === "hard" ? " Ideas asked to span several modules." : "";
+  return `Bar: ${parts.join(", ")}${size}.${hard}`;
+}
 
 function summary(e: LedgerEvent): string {
   const d = e.data;
@@ -89,7 +102,7 @@ export function Factory({ report, fresh }: { report: Report; fresh: Set<string> 
         </p>
       </header>
 
-      <section className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div>
           <SectionTitle title="Gate funnel" detail="Candidates still standing after each gate." />
           <div className="card flex flex-col gap-3 p-6">
@@ -128,7 +141,8 @@ export function Factory({ report, fresh }: { report: Report; fresh: Set<string> 
           </div>
           {report.runs.map((run) => (
             <p key={run.run_id} className="mt-3 text-[12px] text-ink-3">
-              Run <Mono>{run.run_id}</Mono>: {run.models.strong} for authoring, {run.models.fast} for referee and decoys.
+              Run <Mono>{run.run_id}</Mono>: {run.models.strong} for authoring, {run.models.fast} for referee and decoys.{" "}
+              {barText(run)}
             </p>
           ))}
         </div>
@@ -149,7 +163,9 @@ export function Factory({ report, fresh }: { report: Report; fresh: Set<string> 
                       ? c.reason
                       : c.review?.flags.length
                         ? `passed every gate; maintainer review: ${c.review.notes}`
-                        : "passed every gate; another task covered the same ground"}
+                        : report.portfolio?.below_bar?.[c.slug]?.length
+                          ? `passed its run's gates; below the strictest bar in play: ${report.portfolio.below_bar[c.slug].join("; ")}`
+                          : "passed every gate; another task covered the same ground"}
                   </p>
                 </div>
                 <span className="text-[12px] text-ink-3">{axisLabel(c.axis)}</span>
@@ -157,6 +173,8 @@ export function Factory({ report, fresh }: { report: Report; fresh: Set<string> 
                   <Chip tone="fail">{c.gate || "rejected"}</Chip>
                 ) : c.review?.flags.length ? (
                   <Chip tone="hold">review flagged</Chip>
+                ) : report.portfolio?.below_bar?.[c.slug]?.length ? (
+                  <Chip tone="hold">below bar</Chip>
                 ) : (
                   <Chip>not selected</Chip>
                 )}

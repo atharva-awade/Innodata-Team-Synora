@@ -106,11 +106,13 @@ class Authors:
         models: dict[str, str],
         view: RepoView,
         thinking: dict[str, str] | None = None,
+        ambition: str = "standard",
     ):
         self.client = client
         self.models = models
         self.view = view
         self.thinking = thinking or {}
+        self.hard = ambition == "hard"
 
     def _request(
         self, role: str, system: str, prompt: str, tier: str = "strong", **kw
@@ -141,8 +143,14 @@ class Authors:
                 + ("\n".join(f"- {a}" for a in avoid) or "- none"),
             ]
         )
-        request = self._request(f"ideate-{axis}", prompts.IDEATION, prompt, temperature=0.7)
-        return self.client.complete_json(request, CandidateList).candidates
+        system = prompts.IDEATION + (prompts.HARD_IDEATION if self.hard else "")
+        request = self._request(f"ideate-{axis}", system, prompt, temperature=0.7)
+        candidates = self.client.complete_json(request, CandidateList).candidates
+        if self.hard:
+            # Prefer the proposals that reach across the most modules; the order is
+            # otherwise the model's own ranking.
+            candidates.sort(key=lambda c: -len(self.view.files_for_symbols(c.touched_symbols)))
+        return candidates
 
     def contract(self, candidate: Candidate, axis: str) -> Contract:
         files = self.view.files_for_symbols(candidate.touched_symbols) or [
@@ -155,8 +163,9 @@ class Authors:
                 "Current source of the files it touches:\n" + sources,
             ]
         )
+        system = prompts.CONTRACT + (prompts.HARD_CONTRACT if self.hard else "")
         draft = self.client.complete_json(
-            self._request(f"contract-{candidate.slug}", prompts.CONTRACT, prompt), ContractDraft
+            self._request(f"contract-{candidate.slug}", system, prompt), ContractDraft
         )
         return Contract(slug=_slug(candidate.slug), axis=axis, **draft.model_dump())
 

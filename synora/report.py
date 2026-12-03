@@ -16,7 +16,7 @@ from synora.harbor.validate import ValidationResult
 from synora.paths import EVIDENCE, ROOT, RUNS, TASKS
 from synora.portfolio import Portfolio
 from synora.target import CLICK, Target
-from synora.text import tidy_python_examples
+from synora.text import strip_controls, tidy_python_examples
 
 TEMPLATE = Path(__file__).resolve().parent / "ui" / "report.html"
 PLACEHOLDER = "/*__SYNORA_DATA__*/null"
@@ -90,7 +90,7 @@ def _task_view(
     strength = result.strength
     view |= {
         "id": bundle.task_id,
-        "instruction": tidy_python_examples(bundle.instruction).rstrip() + "\n",
+        "instruction": tidy_python_examples(strip_controls(bundle.instruction)).rstrip() + "\n",
         "contract": bundle.contract.model_dump(),
         "patch": bundle.patch,
         "feature_tests": [t.model_dump() for t in bundle.feature_tests],

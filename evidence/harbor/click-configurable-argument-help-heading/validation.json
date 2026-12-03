@@ -10,7 +10,7 @@
         0.0
       ],
       "expected": 0.0,
-      "seconds": 42.1,
+      "seconds": 50.5,
       "jobs_dir": "evidence/harbor/click-configurable-argument-help-heading/nop"
     },
     {
@@ -20,7 +20,7 @@
         1.0
       ],
       "expected": 1.0,
-      "seconds": 41.9,
+      "seconds": 45.1,
       "jobs_dir": "evidence/harbor/click-configurable-argument-help-heading/oracle"
     }
   ],

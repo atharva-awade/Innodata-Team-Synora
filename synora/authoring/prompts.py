@@ -51,6 +51,32 @@ Rules for the contract:
 - `touched_symbols` lists the existing qualified names the change will most likely edit.
 """
 
+# A hard run appends these to IDEATION and CONTRACT. Standard runs send the prompts
+# above unchanged, so their recorded answers still replay.
+HARD_IDEATION = """
+This run builds the harder end of the task set. On top of the rules above:
+- the feature changes how two or more existing parts of the library work together,
+  for example parsing and help output, type conversion and shell completion, or
+  context defaults and environment variables. `touched_symbols` names symbols from at
+  least two modules;
+- it needs roughly 60 to 200 changed lines of library code, which replaces the range
+  above;
+- it has edge cases a careful implementer must reason through: precedence between
+  value sources, interaction with `multiple`, `nargs`, envvars or default maps, and
+  error paths with exact messages;
+- someone new to the codebase has to read several modules before writing it, yet a
+  maintainer could still review it in one sitting.
+It stays opt-in and testable through the public API.
+"""
+
+HARD_CONTRACT = """
+This contract is for a harder task. Write 6 to 9 clauses. At least two of them pin how
+the feature interacts with existing options or settings (precedence, `multiple`,
+`nargs`, envvars, default maps, help output or completion), and at least one pins an
+error path with its exact message or exit code. Each of those still describes new
+behaviour that fails on the unmodified library.
+"""
+
 TESTS = """\
 You write the hidden acceptance tests for a feature, working ONLY from its contract.
 You will never see the implementation, so test behaviour, not code structure.

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T09:51:03+00:00",
+ "generated": "2026-12-03T11:23:41+00:00",
  "target": {
   "name": "pallets/click",
   "url": "https://github.com/pallets/click.git",
@@ -34,6 +34,14 @@
    "per_axis": 2,
    "review_gate": false,
    "prior_features": [],
+   "bar": {
+    "mutation_floor": 0.6,
+    "coverage_floor": 0.0,
+    "decoy_floor": 0.0,
+    "min_patch_lines": 0,
+    "quality_revisions": 1
+   },
+   "ambition": "standard",
    "created": "2026-12-03T05:32:18+00:00"
   },
   {
@@ -75,6 +83,14 @@
     "Allow specifying a custom exit code when raising ClickException (errors-and-exit)",
     "Add an on_error callback parameter to Command (errors-and-exit)"
    ],
+   "bar": {
+    "mutation_floor": 0.6,
+    "coverage_floor": 0.0,
+    "decoy_floor": 0.0,
+    "min_patch_lines": 0,
+    "quality_revisions": 1
+   },
+   "ambition": "standard",
    "created": "2026-12-03T06:18:01+00:00"
   },
   {
@@ -128,6 +144,14 @@
     "Allow custom confirmation labels in confirm() (terminal-ui)",
     "Add show_elapsed option to progressbar (terminal-ui)"
    ],
+   "bar": {
+    "mutation_floor": 0.6,
+    "coverage_floor": 0.0,
+    "decoy_floor": 0.0,
+    "min_patch_lines": 0,
+    "quality_revisions": 1
+   },
+   "ambition": "standard",
    "created": "2026-12-03T06:24:43+00:00"
   }
  ],
@@ -140,7 +164,7 @@
     "failed": 24,
     "skipped": 24,
     "other": 1,
-    "seconds": 9.13
+    "seconds": 7.41
    },
    {
     "name": "run-1",
@@ -149,7 +173,7 @@
     "failed": 24,
     "skipped": 24,
     "other": 1,
-    "seconds": 11.1
+    "seconds": 12.03
    },
    {
     "name": "run-2",
@@ -158,7 +182,7 @@
     "failed": 24,
     "skipped": 24,
     "other": 1,
-    "seconds": 12.22
+    "seconds": 12.46
    }
   ],
   "stable": 2410,
@@ -570,7 +594,7 @@
        0.0
       ],
       "expected": 0.0,
-      "seconds": 42.1,
+      "seconds": 50.5,
       "jobs_dir": "evidence/harbor/click-configurable-argument-help-heading/nop",
       "ok": true
      },
@@ -581,7 +605,7 @@
        1.0
       ],
       "expected": 1.0,
-      "seconds": 41.9,
+      "seconds": 45.1,
       "jobs_dir": "evidence/harbor/click-configurable-argument-help-heading/oracle",
       "ok": true
      }
@@ -1463,7 +1487,7 @@
        0.0
       ],
       "expected": 0.0,
-      "seconds": 41.2,
+      "seconds": 42.7,
       "jobs_dir": "evidence/harbor/click-range-step-constraint/nop",
       "ok": true
      },
@@ -1474,7 +1498,7 @@
        1.0
       ],
       "expected": 1.0,
-      "seconds": 43.3,
+      "seconds": 45.0,
       "jobs_dir": "evidence/harbor/click-range-step-constraint/oracle",
       "ok": true
      }
@@ -2299,7 +2323,7 @@
        0.0
       ],
       "expected": 0.0,
-      "seconds": 41.9,
+      "seconds": 43.3,
       "jobs_dir": "evidence/harbor/click-result-assertion-helpers/nop",
       "ok": true
      },
@@ -2310,7 +2334,7 @@
        1.0
       ],
       "expected": 1.0,
-      "seconds": 43.1,
+      "seconds": 43.8,
       "jobs_dir": "evidence/harbor/click-result-assertion-helpers/oracle",
       "ok": true
      }
@@ -2398,7 +2422,7 @@
     "flags": []
    },
    "id": "click-custom-confirm-labels",
-   "instruction": "# Allow custom confirmation labels in confirm()\n\nI am currently building a localized CLI tool, but I’ve run into a roadblock because the `confirm()` function forces English labels like \"Yes\" and \"No\" on the user. It is awkward to have a fully translated interface that suddenly defaults to English for basic confirmation prompts. I would like to be able to pass custom `yes_text` and `no_text` parameters to the function so I can match the language and terminology of my specific application.\n\n## What to build\n\nAdd optional yes_text and no_text parameters to click.confirm to customize confirmation prompt validation and default hints.\n\n## Interface\n\n- `click.confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = \": \", show_default: bool = True, err: bool = False, yes_text: str | None = None, no_text: str | None = None) -> bool`\n\n## Requirements\n\n1. When yes_text and no_text are not provided or set to None, click.confirm must accept standard English affirmative values ('y', 'yes') and negative values ('n', 'no') with exact backwards compatibility.\n2. When yes_text and no_text are provided as strings, click.confirm must validate user input against those custom strings case-insensitively.\n3. When show_default is True and custom yes_text and no_text are provided, click.confirm must format the prompt default hint using the provided yes_text and no_text values.\n4. When default is None and custom yes_text and no_text are provided, click.confirm must render the default hint preview combining yes_text and no_text.\n5. When default is True and custom yes_text and no_text are provided, click.confirm must capitalize the affirmative custom label in the default hint preview.\n6. When default is False and custom yes_text and no_text are provided, click.confirm must capitalize the negative custom label in the default hint preview.\n\n## Examples\n\nCustom Spanish confirmation prompt\n\n```python\nimport click; click.confirm('Continuar?', yes_text='s', no_text='n')\n```\n\n## Out of scope\n\n- Unchanged: Default confirmation behavior and prompt formatting without custom labels remain byte-for-byte identical.\n- Automatic translation of confirmation labels via gettext translation catalogues is out of scope.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n",
+   "instruction": "# Allow custom confirmation labels in confirm()\n\nI am currently building a localized CLI tool, but I’ve run into a roadblock because the `confirm()` function forces English labels like \"Yes\" and \"No\" on the user. It is awkward to have a fully translated interface that suddenly defaults to English for basic confirmation prompts. I would like to be able to pass custom `yes_text` and `no_text` parameters to the function so I can match the language and terminology of my specific application.\n\n## What to build\n\nAdd optional yes_text and no_text parameters to click.confirm to customize confirmation prompt validation and default hints.\n\n## Interface\n\n- `click.confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = \": \", show_default: bool = True, err: bool = False, yes_text: str | None = None, no_text: str | None = None) -> bool`\n\n## Requirements\n\n1. When yes_text and no_text are not provided or set to None, click.confirm must accept standard English affirmative values ('y', 'yes') and negative values ('n', 'no') with exact backwards compatibility.\n2. When yes_text and no_text are provided as strings, click.confirm must validate user input against those custom strings case-insensitively.\n3. When show_default is True and custom yes_text and no_text are provided, click.confirm must format the prompt default hint using the provided yes_text and no_text values.\n4. When default is None and custom yes_text and no_text are provided, click.confirm must render the default hint preview combining yes_text and no_text.\n5. When default is True and custom yes_text and no_text are provided, click.confirm must capitalize the affirmative custom label in the default hint preview.\n6. When default is False and custom yes_text and no_text are provided, click.confirm must capitalize the negative custom label in the default hint preview.\n\n## Examples\n\nCustom Spanish confirmation prompt\n\n```python\nimport click; click.confirm('Continuar?', yes_text='s', no_text='n')\n```\n\n## Out of scope\n\n- Unchanged: Default confirmation behavior and prompt formatting without custom labels remain byte-for-byte identical.\n- Automatic translation of confirmation labels via gettext translation catalogues is out of scope.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n",
    "contract": {
     "slug": "custom-confirm-labels",
     "title": "Allow custom confirmation labels in confirm()",
@@ -3633,7 +3657,7 @@
        0.0
       ],
       "expected": 0.0,
-      "seconds": 42.4,
+      "seconds": 43.2,
       "jobs_dir": "evidence/harbor/click-custom-confirm-labels/nop",
       "ok": true
      },
@@ -3644,7 +3668,7 @@
        1.0
       ],
       "expected": 1.0,
-      "seconds": 43.5,
+      "seconds": 41.9,
       "jobs_dir": "evidence/harbor/click-custom-confirm-labels/oracle",
       "ok": true
      }
@@ -4704,7 +4728,7 @@
        0.0
       ],
       "expected": 0.0,
-      "seconds": 42.0,
+      "seconds": 42.2,
       "jobs_dir": "evidence/harbor/click-case-insensitive-shell-completion/nop",
       "ok": true
      },
@@ -4715,7 +4739,7 @@
        1.0
       ],
       "expected": 1.0,
-      "seconds": 42.4,
+      "seconds": 44.7,
       "jobs_dir": "evidence/harbor/click-case-insensitive-shell-completion/oracle",
       "ok": true
      }
@@ -14321,7 +14345,8 @@
     "default_preserved",
     "design_sound"
    ]
-  }
+  },
+  "below_bar": {}
  },
  "ledger": [
   {

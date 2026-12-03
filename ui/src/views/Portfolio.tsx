@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Tip } from "../glass/Tip";
 import type { Report, TaskView } from "../types";
 import { axisLabel, int, pct, short } from "../lib/format";
 import { href } from "../lib/route";
@@ -81,13 +82,13 @@ export function Portfolio({ report }: { report: Report }) {
               <tr className="hairline text-[12px] text-ink-3">
                 <th className="w-10 py-3 pl-5 font-medium">#</th>
                 <th className="py-3 font-medium">Task</th>
-                <th className="py-3 text-right font-medium">Clauses</th>
-                <th className="py-3 text-right font-medium">Tests</th>
+                <th className="py-3 pl-4 text-right font-medium">Clauses</th>
+                <th className="py-3 pl-6 text-right font-medium">Tests</th>
                 <th className="py-3 pl-8 font-medium">Mutants caught</th>
                 <th className="py-3 font-medium">Decoys</th>
                 <th className="py-3 text-right font-medium">Patch covered</th>
                 <th className="py-3 pl-6 font-medium">nop / oracle</th>
-                {tasks.some((t) => t.difficulty) && <th className="py-3 font-medium">Tier</th>}
+                {tasks.some((t) => t.difficulty) && <th className="py-3 pl-4 font-medium">Tier</th>}
                 <th className="w-10" />
               </tr>
             </thead>
@@ -123,8 +124,8 @@ function TaskRow({ task, index, tiers }: { task: TaskView; index: number; tiers:
           <span className="font-mono">{task.id}</span>
         </div>
       </td>
-      <td className="num py-4 text-right align-top text-[13px]">{m.clauses ?? task.contract?.clauses.length}</td>
-      <td className="num py-4 text-right align-top text-[13px]">
+      <td className="num py-4 pl-4 text-right align-top text-[13px]">{m.clauses ?? task.contract?.clauses.length}</td>
+      <td className="num py-4 pl-6 text-right align-top text-[13px] whitespace-nowrap">
         {task.fail_to_pass?.length}
         <span className="text-ink-3"> + {m.guard_tests ?? 0}</span>
       </td>
@@ -140,19 +141,30 @@ function TaskRow({ task, index, tiers }: { task: TaskView; index: number; tiers:
       <td className="py-4 align-top">
         <div className="flex items-center gap-1">
           {decoyMarks(task).map((d) => (
-            <span
+            <Tip
               key={d.id}
-              title={`${d.clause}: ${d.original}${d.status === "survived" ? " (not caught)" : d.aligned ? "" : " (caught by another clause's test)"}`}
-              className={`flex h-[20px] min-w-[26px] items-center justify-center rounded-md px-1 font-mono text-[10.5px] font-medium ${
-                d.status === "survived"
-                  ? "bg-fail-tint text-fail"
-                  : d.aligned
-                    ? "bg-accent-tint text-accent-ink"
-                    : "bg-sunken text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]"
-              }`}
+              content={
+                <>
+                  <span className="font-medium text-ink">Decoy for {d.clause}</span>
+                  <span className="mt-0.5 block">{d.original}</span>
+                  <span className={`mt-1 block text-[12px] ${d.status === "survived" ? "text-fail" : "text-ink-3"}`}>
+                    {d.status === "survived" ? "No test noticed it." : d.aligned ? `Caught by a test of ${d.clause}.` : "Caught, by another clause's test."}
+                  </span>
+                </>
+              }
             >
-              {d.clause}
-            </span>
+              <span
+                className={`flex h-[20px] min-w-[26px] items-center justify-center rounded-md px-1 font-mono text-[10.5px] font-medium ${
+                  d.status === "survived"
+                    ? "bg-fail-tint text-fail"
+                    : d.aligned
+                      ? "bg-accent-tint text-accent-ink"
+                      : "bg-sunken text-ink-2 shadow-[inset_0_0_0_1px_var(--color-line)]"
+                }`}
+              >
+                {d.clause}
+              </span>
+            </Tip>
           ))}
         </div>
       </td>
@@ -161,14 +173,27 @@ function TaskRow({ task, index, tiers }: { task: TaskView; index: number; tiers:
         <div className="flex items-center gap-1.5">
           {runs.length ? (
             runs.map((run) => (
-              <span
+              <Tip
                 key={run.agent}
-                title={`${run.agent}: ${run.rewards.join(", ")} (expected ${run.expected})`}
-                className={`num inline-flex h-[22px] items-center gap-1 rounded-md px-1.5 text-[12px] ${run.ok ? "bg-pass-tint text-pass" : "bg-fail-tint text-fail"}`}
+                content={
+                  <>
+                    <span className="font-medium text-ink">Harbor {run.agent}</span>
+                    <span className="mt-0.5 block">
+                      Reward {run.rewards.map((r) => (r === null ? "none" : r.toFixed(1))).join(", ")}, expected {run.expected.toFixed(1)}.
+                    </span>
+                    <span className="mt-1 block text-[12px] text-ink-3">
+                      {run.agent === "nop" ? "The untouched repository must score 0." : "The reference patch must score 1."}
+                    </span>
+                  </>
+                }
               >
-                {run.ok ? <Check className="size-3" /> : <Cross className="size-3" />}
-                {run.rewards.map((r) => (r === null ? "null" : r.toFixed(1))).join(" ")}
-              </span>
+                <span
+                  className={`num inline-flex h-[22px] items-center gap-1 rounded-md px-1.5 text-[12px] ${run.ok ? "bg-pass-tint text-pass" : "bg-fail-tint text-fail"}`}
+                >
+                  {run.ok ? <Check className="size-3" /> : <Cross className="size-3" />}
+                  {run.rewards.map((r) => (r === null ? "null" : r.toFixed(1))).join(" ")}
+                </span>
+              </Tip>
             ))
           ) : (
             <span className="text-[12px] text-ink-3">not run</span>
@@ -176,8 +201,30 @@ function TaskRow({ task, index, tiers }: { task: TaskView; index: number; tiers:
         </div>
       </td>
       {tiers && (
-        <td className="py-4 align-top">
-          {task.difficulty ? <Chip tone={task.difficulty.tier === "easy" ? "neutral" : "accent"}>{task.difficulty.tier}</Chip> : <span className="text-[12px] text-ink-3">–</span>}
+        <td className="py-4 pl-4 align-top">
+          {task.difficulty ? (
+            <Tip
+              content={
+                <>
+                  <span className="font-medium text-ink">Blind solver</span>
+                  {task.difficulty.runs.map((run) => {
+                    const graded = run.attempts.filter((a) => a.reward !== null);
+                    const solved = graded.filter((a) => a.reward === 1).length;
+                    return (
+                      <span key={run.model} className="mt-0.5 block">
+                        {run.model}: {solved} of {graded.length} solved
+                      </span>
+                    );
+                  })}
+                  <span className="mt-1 block text-[12px] text-ink-3">Harbor's gemini-cli agent, without the tests.</span>
+                </>
+              }
+            >
+              <Chip tone={task.difficulty.tier === "easy" ? "neutral" : "accent"}>{task.difficulty.tier}</Chip>
+            </Tip>
+          ) : (
+            <span className="text-[12px] text-ink-3">–</span>
+          )}
         </td>
       )}
       <td className="py-4 pr-4 align-top text-ink-4 group-hover:text-accent">
@@ -192,7 +239,7 @@ function Diversity({ report }: { report: Report }) {
   const names = portfolio.chosen;
   const titles = Object.fromEntries(report.tasks.map((t) => [t.slug, t.title]));
   return (
-    <section className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div>
         <SectionTitle
           title="How different the five are"
@@ -202,9 +249,9 @@ function Diversity({ report }: { report: Report }) {
           <div className="grid gap-[3px]" style={{ gridTemplateColumns: `minmax(150px, 2.2fr) repeat(${names.length}, minmax(0, 1fr))` }}>
             <span />
             {names.map((n, i) => (
-              <span key={n} className="num pb-1 text-center text-[11px] text-ink-3" title={titles[n]}>
-                {i + 1}
-              </span>
+              <Tip key={n} className="justify-center" content={<span className="font-medium text-ink">{titles[n]}</span>}>
+                <span className="num pb-1 text-center text-[11px] text-ink-3">{i + 1}</span>
+              </Tip>
             ))}
             {names.map((row, i) => (
               <Row key={row} label={`${i + 1}  ${titles[row] ?? row}`}>
@@ -212,11 +259,9 @@ function Diversity({ report }: { report: Report }) {
                   const d = portfolio.distance[row]?.[col] ?? 0;
                   const same = row === col;
                   const strength = same ? 0 : d;
-                  return (
+                  const cell = (
                     <span
-                      key={col}
-                      title={same ? titles[row] : `${titles[row]} ↔ ${titles[col]}: ${d.toFixed(2)}`}
-                      className="num flex h-9 items-center justify-center rounded-[6px] text-[11.5px]"
+                      className="num flex h-9 w-full items-center justify-center rounded-[6px] text-[11.5px]"
                       style={{
                         background: same ? "var(--color-sunken)" : `color-mix(in oklab, var(--color-accent-5) ${Math.round(6 + strength * 78)}%, white)`,
                         color: same ? "var(--color-ink-4)" : strength > 0.62 ? "white" : "var(--color-ink)",
@@ -224,6 +269,25 @@ function Diversity({ report }: { report: Report }) {
                     >
                       {same ? "" : d.toFixed(2)}
                     </span>
+                  );
+                  return same ? (
+                    <span key={col}>{cell}</span>
+                  ) : (
+                    <Tip
+                      key={col}
+                      className="w-full"
+                      content={
+                        <>
+                          <span className="block font-medium text-ink">{titles[row]}</span>
+                          <span className="block font-medium text-ink">{titles[col]}</span>
+                          <span className="mt-1 block text-[12px] text-ink-3">
+                            Distance {d.toFixed(2)}: {d >= 0.75 ? "little in common" : d >= 0.5 ? "some shared ground" : "close neighbours"}
+                          </span>
+                        </>
+                      }
+                    >
+                      {cell}
+                    </Tip>
                   );
                 })}
               </Row>

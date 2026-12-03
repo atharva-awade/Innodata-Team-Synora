@@ -42,11 +42,13 @@ export function LiquidGlass({
     if (size || !ref.current) return;
     const element = ref.current;
     const update = () => {
-      const box = element.getBoundingClientRect();
+      // Layout size, not the bounding box: an entrance animation that scales the glass
+      // would otherwise bake the shrunken size into its refraction map.
+      const box = { width: element.offsetWidth, height: element.offsetHeight };
       setMeasured((previous) =>
         previous && Math.round(previous.width) === Math.round(box.width) && Math.round(previous.height) === Math.round(box.height)
           ? previous
-          : { width: box.width, height: box.height },
+          : box,
       );
     };
     update();

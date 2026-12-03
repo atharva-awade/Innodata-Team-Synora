@@ -61,8 +61,41 @@ from synora.workspace import Workspace, replace_once
 MAX_ROUNDS = 5
 QUALITY_REVISIONS = 1
 REVIEW_REVISIONS = 2
-MUTATION_FLOOR = 0.6
 SHUFFLE_SEEDS = (1013, 2027)
+
+
+class QualityBar(BaseModel):
+    """What a candidate's tests must prove before it ships.
+
+    The defaults are the bar runs r1 to r3 were recorded under, so their replays keep
+    making the same decisions. New runs get `STRICT_BAR`.
+    """
+
+    mutation_floor: float = Field(
+        default=0.6, description="share of in-contract mutants the tests must kill"
+    )
+    coverage_floor: float = Field(
+        default=0.0, description="share of the patch's added lines the feature tests run"
+    )
+    decoy_floor: float = Field(
+        default=0.0, description="share of clause decoys (plausible wrong fixes) the tests reject"
+    )
+    min_patch_lines: int = Field(
+        default=0, description="added library lines that are not blank or comments"
+    )
+    quality_revisions: int = Field(
+        default=QUALITY_REVISIONS,
+        description="test revisions after the gates pass; past the first, only below the bar",
+    )
+
+
+STRICT_BAR = QualityBar(
+    mutation_floor=0.8,
+    coverage_floor=0.8,
+    decoy_floor=0.8,
+    min_patch_lines=20,
+    quality_revisions=2,
+)
 
 
 class RunManifest(BaseModel):
@@ -83,6 +116,11 @@ class RunManifest(BaseModel):
     )
     prior_features: list[str] = Field(
         default_factory=list, description="features earlier runs tried; never proposed again"
+    )
+    bar: QualityBar = Field(default_factory=QualityBar)
+    ambition: Literal["standard", "hard"] = Field(
+        default="standard",
+        description="hard: ideas that cross modules, with more clauses and edge cases",
     )
     created: str
 
@@ -124,10 +162,11 @@ class Factory:
         *,
         axes: list[str] | None = None,
         per_axis: int = 1,
+        ambition: Literal["standard", "hard"] = "standard",
     ):
-        """`axes` and `per_axis` shape a new run; a replay takes them from the manifest."""
+        """`axes`, `per_axis` and `ambition` shape a new run; a replay reads the manifest."""
         self.target = target
-        self._requested = (axes, per_axis)
+        self._requested = (axes, per_axis, ambition)
         self.run_dir = RUNS / run_id
         self.run_dir.mkdir(parents=True, exist_ok=True)
         # A replay keeps the recorded ledger and summary as they were and writes its
@@ -142,7 +181,13 @@ class Factory:
         self.manifest = self._manifest(run_id)
         source = export_source(target)
         self.view = RepoView(source, target, load_cartography(target))
-        self.authors = Authors(self.client, self.manifest.models, self.view, self.manifest.thinking)
+        self.authors = Authors(
+            self.client,
+            self.manifest.models,
+            self.view,
+            self.manifest.thinking,
+            ambition=self.manifest.ambition,
+        )
         self.baseline = load_baseline(target)
         self.image = build_environment_image(target)
         self.lab_image = build_lab_image(target)
@@ -171,6 +216,8 @@ class Factory:
             axes=self._requested[0] or [name for name, _, _ in self.target.axes],
             per_axis=self._requested[1],
             prior_features=self._prior_features(run_id),
+            bar=STRICT_BAR,
+            ambition=self._requested[2],
             created=datetime.now(UTC).isoformat(timespec="seconds"),
         )
         path.write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
@@ -276,6 +323,18 @@ class Factory:
                     verdict = judge(bundle, base, patched, self.baseline.stable_passing)
                     report = trace(contract, instruction, tests.feature_module, self.corpus)
                 problems.extend(verdict.problems)
+                size = library_lines(patch)
+                if verdict.ok and report.ok and size < self.manifest.bar.min_patch_lines:
+                    rounds.append(Round(number=number, problems=problems, actions=[]))
+                    return self._outcome(
+                        axis,
+                        contract,
+                        "rejected",
+                        rounds,
+                        reason=f"the reference patch adds only {size} lines of library code; "
+                        f"this run wants at least {self.manifest.bar.min_patch_lines}",
+                        gate="scope",
+                    )
                 review = None
                 if verdict.ok and report.ok and self.manifest.review_gate:
                     self.ledger.event("gate", "execution_passed", task=contract.slug, round=number)
@@ -310,7 +369,10 @@ class Factory:
                         )
                     strength = self._strength(contract, bundle)
                     advice = _quality_feedback(report, strength)
-                    if advice and quality_revisions < QUALITY_REVISIONS and number < MAX_ROUNDS:
+                    # One polishing revision always; more only while the bar is not met.
+                    short = shortfalls(self.manifest.bar, strength)
+                    budget = self.manifest.bar.quality_revisions if short else QUALITY_REVISIONS
+                    if advice and quality_revisions < budget and number < MAX_ROUNDS:
                         quality_revisions += 1
                         problems.append(
                             f"strength: {len(strength.survivors)} broken variants went unnoticed"
@@ -363,7 +425,8 @@ class Factory:
         bundle.fail_to_pass = verdict.fail_to_pass
         bundle.pass_to_pass = verdict.pass_to_pass
 
-        if strength.error or strength.mutation_score < MUTATION_FLOOR:
+        short = shortfalls(self.manifest.bar, strength)
+        if short:
             return self._outcome(
                 axis,
                 contract,
@@ -372,8 +435,7 @@ class Factory:
                 bundle=bundle,
                 trace=report,
                 strength=strength,
-                reason=strength.error
-                or f"tests miss too many broken implementations ({strength.mutation_score:.0%})",
+                reason="; ".join(short),
                 gate="strength",
             )
 
@@ -793,6 +855,53 @@ def apply_in_memory(sources: dict[str, str], edits: list[Edit]) -> tuple[dict[st
         changed[edit.file] = updated
     changed = {k: v for k, v in changed.items() if v != sources.get(k)}
     return changed, problems
+
+
+def library_lines(patch: str) -> int:
+    """Added lines of library code in a patch, leaving out blanks and comments."""
+    count = 0
+    current = ""
+    for raw in patch.splitlines():
+        if raw.startswith("+++ "):
+            current = raw[4:].strip().removeprefix("b/")
+        elif raw.startswith("+") and current.startswith("src/") and current.endswith(".py"):
+            text = raw[1:].strip()
+            count += bool(text) and not text.startswith("#")
+    return count
+
+
+def shortfalls(bar: QualityBar, strength: StrengthReport) -> list[str]:
+    """Where a candidate's tests fall short of the run's bar, as rejection reasons."""
+    if strength.error:
+        return [strength.error]
+    short = []
+    if strength.mutation_score < bar.mutation_floor:
+        short.append(f"tests miss too many broken implementations ({strength.mutation_score:.0%})")
+    if strength.coverage.ratio < bar.coverage_floor:
+        short.append(f"feature tests run only {strength.coverage.ratio:.0%} of the patch")
+    decoys = strength.of_kind("decoy")
+    passed = [v for v in decoys if v.status == "survived"]
+    if decoys and (len(decoys) - len(passed)) / len(decoys) < bar.decoy_floor:
+        short.append(f"tests accept {len(passed)} of {len(decoys)} plausible wrong implementations")
+    return short
+
+
+def strictest(bars: list[QualityBar]) -> QualityBar:
+    """One bar that is at least as strict as each of `bars` on every check."""
+    if not bars:
+        return QualityBar()
+    return QualityBar(**{f: max(getattr(b, f) for b in bars) for f in QualityBar.model_fields})
+
+
+def bar_misses(result: CandidateResult, bar: QualityBar) -> list[str]:
+    """What keeps an accepted candidate below `bar`, whichever bar it was built under."""
+    if result.bundle is None or result.strength is None:
+        return ["no strength measurement"]
+    misses = shortfalls(bar, result.strength)
+    size = library_lines(result.bundle.patch)
+    if size < bar.min_patch_lines:
+        misses.append(f"the reference patch adds only {size} lines of library code")
+    return misses
 
 
 def _quality_feedback(report: TraceReport, strength: StrengthReport) -> str:

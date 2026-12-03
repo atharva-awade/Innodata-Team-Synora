@@ -13,9 +13,9 @@ export function Nav({ route, source, connected, subject }: { route: Route; sourc
   return (
     <div className="pointer-events-none sticky top-3 z-40 flex justify-center px-4">
       <LiquidGlass as="nav" radius={22} bezel={16} className="pointer-events-auto flex h-11 items-center gap-1 pr-1.5 pl-4">
-        <a href="#/" className="mr-3 flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-ink">
+        <a href="#/" aria-label="Synora" className="mr-1.5 flex items-center gap-2 text-[14px] font-semibold tracking-[-0.02em] text-ink sm:mr-3">
           <Mark />
-          Synora
+          <span className="max-sm:hidden">Synora</span>
         </a>
         <span className="mr-2 hidden text-[12px] text-ink-3 md:inline">{subject}</span>
         {items.map((item) => (
@@ -23,7 +23,7 @@ export function Nav({ route, source, connected, subject }: { route: Route; sourc
             key={item.page}
             href={href(item.to)}
             aria-current={item.page === active ? "page" : undefined}
-            className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 ${
+            className={`rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors duration-200 sm:px-3 ${
               item.page === active ? "bg-[rgb(13_16_21_/_0.06)] text-ink" : "text-ink-2 hover:text-ink"
             }`}
           >
@@ -32,7 +32,7 @@ export function Nav({ route, source, connected, subject }: { route: Route; sourc
         ))}
         <span className="ml-1 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] text-ink-3">
           <span className={`size-1.5 rounded-full ${source === "live" ? (connected ? "bg-pass" : "bg-hold") : "bg-ink-4"}`} />
-          {source === "live" ? (connected ? "Live" : "Reconnecting") : "Snapshot"}
+          <span className="max-sm:sr-only">{source === "live" ? (connected ? "Live" : "Reconnecting") : "Snapshot"}</span>
         </span>
       </LiquidGlass>
     </div>

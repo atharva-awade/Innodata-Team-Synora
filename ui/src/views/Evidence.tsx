@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CopyButton } from "../glass/CopyButton";
 import { Check, Chip, Cross, Empty, Mono, SectionTitle, Verdict } from "../components/ui";
 import { int, short, testName } from "../lib/format";
 import type { Report } from "../types";
@@ -7,6 +8,14 @@ import { Page } from "./Portfolio";
 export function Evidence({ report }: { report: Report }) {
   const [showNever, setShowNever] = useState(false);
   const baseline = report.baseline;
+  const runs = report.runs.map((r) => r.run_id);
+  const commands = [
+    "make install",
+    "synora baseline",
+    ...(runs.length ? runs : ["<run>"]).map((run) => `synora forge --run-id ${run} --replay`),
+    `synora select ${(runs.length ? runs : ["<run>"]).map((run) => `--run-id ${run}`).join(" ")}`,
+    "synora report",
+  ].join("\n");
   return (
     <Page>
       <header className="mb-10">
@@ -65,7 +74,7 @@ export function Evidence({ report }: { report: Report }) {
         )}
       </section>
 
-      <section className="mt-12 grid gap-6 lg:grid-cols-2">
+      <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div>
           <SectionTitle title="Baseline lock" detail={`The upstream suite at ${short(report.target.commit)}, three times: default order and two shuffled orders.`} />
           {baseline ? (
@@ -124,14 +133,13 @@ export function Evidence({ report }: { report: Report }) {
         <div>
           <SectionTitle title="Reproducing a run" detail="Model answers are stored by request hash. A replay needs no API key and no network for the models." />
           <div className="card p-5">
-            <pre className="overflow-x-auto rounded-xl bg-sunken p-4 text-[12.5px] leading-relaxed text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">
-{`make install
-synora baseline
-synora forge --run-id ${report.runs.at(-1)?.run_id ?? "<run>"} --replay
-synora select --run-id ${report.runs.at(-1)?.run_id ?? "<run>"}
-synora report`}
-            </pre>
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13px]">
+            <div className="group/code relative">
+              <pre className="overflow-x-auto rounded-xl bg-sunken p-4 text-[12.5px] leading-relaxed text-ink shadow-[inset_0_0_0_1px_var(--color-line)]">
+                {commands}
+              </pre>
+              <CopyButton reveal className="absolute top-2.5 right-2.5" text={commands} />
+            </div>
+            <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px]">
               {report.runs.map((run) => (
                 <Row key={run.run_id} label={`Run ${run.run_id}`}>
                   {run.models.strong}, {run.models.fast}; main at <Mono>{short(run.upstream_commit)}</Mono>; started {run.created.replace("T", " ").replace("+00:00", " UTC")}
@@ -168,7 +176,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <>
       <dt className="text-ink-3">{label}</dt>
-      <dd className="text-ink-2">{children}</dd>
+      <dd className="min-w-0 break-words text-ink-2 [&_code]:break-all">{children}</dd>
     </>
   );
 }
