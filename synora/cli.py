@@ -205,5 +205,42 @@ def select(
     console.print(table)
 
 
+def _manifest_models() -> list[str]:
+    """Fast and strong models from the most recent factory run."""
+    import json
+
+    from synora.paths import RUNS
+
+    manifests = sorted(RUNS.glob("*/manifest.json"), key=lambda p: p.stat().st_mtime)
+    if not manifests:
+        raise typer.BadParameter("no factory run yet; pass --model fast --model strong")
+    models = json.loads(manifests[-1].read_text(encoding="utf-8"))["models"]
+    return list(dict.fromkeys([models["fast"], models["strong"]]))
+
+
+@app.command()
+def solve(
+    task: Annotated[
+        list[Path] | None, typer.Option(help="Task folders (default: all in tasks/).")
+    ] = None,
+    model: Annotated[list[str] | None, typer.Option(help="Gemini models, fast first.")] = None,
+    attempts: Annotated[int, typer.Option(help="Attempts per model.")] = 3,
+) -> None:
+    """Run Harbor's gemini-cli agent blind on shipped tasks and grade their difficulty."""
+
+    from synora.solver import assess
+
+    models = model or _manifest_models()
+    folders = task or sorted(p for p in TASKS.iterdir() if (p / "task.toml").exists())
+    table = Table(title="blind solver")
+    for column in ("task", *models, "tier", "review"):
+        table.add_column(column)
+    for folder in folders:
+        result = assess(folder, models, attempts=attempts, ledger=_ledger())
+        cells = [f"{r.solved}/{len(r.attempts)} (mean {r.mean:.2f})" for r in result.runs]
+        table.add_row(folder.name, *cells, result.tier, ", ".join(result.review))
+    console.print(table)
+
+
 if __name__ == "__main__":
     app()

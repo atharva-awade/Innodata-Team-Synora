@@ -94,43 +94,44 @@ def _rewards(jobs_dir: Path) -> list[float | None]:
     return rewards
 
 
-def run_agent(task_dir: Path, agent: str, attempts: int, out_root: Path) -> AgentRun:
-    jobs_dir = out_root / agent
+def harbor_run(
+    task_dir: Path,
+    agent: str,
+    attempts: int,
+    jobs_dir: Path,
+    *,
+    model: str | None = None,
+    timeout: int | None = None,
+) -> float:
+    """Run one Harbor job into a fresh `jobs_dir`; return wall-clock seconds."""
     if jobs_dir.exists():
         shutil.rmtree(jobs_dir)
     jobs_dir.mkdir(parents=True)
+    command = [_harbor(), "run", "-p", str(task_dir), "-a", agent, "-k", str(attempts)]
+    if model:
+        command += ["-m", model]
+    command += ["-o", str(jobs_dir), "--no-delete", "-y", "-q"]
     started = time.monotonic()
-    subprocess.run(
-        [
-            _harbor(),
-            "run",
-            "-p",
-            str(task_dir),
-            "-a",
-            agent,
-            "-k",
-            str(attempts),
-            "-o",
-            str(jobs_dir),
-            "--no-delete",
-            "-y",
-            "-q",
-        ],
-        capture_output=True,
-        text=True,
-    )
+    subprocess.run(command, capture_output=True, text=True, timeout=timeout)
     seconds = round(time.monotonic() - started, 1)
-    rewards = _rewards(jobs_dir)
     scrub_paths(jobs_dir)
+    return seconds
+
+
+def relative(path: Path) -> str:
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+
+
+def run_agent(task_dir: Path, agent: str, attempts: int, out_root: Path) -> AgentRun:
+    jobs_dir = out_root / agent
+    seconds = harbor_run(task_dir, agent, attempts, jobs_dir)
     return AgentRun(
         agent=agent,
         attempts=attempts,
-        rewards=rewards,
+        rewards=_rewards(jobs_dir),
         expected=EXPECTED[agent],
         seconds=seconds,
-        jobs_dir=str(jobs_dir.relative_to(ROOT))
-        if jobs_dir.is_relative_to(ROOT)
-        else jobs_dir.name,
+        jobs_dir=relative(jobs_dir),
     )
 
 
