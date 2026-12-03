@@ -1,0 +1,42 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..f18e76f 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1032,10 +1032,11 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    sort_options: bool
+ 
+     def __init__(
+         self,
+-        name: str | None,
++        name: str | None = None,
+         context_settings: cabc.MutableMapping[str, t.Any] | None = None,
+         callback: t.Callable[..., t.Any] | None = None,
+         params: list[Parameter] | None = None,
+@@ -1047,6 +1048,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        sort_options: bool = False,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1078,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.sort_options = sort_options
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1302,6 +1305,8 @@ class Command:
+                 opts.append(rv)
+ 
+         if opts:
++            if self.sort_options:
++                opts = sorted(opts, key=lambda x: x[0])
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
+ 

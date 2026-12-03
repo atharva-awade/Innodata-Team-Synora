@@ -1,0 +1,18 @@
+{
+    "jobs_dir": "<repo>/evidence/harbor/click-configurable-argument-help-heading/nop",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-configurable-argument-help-heading"
+        }
+    ]
+}

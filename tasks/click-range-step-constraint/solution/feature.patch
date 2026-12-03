@@ -1,0 +1,78 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..1c4eb2c 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -638,6 +638,7 @@ class _NumberRangeBase(
+     min_open: bool
+     max_open: bool
+     clamp: bool
++    step: _FloatValueT_co | None
+ 
+     def __init__(
+         self,
+@@ -646,12 +647,14 @@ class _NumberRangeBase(
+         min_open: bool = False,
+         max_open: bool = False,
+         clamp: bool = False,
++        step: _FloatValueT_co | None = None,
+     ) -> None:
+         self.min = min
+         self.max = max
+         self.min_open = min_open
+         self.max_open = max_open
+         self.clamp = clamp
++        self.step = step
+ 
+     def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]:
+         return {
+@@ -694,6 +697,33 @@ class _NumberRangeBase(
+                 ctx,
+             )
+ 
++        if self.step is not None:
++            if isinstance(self, IntRange):
++                base = min if min is not None else 0
++                if (rv - base) % self.step != 0:
++                    self.fail(
++                        _("{value} is not a valid step of {step}.").format(
++                            value=rv, step=self.step
++                        ),
++                        param,
++                        ctx,
++                    )
++            else:
++                import math
++
++                base = min if min is not None else 0.0
++                diff = rv - base
++                ratio = diff / self.step
++                nearest = round(ratio)
++                if not math.isclose(ratio, nearest, rel_tol=1e-9, abs_tol=1e-9):
++                    self.fail(
++                        _("{value} is not a valid step of {step}.").format(
++                            value=rv, step=self.step
++                        ),
++                        param,
++                        ctx,
++                    )
++
+         return rv
+ 
+     @abc.abstractmethod
+@@ -798,9 +828,15 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):
+         min_open: bool = False,
+         max_open: bool = False,
+         clamp: bool = False,
++        step: float | None = None,
+     ) -> None:
+         super().__init__(
+-            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp
++            min=min,
++            max=max,
++            min_open=min_open,
++            max_open=max_open,
++            clamp=clamp,
++            step=step,
+         )
+ 
+         if (min_open or max_open) and clamp:

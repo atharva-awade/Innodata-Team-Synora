@@ -1,0 +1,59 @@
+{
+  "slug": "uuid-allow-hex",
+  "title": "Configurable hex string support in UUID parameter conversion",
+  "axis": "value-conversion",
+  "summary": "Add an allow_hex parameter to UUIDParameterType to support 32-character hex strings without hyphens.",
+  "motivation": "Click's UUIDParameterType currently enforces strict hyphenated UUID formatting via uuid.UUID(value). Allowing 32-character hex strings via an allow_hex parameter enables seamless integration with external systems passing compact IDs.",
+  "interface": [
+    "click.types.UUIDParameterType.__init__(self, allow_hex: bool = False) -> None",
+    "click.types.UUIDParameterType.convert(self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None) -> uuid.UUID"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "UUIDParameterType.__init__ must accept an allow_hex keyword argument defaulting to False."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When allow_hex is False, UUIDParameterType.convert must reject 32-character hex strings without hyphens by calling fail with the exact message \"{value!r} is not a valid UUID.\""
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "When allow_hex is True, UUIDParameterType.convert must accept 32-character hexadecimal strings without hyphens and return the corresponding uuid.UUID instance."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When allow_hex is True, UUIDParameterType.convert must continue to accept standard hyphenated UUID strings and uuid.UUID objects correctly."
+    },
+    {
+      "id": "C5",
+      "kind": "must",
+      "text": "When allow_hex is True, UUIDParameterType.convert must reject invalid strings that are not 32-character hex or valid UUIDs by calling fail with the exact message \"{value!r} is not a valid UUID.\""
+    }
+  ],
+  "examples": [
+    {
+      "title": "Using UUIDParameterType with allow_hex=True",
+      "language": "python",
+      "code": "import click\nuuid_type = click.UUIDParameterType(allow_hex=True)\nresult = uuid_type.convert(\"12345678123456781234567812345678\", None, None)\nprint(result)"
+    },
+    {
+      "title": "Default strict validation rejecting non-hyphenated hex",
+      "language": "python",
+      "code": "import click\nuuid_type = click.UUIDParameterType()\nuuid_type.convert(\"12345678123456781234567812345678\", None, None)"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Default UUID constant instance continues to use allow_hex=False.",
+    "Out of scope: Adding automatic hex parsing to other parameter types.",
+    "Out of scope: Supporting arbitrary length hex strings without hyphens other than standard 32-character UUID hex representation."
+  ],
+  "touched_symbols": [
+    "UUIDParameterType",
+    "UUID"
+  ]
+}

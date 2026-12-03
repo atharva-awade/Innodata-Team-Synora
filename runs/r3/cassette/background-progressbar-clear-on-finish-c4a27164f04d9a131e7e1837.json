@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-progressbar-clear-on-finish",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add clear_on_finish option to progressbar\n\nAdd a clear_on_finish boolean parameter to click.progressbar and ProgressBar to automatically erase the progress bar from the terminal upon completion.\n\nMotivation: CLI developers want completed progress bars to clear themselves automatically from the terminal so that output remains clean and free of stale progress artifacts.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently use `click.progressbar` for long-running tasks, but my terminal output becomes cluttered with stale progress bars once the operations finish. It is currently awkward to manually clear these lines after the context manager exits. I would like an option to automatically erase the progress bar from the terminal upon completion to keep my CLI output clean.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 123,
+  "output_tokens": 67,
+  "thinking_tokens": 0,
+  "seconds": 1.26
+ }
+}

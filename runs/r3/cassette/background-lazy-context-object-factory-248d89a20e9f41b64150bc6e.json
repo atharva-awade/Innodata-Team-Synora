@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-lazy-context-object-factory",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Lazy Context Object Initialization via obj_factory on Command\n\nSupport deferred, lazy initialization of a command's context object by passing an obj_factory callable to Command.\n\nMotivation: Click applications often perform expensive resource allocations (such as database connections or configuration loading) during command initialization. Without a declarative factory on Command, these resources are initialized eagerly even for subcommands or help screens where they might not be needed.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently initializing heavy resources like database connections directly within my command setup, which forces these expensive operations to run even when a user only requests help or executes a different subcommand. This eager initialization makes my CLI feel sluggish and wastes resources on tasks that aren't always necessary. I would like the ability to pass an `obj_factory` callable to `Command` so that the context object is only created lazily when it is actually accessed.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 139,
+  "output_tokens": 89,
+  "thinking_tokens": 0,
+  "seconds": 1.04
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-uuid-allow-hex",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"uuid-allow-hex\",\n \"title\": \"Configurable hex string support in UUID parameter conversion\",\n \"axis\": \"value-conversion\",\n \"summary\": \"Add an allow_hex parameter to UUIDParameterType to support 32-character hex strings without hyphens.\",\n \"motivation\": \"Click's UUIDParameterType currently enforces strict hyphenated UUID formatting via uuid.UUID(value). Allowing 32-character hex strings via an allow_hex parameter enables seamless integration with external systems passing compact IDs.\",\n \"interface\": [\n  \"click.types.UUIDParameterType.__init__(self, allow_hex: bool = False) -> None\",\n  \"click.types.UUIDParameterType.convert(self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None) -> uuid.UUID\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"UUIDParameterType.__init__ must accept an allow_hex keyword argument defaulting to False.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When allow_hex is False, UUIDParameterType.convert must reject 32-character hex strings without hyphens by calling fail with the exact message \\\"{value!r} is not a valid UUID.\\\"\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When allow_hex is True, UUIDParameterType.convert must accept 32-character hexadecimal strings without hyphens and return the corresponding uuid.UUID instance.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When allow_hex is True, UUIDParameterType.convert must continue to accept standard hyphenated UUID strings and uuid.UUID objects correctly.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When allow_hex is True, UUIDParameterType.convert must reject invalid strings that are not 32-character hex or valid UUIDs by calling fail with the exact message \\\"{value!r} is not a valid UUID.\\\"\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using UUIDParameterType with allow_hex=True\",\n   \"language\": \"python\",\n   \"code\": \"import click\\nuuid_type = click.UUIDParameterType(allow_hex=True)\\nresult = uuid_type.convert(\\\"12345678123456781234567812345678\\\", None, None)\\nprint(result)\"\n  },\n  {\n   \"title\": \"Default strict validation rejecting non-hyphenated hex\",\n   \"language\": \"python\",\n   \"code\": \"import click\\nuuid_type = click.UUIDParameterType()\\nuuid_type.convert(\\\"12345678123456781234567812345678\\\", None, None)\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Default UUID constant instance continues to use allow_hex=False.\",\n  \"Out of scope: Adding automatic hex parsing to other parameter types.\",\n  \"Out of scope: Supporting arbitrary length hex strings without hyphens other than standard 32-character UUID hex representation.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/__init__.py b/src/click/__init__.py\nindex a34ab02..a417d45 100644\n--- a/src/click/__init__.py\n+++ b/src/click/__init__.py\n@@ -67,6 +67,7 @@ from .types import STRING as STRING\n from .types import Tuple as Tuple\n from .types import UNPROCESSED as UNPROCESSED\n from .types import UUID as UUID\n+from .types import UUIDParameterType as UUIDParameterType\n from .utils import echo as echo\n from .utils import format_filename as format_filename\n from .utils import get_app_dir as get_app_dir\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..8f81641 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -887,6 +887,10 @@ class BoolParamType(ParamType[bool]):\n \n class UUIDParameterType(ParamType[uuid.UUID]):\n     name = \"uuid\"\n+    allow_hex: bool\n+\n+    def __init__(self, allow_hex: bool = False) -> None:\n+        self.allow_hex = allow_hex\n \n     def convert(\n         self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None\n@@ -896,8 +900,20 @@ class UUIDParameterType(ParamType[uuid.UUID]):\n \n         value = value.strip()\n \n+        if not self.allow_hex:\n+            if len(value) == 32:\n+                try:\n+                    int(value, 16)\n+                    self.fail(\n+                        _(\"{value!r} is not a valid UUID.\").format(value=value),\n+                        param,\n+                        ctx,\n+                    )\n+                except ValueError:\n+                    pass\n+\n         try:\n-            return uuid.UUID(value)\n+            return uuid.UUID(hex=value)\n         except ValueError:\n             self.fail(\n                 _(\"{value!r} is not a valid UUID.\").format(value=value), param, ctx\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m007\",\n  \"file\": \"src/click/types.py\",\n  \"line\": 906,\n  \"from\": \"16\",\n  \"to\": \"17\"\n },\n {\n  \"id\": \"m008\",\n  \"file\": \"src/click/types.py\",\n  \"line\": 906,\n  \"from\": \"int(value, 16)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m007\",\"verdict\":\"equivalent\"},{\"id\":\"m008\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Pass a 32-character hexadecimal string without hyphens to convert when allow_hex is False, and expect validation to fail with the message \\\"{value!r} is not a valid UUID.\\\"\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1656,
+  "output_tokens": 80,
+  "thinking_tokens": 2815,
+  "seconds": 7.43
+ }
+}

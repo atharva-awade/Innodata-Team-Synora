@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-exclude-hidden-completions",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Exclude hidden commands and parameters from shell completion\n\nAllow configuring shell completion to exclude hidden commands, options, and arguments.\n\nMotivation: As a CLI author, I want to prevent hidden commands and internal options from appearing in shell completion suggestions so users only see public interfaces.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building out my CLI's public interface, but my users are seeing internal commands and experimental flags when they trigger shell completion. It is frustrating that these hidden items clutter the suggestions and expose implementation details that aren't ready for general use. I would like a way to configure the completion generator to automatically filter out anything marked as hidden.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 110,
+  "output_tokens": 70,
+  "thinking_tokens": 0,
+  "seconds": 3.59
+ }
+}

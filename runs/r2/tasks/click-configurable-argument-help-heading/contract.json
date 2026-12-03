@@ -1,0 +1,56 @@
+{
+  "slug": "configurable-argument-help-heading",
+  "title": "Configurable positional arguments help section heading",
+  "axis": "help-output",
+  "summary": "Add argument_help_heading parameter to Command.__init__ to customize the positional arguments section heading in command help.",
+  "motivation": "Click introduced the positional arguments help section with a hardcoded heading, and no way to override it exists in this version, preventing developers from customizing or localizing the heading.",
+  "interface": [
+    "click.core.Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \"[OPTIONS]\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, argument_help_heading: str = \"Positional arguments\") -> None",
+    "click.core.Command.format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "Command.__init__ must accept an argument_help_heading parameter defaulting to \"Positional arguments\" and store it as an instance attribute."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When Command.format_arguments formats help for arguments, it must use the command's argument_help_heading value as the section heading instead of the hardcoded default."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "If no arguments have help or if no arguments are present, Command.format_arguments must omit the positional arguments section regardless of the argument_help_heading setting."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When Command is instantiated without specifying argument_help_heading, its help output must use \"Positional arguments\" as the heading for documented positional arguments, preserving exact backward compatibility."
+    },
+    {
+      "id": "C5",
+      "kind": "must_not",
+      "text": "Command.to_info_dict must not include argument_help_heading in its returned dictionary to ensure no change to existing to_info_dict() output keys."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Configuring a custom argument help heading",
+      "language": "python",
+      "code": "import click; @click.command(argument_help_heading=\"Input Files\"); @click.argument(\"filename\", help=\"Path to file.\"); def cli(filename): pass"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Default heading remains 'Positional arguments' when no custom heading is provided.",
+    "Unchanged: to_info_dict() output structure and keys are strictly preserved.",
+    "Out of scope: Global configuration or environment variables for argument help headings.",
+    "Out of scope: Customizing option section headings."
+  ],
+  "touched_symbols": [
+    "click.core.Command",
+    "click.core.Command.__init__",
+    "click.core.Command.format_arguments"
+  ]
+}

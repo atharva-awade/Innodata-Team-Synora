@@ -1,0 +1,69 @@
+{
+ "axis": "help-output",
+ "slug": "argument-show-default",
+ "title": "Support show_default on positional arguments in help",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c1_init_show_default (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c3_help_record_custom_string (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c4_help_record_inherit_context (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c5_help_record_no_annotation_without_show_default (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is 'if color is None and parent is not None:' in src/click/core.py",
+    "edit 4: search text matches 0 times; the closest line in the file is '@abstractmethod' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c1_init_show_default (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c3_help_record_custom_string (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c4_help_record_inherit_context (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c5_help_record_no_annotation_without_show_default (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "edit 1: search text matches 2 times (lines 338, 362); include more surrounding lines in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c1_init_show_default (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c3_help_record_custom_string (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c4_help_record_inherit_context (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_show_default.py::test_c5_help_record_no_annotation_without_show_default (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

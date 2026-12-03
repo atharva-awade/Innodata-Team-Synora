@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-option-conflicts-with",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Mutually exclusive options via conflicts_with\n\nAdd a conflicts_with parameter to Option to declare mutually exclusive options that raise a BadOptionUsage error when used together.\n\nMotivation: Click currently allows any combination of options to be passed unless custom validation callbacks are written manually for each command. There is no declarative way to specify mutual exclusion between options.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI where certain flags cannot be used together, but I have to manually implement validation logic inside every command to enforce this. It would be much more convenient if I could define these constraints declaratively within the option configuration itself. Please add a `conflicts_with` parameter to `Option` so that the library can automatically raise a `BadOptionUsage` error when mutually exclusive flags are provided.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 126,
+  "output_tokens": 84,
+  "thinking_tokens": 0,
+  "seconds": 0.48
+ }
+}

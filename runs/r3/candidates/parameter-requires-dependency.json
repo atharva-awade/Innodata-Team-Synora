@@ -1,0 +1,74 @@
+{
+ "axis": "parsing-rules",
+ "slug": "parameter-requires-dependency",
+ "title": "Require dependent parameters when an option or argument is provided",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C3, C4, C5",
+    "feature test does not pass with the patch: tests/test_feature_parameter_requires_dependency.py::test_c2_c3 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_parameter_requires_dependency.py::test_c4 (failed)"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "edit 2: search text matches 0 times; the closest line in the file is 'deprecated: bool | str = False,' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_parameter_requires_dependency.py::test_c4_requires_multiple (failed)",
+    "regression with the patch: tests/test_arguments.py::test_deprecated_warning[True]",
+    "regression with the patch: tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+    "regression with the patch: tests/test_options.py::test_deprecated_warning[True]",
+    "regression with the patch: tests/test_options.py::test_deprecated_warning[USE B INSTEAD]"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_parameter_requires_dependency.py::test_c4_requires_multiple (failed)",
+    "regression with the patch: tests/test_arguments.py::test_deprecated_warning[True]",
+    "regression with the patch: tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+    "regression with the patch: tests/test_options.py::test_deprecated_warning[True]",
+    "regression with the patch: tests/test_options.py::test_deprecated_warning[USE B INSTEAD]"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_parameter_requires_dependency.py::test_c4_requires_multiple (failed)",
+    "regression with the patch: tests/test_arguments.py::test_deprecated_warning[True]",
+    "regression with the patch: tests/test_arguments.py::test_deprecated_warning[USE B INSTEAD]",
+    "regression with the patch: tests/test_options.py::test_deprecated_warning[True]",
+    "regression with the patch: tests/test_options.py::test_deprecated_warning[USE B INSTEAD]"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

@@ -1,0 +1,77 @@
+{
+ "axis": "shell-completion",
+ "slug": "configurable-completion-sorting",
+ "title": "Configurable shell completion item sorting",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "edit 5: search text matches 0 times; the closest line in the file is 'color: bool | None' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_configurable_completion_sorting.py::test_c3_sort_completions_false_preserves_order (failed)",
+    "regression with the patch: tests/test_shell_completion.py::test_choice_case_sensitive[False-expect0]",
+    "regression with the patch: tests/test_shell_completion.py::test_command",
+    "regression with the patch: tests/test_shell_completion.py::test_double_dash",
+    "regression with the patch: tests/test_shell_completion.py::test_group",
+    "regression with the patch: tests/test_shell_completion.py::test_group_command_same_option",
+    "regression with the patch: tests/test_shell_completion.py::test_nested_group[args3---expect3]",
+    "regression with the patch: tests/test_shell_completion.py::test_nested_group[args5---expect5]",
+    "regression with the patch: tests/test_shell_completion.py::test_option_flag"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "strength: 8 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_configurable_completion_sorting.py::test_c5_sort_completions_callable (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_configurable_completion_sorting.py::test_c3_sort_completions_false_preserves_order (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_completion_sorting.py::test_c5_sort_completions_callable (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_completion_sorting.py::test_c6_completion_triggered_via_shell_complete_or_context (failed)",
+    "regression with the patch: tests/test_shell_completion.py::test_choice_case_sensitive[False-expect0]",
+    "regression with the patch: tests/test_shell_completion.py::test_command",
+    "regression with the patch: tests/test_shell_completion.py::test_double_dash",
+    "regression with the patch: tests/test_shell_completion.py::test_group",
+    "regression with the patch: tests/test_shell_completion.py::test_group_command_same_option",
+    "regression with the patch: tests/test_shell_completion.py::test_nested_group[args3---expect3]",
+    "regression with the patch: tests/test_shell_completion.py::test_nested_group[args5---expect5]",
+    "regression with the patch: tests/test_shell_completion.py::test_option_flag"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

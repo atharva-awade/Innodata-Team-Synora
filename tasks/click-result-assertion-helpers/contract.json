@@ -1,0 +1,62 @@
+{
+  "slug": "result-assertion-helpers",
+  "title": "Add assertion helper methods to Result",
+  "axis": "testing-utilities",
+  "summary": "Introduce fluent assertion helper methods on the Result class for verifying exit codes and output content.",
+  "motivation": "Click's Result object currently only holds captured data fields without built-in assertion helpers, forcing developers to write repetitive manual conditional checks in every test.",
+  "interface": [
+    "click.testing.Result.assert_exit_code(self, code: int) -> Result",
+    "click.testing.Result.assert_output(self, text: str) -> Result",
+    "click.testing.Result.assert_success(self) -> Result"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "assert_exit_code(code) must raise an AssertionError if self.exit_code does not equal the expected code, and the exception message must include both the expected and actual exit code."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "assert_exit_code(code) must return self when the assertion passes."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "assert_output(text) must raise an AssertionError if the expected text is not contained within self.output, and the exception message must display the actual output."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "assert_success() must raise an AssertionError if self.exit_code is not equal to zero."
+    },
+    {
+      "id": "C5",
+      "kind": "must",
+      "text": "When an exception was captured during command invocation, assertion failure messages must include the exception details."
+    },
+    {
+      "id": "C6",
+      "kind": "must_not",
+      "text": "Assertion helper methods must not mutate any existing attributes of Result or alter existing behavior when assertions pass."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Testing exit code and output",
+      "language": "python",
+      "code": "runner = CliRunner(); result = runner.invoke(cli, ['--help']); result.assert_exit_code(0); result.assert_output('Usage:')"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Manual assertions and existing properties of Result remain fully supported and unmodified.",
+    "Complex regular expression or pattern matching for output assertions is out of scope.",
+    "Custom assertion error subclasses other than standard AssertionError are out of scope."
+  ],
+  "touched_symbols": [
+    "click.testing.Result",
+    "click.testing.Result.assert_exit_code",
+    "click.testing.Result.assert_output",
+    "click.testing.Result.assert_success"
+  ]
+}

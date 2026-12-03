@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-callable-default-map",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Support callable default_map on Context for dynamic configuration loading\n\nAllow passing a callable function to default_map on Context for lazy and dynamic configuration loading upon first default lookup.\n\nMotivation: Currently default_map only accepts a static MutableMapping, forcing users to pre-load configuration dictionaries even when execution might fail early or when config loading depends on parsed context options.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `default_map` to provide configuration values, but it requires me to load the entire dictionary before the command execution begins. This is problematic because it forces unnecessary I/O or processing even when the command might fail early or require context from parsed arguments. I would like the ability to pass a callable to `default_map` so that the configuration can be loaded lazily only when it is actually needed.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 129,
+  "output_tokens": 86,
+  "thinking_tokens": 0,
+  "seconds": 0.52
+ }
+}

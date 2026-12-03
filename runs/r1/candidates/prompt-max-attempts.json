@@ -1,0 +1,59 @@
+{
+ "axis": "terminal-ui",
+ "slug": "prompt-max-attempts",
+ "title": "Add a max_attempts parameter to prompt() to limit invalid input retries",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_prompt_max_attempts.py::test_c2_max_attempts_raises_abort (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_prompt_max_attempts.py::test_c2_max_attempts_raises_abort (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_prompt_max_attempts.py::test_c2_max_attempts_raises_abort (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_prompt_max_attempts.py::test_c2_max_attempts_raises_abort (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_prompt_max_attempts.py::test_c2_max_attempts_raises_abort (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

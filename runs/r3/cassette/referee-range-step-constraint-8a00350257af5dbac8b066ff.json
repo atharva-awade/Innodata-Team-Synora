@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-range-step-constraint",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"range-step-constraint\",\n \"title\": \"Add step increment validation to IntRange and FloatRange\",\n \"axis\": \"value-conversion\",\n \"summary\": \"Add an optional step parameter to IntRange and FloatRange to enforce step interval alignment during numeric range validation.\",\n \"motivation\": \"CLI developers often need to restrict numeric parameters not only by bounds but also by valid step increments (grids), preventing arbitrary values within allowed bounds.\",\n \"interface\": [\n  \"IntRange(min: int | None = None, max: int | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: int | None = None)\",\n  \"FloatRange(min: float | None = None, max: float | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: float | None = None)\",\n  \"_NumberRangeBase.__init__(self, min: _FloatValueT_co | None = None, max: _FloatValueT_co | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: _FloatValueT_co | None = None)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"IntRange and FloatRange constructors must accept an optional step parameter defaulting to None.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"During conversion, when step is specified, the type must validate that the parsed numeric value aligns with the specified step interval relative to min if min is not None, or relative to 0 if min is None.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"If a parsed numeric value violates the step constraint during conversion, the type must fail with a BadParameter exception.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When step is specified and clamp is enabled, values that fall within bounds but violate the step constraint must fail conversion rather than being accepted or clamped.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"FloatRange must account for floating-point precision tolerances when validating step alignment.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using IntRange with a step increment\",\n   \"language\": \"python\",\n   \"code\": \"import click\\nrng = click.IntRange(min=0, max=10, step=2)\\nassert rng(4) == 4\\ntry:\\n    rng(3)\\nexcept click.BadParameter:\\n    pass\"\n  },\n  {\n   \"title\": \"Using FloatRange with a step increment\",\n   \"language\": \"python\",\n   \"code\": \"import click\\ntype_ = click.FloatRange(min=0.0, max=1.0, step=0.25)\\nassert type_(0.5) == 0.5\\ntry:\\n    type_(0.3)\\nexcept click.BadParameter:\\n    pass\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: to_info_dict() output structure remains identical without adding a step key.\",\n  \"Clamping open bounds remains unsupported.\",\n  \"Automatic step inference from bounds is not implemented.\"\n ]\n}\n\nTest module:\nfrom __future__ import annotations\n\nimport pytest\nimport click\n\n\ndef test_c1_constructors_accept_step():\n    r1 = click.IntRange(min=0, max=10, step=2)\n    assert r1.step == 2\n    r2 = click.FloatRange(min=0.0, max=1.0, step=0.25)\n    assert r2.step == 0.25\n    base = click._NumberRangeBase(min=0, max=10, step=1)\n    assert base.step == 1\n\n\ndef test_c2_step_alignment():\n    rng_with_min = click.IntRange(min=2, max=10, step=3)\n    assert rng_with_min(5) == 5\n\n    rng_without_min = click.IntRange(min=None, max=10, step=3)\n    assert rng_without_min(6) == 6\n\n\ndef test_c3_step_violation_raises_bad_parameter():\n    rng = click.IntRange(min=0, max=10, step=2)\n    with pytest.raises(click.BadParameter):\n        rng(3)\n\n\ndef test_c4_clamp_with_step_fails():\n    rng = click.IntRange(min=0, max=10, step=2, clamp=True)\n    with pytest.raises(click.BadParameter):\n        rng(3)\n\n\ndef test_c5_float_range_precision_tolerances():\n    rng = click.FloatRange(min=0.0, max=1.0, step=0.1)\n    val = 0.1 + 0.2\n    assert rng(val) == val\n\n\nFailure output (with the implementation applied):\n_______________________ test_c1_constructors_accept_step _______________________\ntests/test_feature_range_step_constraint.py:12: in test_c1_constructors_accept_step\n    base = click._NumberRangeBase(min=0, max=10, step=1)\n           ^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/__init__.py:144: in __getattr__\n    raise AttributeError(name)\nE   AttributeError: _NumberRangeBase\n\nImplementation diff:\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..1c4eb2c 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -638,6 +638,7 @@ class _NumberRangeBase(\n     min_open: bool\n     max_open: bool\n     clamp: bool\n+    step: _FloatValueT_co | None\n \n     def __init__(\n         self,\n@@ -646,12 +647,14 @@ class _NumberRangeBase(\n         min_open: bool = False,\n         max_open: bool = False,\n         clamp: bool = False,\n+        step: _FloatValueT_co | None = None,\n     ) -> None:\n         self.min = min\n         self.max = max\n         self.min_open = min_open\n         self.max_open = max_open\n         self.clamp = clamp\n+        self.step = step\n \n     def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]:\n         return {\n@@ -694,6 +697,33 @@ class _NumberRangeBase(\n                 ctx,\n             )\n \n+        if self.step is not None:\n+            if isinstance(self, IntRange):\n+                base = min if min is not None else 0\n+                if (rv - base) % self.step != 0:\n+                    self.fail(\n+                        _(\"{value} is not a valid step of {step}.\").format(\n+                            value=rv, step=self.step\n+                        ),\n+                        param,\n+                        ctx,\n+                    )\n+            else:\n+                import math\n+\n+                base = min if min is not None else 0.0\n+                diff = rv - base\n+                ratio = diff / self.step\n+                nearest = round(ratio)\n+                if not math.isclose(ratio, nearest, rel_tol=1e-9, abs_tol=1e-9):\n+                    self.fail(\n+                        _(\"{value} is not a valid step of {step}.\").format(\n+                            value=rv, step=self.step\n+                        ),\n+                        param,\n+                        ctx,\n+                    )\n+\n         return rv\n \n     @abc.abstractmethod\n@@ -798,9 +828,15 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):\n         min_open: bool = False,\n         max_open: bool = False,\n         clamp: bool = False,\n+        step: float | None = None,\n     ) -> None:\n         super().__init__(\n-            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp\n+            min=min,\n+            max=max,\n+            min_open=min_open,\n+            max_open=max_open,\n+            clamp=clamp,\n+            step=step,\n         )\n \n         if (min_open or max_open) and clamp:\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"tests\",\n  \"clauses\": [\n    \"C1\"\n  ],\n  \"reason\": \"The test attempts to instantiate _NumberRangeBase directly, which is an internal helper class not intended for public use or direct instantiation. The contract interface lists it as a base class for documentation purposes, but the test's expectation that it is directly importable from the top-level click namespace is incorrect.\",\n  \"clause_fix\": \"C1: IntRange and FloatRange constructors must accept an optional step parameter defaulting to None.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2227,
+  "output_tokens": 121,
+  "thinking_tokens": 0,
+  "seconds": 1.28
+ }
+}

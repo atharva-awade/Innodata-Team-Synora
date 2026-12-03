@@ -1,0 +1,51 @@
+{
+ "task": "click-case-insensitive-shell-completion",
+ "agent": "gemini-cli 0.45.3",
+ "runs": [
+  {
+   "model": "gemini-3.1-flash-lite",
+   "attempts": [
+    {
+     "reward": 0.4,
+     "failing_features": [
+      "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
+      "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
+      "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter"
+     ],
+     "failing_regressions": 0,
+     "failing_clauses": [
+      "C1",
+      "C2",
+      "C5"
+     ],
+     "crash": ""
+    }
+   ],
+   "seconds": 548.9,
+   "jobs_dir": "evidence/solver/click-case-insensitive-shell-completion/gemini-3.1-flash-lite"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "attempts": [
+    {
+     "reward": 1.0,
+     "failing_features": [],
+     "failing_regressions": 0,
+     "failing_clauses": [],
+     "crash": ""
+    }
+   ],
+   "seconds": 1565.6,
+   "jobs_dir": "evidence/solver/click-case-insensitive-shell-completion/gemini-3.5-flash-lite"
+  }
+ ],
+ "tier": "medium",
+ "clause_failure": {
+  "C1": 0.5,
+  "C2": 0.5,
+  "C3": 0.0,
+  "C4": 0.0,
+  "C5": 0.5
+ },
+ "review": []
+}

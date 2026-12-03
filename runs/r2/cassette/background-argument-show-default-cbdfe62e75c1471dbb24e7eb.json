@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-argument-show-default",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Support show_default on positional arguments in help\n\nAdd show_default support to positional arguments so their default values can be displayed in help output.\n\nMotivation: Positional arguments currently lack the ability to display their default values in help output, which is available for options via Option.show_default.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using positional arguments with default values in my CLI, but these values are hidden from the generated help text. It is frustrating that `show_default` works for options but cannot be applied to positional arguments, forcing me to manually document these defaults in the help string. I would like to be able to enable `show_default=True` for positional arguments so that the help output remains consistent and accurate without manual updates.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 117,
+  "output_tokens": 87,
+  "thinking_tokens": 0,
+  "seconds": 0.68
+ }
+}

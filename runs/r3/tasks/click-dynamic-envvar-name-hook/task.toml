@@ -1,0 +1,62 @@
+schema_version = "1.4"
+artifacts = [
+    "/app/src",
+]
+
+[task]
+name = "synora/click-dynamic-envvar-name-hook"
+version = "1.0.0"
+description = "Dynamic environment variable name resolution via parameter hook"
+authors = [
+    { name = "Team Synora" },
+]
+keywords = [
+    "click",
+    "python",
+    "feature",
+    "context-defaults",
+]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+category = "software_engineering"
+task_type = "feature"
+behaviour_axis = "context-defaults"
+clauses = 5
+feature_tests = 5
+regression_tests = 2410
+generator = "synora 0.1.0"
+guard_tests = 2
+repair_rounds = 4
+patch_files = 1
+patch_lines_added = 28
+patch_coverage = 0.857
+mutants = 20
+mutants_killed = 18
+mutants_equivalent = 1
+mutation_score = 0.947
+mutation_score_raw = 0.9
+decoys = 5
+decoys_killed = 5
+decoys_caught_by_own_clause = 3
+shuffle_seeds = 2
+review_realism = 4
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 1800.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

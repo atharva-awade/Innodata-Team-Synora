@@ -1,0 +1,63 @@
+{
+    "id": "679ff0fc-32cc-44d5-ae35-98e5ad9a7850",
+    "started_at": "2026-12-03T09:26:53.868821",
+    "updated_at": "2026-12-03T09:34:57.692030",
+    "finished_at": "2026-12-03T09:34:57.692030",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "gemini-cli__gemini-3.1-flash-lite__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "feature_passed": 5.0,
+                        "feature_total": 5.0,
+                        "regressions_failed": 0.0,
+                        "regressions_total": 2414.0,
+                        "reward": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "click-configurable-argument-help__KWLQRf6"
+                        ]
+                    },
+                    "feature_passed": {
+                        "5": [
+                            "click-configurable-argument-help__KWLQRf6"
+                        ]
+                    },
+                    "feature_total": {
+                        "5": [
+                            "click-configurable-argument-help__KWLQRf6"
+                        ]
+                    },
+                    "regressions_failed": {
+                        "0": [
+                            "click-configurable-argument-help__KWLQRf6"
+                        ]
+                    },
+                    "regressions_total": {
+                        "2414": [
+                            "click-configurable-argument-help__KWLQRf6"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1290692,
+        "n_cache_tokens": 1031108,
+        "n_output_tokens": 8091,
+        "cost_usd": 0.10281019999999999
+    }
+}

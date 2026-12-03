@@ -1,0 +1,28 @@
+{
+  "task": "click-range-step-constraint",
+  "lint_ok": true,
+  "lint_findings": [],
+  "runs": [
+    {
+      "agent": "nop",
+      "attempts": 1,
+      "rewards": [
+        0.0
+      ],
+      "expected": 0.0,
+      "seconds": 41.2,
+      "jobs_dir": "evidence/harbor/click-range-step-constraint/nop"
+    },
+    {
+      "agent": "oracle",
+      "attempts": 1,
+      "rewards": [
+        1.0
+      ],
+      "expected": 1.0,
+      "seconds": 43.3,
+      "jobs_dir": "evidence/harbor/click-range-step-constraint/oracle"
+    }
+  ],
+  "local_twin_image": "synora/pallets-click:cf19179"
+}

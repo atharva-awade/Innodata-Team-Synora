@@ -1,0 +1,59 @@
+{
+ "axis": "context-defaults",
+ "slug": "hierarchical-default-map-inheritance",
+ "title": "Hierarchical default_map inheritance across parent contexts",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_hierarchical_default_map_inheritance.py::test_c5_command_forward_inherit_default_map (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_hierarchical_default_map_inheritance.py::test_c5_command_forward_inherit_default_map (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_hierarchical_default_map_inheritance.py::test_c5_command_forward_inherit_default_map (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_hierarchical_default_map_inheritance.py::test_c5_command_forward_inherit_default_map (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_hierarchical_default_map_inheritance.py::test_c5_command_forward_inherit_default_map (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

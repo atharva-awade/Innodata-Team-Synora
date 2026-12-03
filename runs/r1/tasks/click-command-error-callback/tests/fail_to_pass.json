@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_command_error_callback.py::test_c1_command_init_stores_on_error",
+ "tests/test_feature_command_error_callback.py::test_c2_click_exception_callback",
+ "tests/test_feature_command_error_callback.py::test_c3_abort_exception_callback",
+ "tests/test_feature_command_error_callback.py::test_c4_eof_error_callback",
+ "tests/test_feature_command_error_callback.py::test_c4_keyboard_interrupt_callback",
+ "tests/test_feature_command_error_callback.py::test_c5_no_on_error_standard_handling",
+ "tests/test_feature_command_error_callback.py::test_c6_standalone_mode_false_no_callback"
+]

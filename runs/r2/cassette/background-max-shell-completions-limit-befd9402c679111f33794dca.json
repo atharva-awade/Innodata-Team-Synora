@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-max-shell-completions-limit",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Maximum shell completions limit configuration\n\nConfigure a maximum limit on shell completion items to prevent terminal UI lag with massive dynamic choices.\n\nMotivation: CLI applications with unbounded dynamic choices can return thousands of completion items, overwhelming shell menus and causing terminal lag. Providing a configurable limit restricts the items returned.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI tool that fetches thousands of dynamic options from an API to populate shell completions. This causes significant lag and makes the terminal UI unresponsive whenever a user triggers the completion menu. I would like a way to configure a maximum limit on the number of items returned so that I can keep the interface snappy.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 114,
+  "output_tokens": 64,
+  "thinking_tokens": 0,
+  "seconds": 4.24
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-parameter-error-formatter-hook",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add custom error message formatting callback on Parameter\n\nAllow passing an error_formatter callback to parameters to customize validation and missing error messages.\n\nMotivation: Currently, customizing error messages in Click requires creating custom parameter types or overriding validation methods. Providing an error_formatter callback on parameters enables clean, fine-grained error message customization directly at parameter definition time.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to provide more descriptive, user-friendly feedback when a parameter fails validation or is missing from the command line. Right now, the only way to achieve this is by subclassing parameter types or overriding complex validation methods, which feels like overkill for simple message tweaks. I would like the ability to pass an `error_formatter` callback directly to a parameter definition to handle these custom messages more cleanly.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 126,
+  "output_tokens": 83,
+  "thinking_tokens": 0,
+  "seconds": 3.84
+ }
+}

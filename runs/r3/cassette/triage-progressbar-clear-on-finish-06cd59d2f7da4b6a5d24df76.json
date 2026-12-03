@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-progressbar-clear-on-finish",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"progressbar-clear-on-finish\",\n \"title\": \"Add clear_on_finish option to progressbar\",\n \"axis\": \"terminal-ui\",\n \"summary\": \"Add a clear_on_finish boolean parameter to click.progressbar and ProgressBar to automatically erase the progress bar from the terminal upon completion.\",\n \"motivation\": \"CLI developers want completed progress bars to clear themselves automatically from the terminal so that output remains clean and free of stale progress artifacts.\",\n \"interface\": [\n  \"click.termui.progressbar(iterable=None, length=None, label=None, hidden=False, show_eta=True, show_percent=None, show_pos=False, item_show_func=None, fill_char=\\\"#\\\", empty_char=\\\"-\\\", bar_template=\\\"%(label)s  [%(bar)s]  %(info)s\\\", info_sep=\\\"  \\\", width=36, file=None, color=None, update_min_steps=1, clear_on_finish=False)\",\n  \"click._termui_impl.ProgressBar.__init__(self, iterable, length=None, fill_char=\\\"#\\\", empty_char=\\\" \\\", bar_template=\\\"%(bar)s\\\", info_sep=\\\"  \\\", hidden=False, show_eta=True, show_percent=None, show_pos=False, item_show_func=None, label=None, file=None, color=None, update_min_steps=1, width=30, clear_on_finish=False)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"click.termui.progressbar() and ProgressBar.__init__() must accept a clear_on_finish boolean parameter defaulting to False.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When clear_on_finish is set to True, upon completion or context exit of a progress bar running on a TTY stream, the progress bar must emit ANSI escape sequences to clear the rendered progress bar lines from the terminal.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must_not\",\n   \"text\": \"When clear_on_finish is False, upon completion or context exit, the progress bar must not emit ANSI escape sequences to clear the terminal, preserving existing behavior.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must_not\",\n   \"text\": \"When clear_on_finish is True, if hidden is True or the output stream is not a TTY, the progress bar must not emit ANSI escape sequences to clear the terminal upon completion.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When clear_on_finish is True, the terminal clearing behavior must occur regardless of whether completion is reached via normal iteration exhaustion or manual finish() invocation.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Clearing progress bar on completion\",\n   \"language\": \"python\",\n   \"code\": \"import click; bar = click.progressbar(range(10), label=\\\"Downloading\\\", clear_on_finish=True)\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Progress bar rendering, ETA calculations, and update pacing when clear_on_finish is false.\",\n  \"Supporting multi-line progress bars or arbitrary screen clearing outside the progress bar display area.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py\nindex 99ba7f9..673729f 100644\n--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -59,6 +59,7 @@ class ProgressBar(t.Generic[V]):\n         color: bool | None = None,\n         update_min_steps: int = 1,\n         width: int = 30,\n+        clear_on_finish: bool = False,\n     ) -> None:\n         self.fill_char = fill_char\n         self.empty_char = empty_char\n@@ -70,6 +71,7 @@ class ProgressBar(t.Generic[V]):\n         self.show_pos = show_pos\n         self.item_show_func = item_show_func\n         self.label: str = label or \"\"\n+        self.clear_on_finish = clear_on_finish\n \n         if file is None:\n             file = _default_text_stdout()\n@@ -150,7 +152,13 @@ class ProgressBar(t.Generic[V]):\n \n         if self.hidden or not self._is_atty:\n             return\n-        self.file.write(AFTER_BAR)\n+        if self.clear_on_finish:\n+            if os.name == \"nt\":\n+                self.file.write(\"\\r\\033[K\")\n+            else:\n+                self.file.write(\"\\033[?25h\\r\\033[K\")\n+        else:\n+            self.file.write(AFTER_BAR)\n         self.file.flush()\n \n     @property\ndiff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..2287f7e 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -416,6 +416,7 @@ def progressbar(\n     file: t.TextIO | None = None,\n     color: bool | None = None,\n     update_min_steps: int = 1,\n+    clear_on_finish: bool = False,\n ) -> ProgressBar[int]: ...\n \n \n@@ -437,6 +438,7 @@ def progressbar(\n     file: t.TextIO | None = None,\n     color: bool | None = None,\n     update_min_steps: int = 1,\n+    clear_on_finish: bool = False,\n ) -> ProgressBar[V]: ...\n \n \n@@ -457,6 +459,7 @@ def progressbar(\n     file: t.TextIO | None = None,\n     color: bool | None = None,\n     update_min_steps: int = 1,\n+    clear_on_finish: bool = False,\n ) -> ProgressBar[V]:\n     \"\"\"This function creates an iterable context manager that can be used\n     to iterate over something while showing a progress bar.  It will\n@@ -596,6 +599,7 @@ def progressbar(\n         width=width,\n         color=color,\n         update_min_steps=update_min_steps,\n+        clear_on_finish=clear_on_finish,\n     )\n \n \n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m001\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 62,\n  \"from\": \"False\",\n  \"to\": \"True\"\n },\n {\n  \"id\": \"m003\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 155,\n  \"from\": \"self.clear_on_finish\",\n  \"to\": \"(not self.clear_on_finish)\"\n },\n {\n  \"id\": \"m004\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 156,\n  \"from\": \"os.name == \\\"nt\\\"\",\n  \"to\": \"(not os.name == 'nt')\"\n },\n {\n  \"id\": \"m005\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 156,\n  \"from\": \"os.name == \\\"nt\\\"\",\n  \"to\": \"(os.name != 'nt')\"\n },\n {\n  \"id\": \"m006\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 157,\n  \"from\": \"self.file.write(\\\"\\\\r\\\\033[K\\\")\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m007\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 159,\n  \"from\": \"self.file.write(\\\"\\\\033[?25h\\\\r\\\\033[K\\\")\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m008\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 161,\n  \"from\": \"self.file.write(AFTER_BAR)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m001\",\"verdict\":\"missing-test\",\"clause\":\"C1\",\"hint\":\"Initialize a progress bar without specifying clear_on_finish and assert that its default value is False.\"},{\"id\":\"m003\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Create a progress bar with clear_on_finish=True on a TTY stream, run to completion, and verify that clearing escape sequences are emitted.\"},{\"id\":\"m004\",\"verdict\":\"outside-contract\"},{\"id\":\"m005\",\"verdict\":\"outside-contract\"},{\"id\":\"m006\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Run a progress bar with clear_on_finish=True on a Windows environment until completion and assert that clearing escape sequences are written to the output stream.\"},{\"id\":\"m007\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Run a progress bar with clear_on_finish=True on a POSIX TTY stream until completion and assert that clearing escape sequences are written to the output stream.\"},{\"id\":\"m008\",\"verdict\":\"missing-test\",\"clause\":\"C3\",\"hint\":\"Run a progress bar with clear_on_finish=False on a TTY stream until completion and verify that the standard completion output is written to the output stream.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2309,
+  "output_tokens": 291,
+  "thinking_tokens": 4545,
+  "seconds": 11.24
+ }
+}

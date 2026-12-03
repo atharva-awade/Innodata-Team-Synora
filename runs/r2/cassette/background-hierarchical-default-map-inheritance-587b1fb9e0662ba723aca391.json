@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-hierarchical-default-map-inheritance",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Hierarchical default_map inheritance across parent contexts\n\nEnable child contexts to automatically inherit parameter default values from parent context default_map dictionaries when inherit_default_map is enabled.\n\nMotivation: Click currently looks up defaults strictly within the immediate context's default_map dictionary. Developers building multi-command CLIs with nested command groups must manually propagate or copy default_map objects to subcommands. Adding hierarchical default_map inheritance allows configuration settings defined at higher levels to apply transparently to nested subcommands.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a nested CLI where I need to define configuration defaults at the root level that should apply to all subcommands. Right now, I have to manually copy and propagate these values into every individual command's `default_map`, which creates a lot of repetitive boilerplate. I would like the library to support hierarchical inheritance so that child contexts can automatically resolve defaults from their parent contexts.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 158,
+  "output_tokens": 79,
+  "thinking_tokens": 0,
+  "seconds": 6.36
+ }
+}

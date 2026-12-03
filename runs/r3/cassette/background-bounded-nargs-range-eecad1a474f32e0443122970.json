@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-bounded-nargs-range",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Support a range tuple for parameter nargs to accept bounded variable values\n\nAllow parameters to accept a 2-tuple (min, max) for nargs to collect a variable number of values within a specific range with validation.\n\nMotivation: CLI authors frequently need parameters that accept a flexible range of values (e.g., between 1 and 3 values) without forcing an exact fixed count or unbounded greedy consumption (-1). Supporting a (min, max) tuple for nargs provides this flexibility while maintaining full backwards compatibility for integer nargs.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently working on a CLI tool that requires a parameter to accept a flexible number of inputs, specifically between one and three values. Right now, I have to either force a fixed count or use an unbounded greedy approach, which forces me to implement my own manual validation logic to handle the range. It would be much more convenient if I could simply pass a (min, max) tuple to the `nargs` parameter to handle this validation automatically.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 163,
+  "output_tokens": 91,
+  "thinking_tokens": 0,
+  "seconds": 1.11
+ }
+}

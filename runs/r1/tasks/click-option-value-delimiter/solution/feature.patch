@@ -1,0 +1,71 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..96ff391 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2967,6 +2967,7 @@ class Option(Parameter):
+     prompt_required: bool
+     hide_input: bool
+     hidden: bool
++    delimiter: str | None
+ 
+     _flag_needs_value: bool
+     is_flag: bool
+@@ -2999,6 +3000,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        delimiter: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3009,6 +3011,7 @@ class Option(Parameter):
+             help=help,
+             **attrs,
+         )
++        self.delimiter = delimiter
+ 
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+@@ -3638,6 +3641,26 @@ class Option(Parameter):
+         """
+         value, source = super().consume_value(ctx, opts)
+ 
++        if (
++            self.delimiter is not None
++            and value is not UNSET
++            and source < ParameterSource.ENVIRONMENT
++        ):
++            if self.multiple:
++                if isinstance(value, cabc.Iterable) and not isinstance(
++                    value, (str, bytes)
++                ):
++                    parts = []
++                    for item in value:
++                        if isinstance(item, str):
++                            parts.extend(item.split(self.delimiter))
++                        else:
++                            parts.append(item)
++                    value = tuple(parts)
++            else:
++                if isinstance(value, str):
++                    value = tuple(value.split(self.delimiter))
++
+         # The parser emits a sentinel when a flag is allowed to be used without a value.
+         # Resolve it to a prompt or to the activation value depending on the option's
+         # configuration.
+@@ -3680,6 +3703,15 @@ class Option(Parameter):
+ 
+         return value, source
+ 
++    def type_cast_value(self, ctx: Context, value: t.Any) -> t.Any:
++        if self.delimiter is not None and isinstance(value, (list, tuple)):
++            def convert(x: t.Any) -> t.Any:
++                return self.type(x, param=self, ctx=ctx)
++
++            return tuple(convert(x) for x in value)
++
++        return super().type_cast_value(ctx, value)
++
+     def process_value(self, ctx: Context, value: t.Any) -> t.Any:
+         # process_value has to be overridden on Options in order to capture
+         # `value == UNSET` cases before `type_cast_value()` gets called.

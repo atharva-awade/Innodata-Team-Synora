@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-command-completion-callback",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add completion callback hook to Command for custom post-processing of completion items\n\nAdd a completion_callback parameter to Command.__init__ accepting a callable that post-processes completion items in shell_complete().\n\nMotivation: Click currently allows custom completion per parameter via autocompletion, but lacks a command-wide post-processing or filtering hook for all completion items generated in a completion request.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to implement custom filtering and formatting for completion items across an entire command, but I find that I have to manually replicate this logic for every individual parameter. It would be much more efficient if I could define a single `completion_callback` on the `Command` object to handle post-processing for all generated items. Please add a parameter to the `Command` constructor that allows me to pass a callable for this purpose.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 134,
+  "output_tokens": 88,
+  "thinking_tokens": 0,
+  "seconds": 1.12
+ }
+}

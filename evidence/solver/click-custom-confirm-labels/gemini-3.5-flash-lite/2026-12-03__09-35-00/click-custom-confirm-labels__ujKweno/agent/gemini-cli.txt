@@ -1,0 +1,18 @@
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+I have successfully added optional `yes_text` and `no_text` parameters to `click.confirm` with full test coverage and backwards compatibility.
+
+### Summary of Changes
+
+1. **Parameters & Backwards Compatibility**:
+   - Added `yes_text: str | None = None` and `no_text: str | None = None` to `click.confirm`.
+   - When neither or both are omitted (`None`), standard English affirmative (`y`, `yes`) and negative (`n`, `no`) values and default hints (`y/n`, `Y/n`, `y/N`) are used with byte-for-byte identical behavior.
+
+2. **Custom Validation**:
+   - When custom `yes_text` and `no_text` are provided, user input is validated case-insensitively against those custom strings.
+
+3. **Default Hint Formatting & Capitalization**:
+   - Formats the default hint preview combining `yes_text` and `no_text`.
+   - Capitalizes the affirmative custom label when `default=True`, the negative custom label when `default=False`, or leaves both uncapitalized when `default=None`.

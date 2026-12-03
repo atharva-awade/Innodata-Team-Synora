@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-result-assertion-helpers",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"result-assertion-helpers\",\n \"title\": \"Add assertion helper methods to Result\",\n \"axis\": \"testing-utilities\",\n \"summary\": \"Introduce fluent assertion helper methods on the Result class for verifying exit codes and output content.\",\n \"motivation\": \"Click's Result object currently only holds captured data fields without built-in assertion helpers, forcing developers to write repetitive manual conditional checks in every test.\",\n \"interface\": [\n  \"click.testing.Result.assert_exit_code(self, code: int) -> Result\",\n  \"click.testing.Result.assert_output(self, text: str) -> Result\",\n  \"click.testing.Result.assert_success(self) -> Result\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"assert_exit_code(code) must raise an AssertionError if self.exit_code does not equal the expected code, and the exception message must include both the expected and actual exit code.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"assert_exit_code(code) must return self when the assertion passes.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"assert_output(text) must raise an AssertionError if the expected text is not contained within self.output, and the exception message must display the actual output.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"assert_success() must raise an AssertionError if self.exit_code is not equal to zero.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When an exception was captured during command invocation, assertion failure messages must include the exception details.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must_not\",\n   \"text\": \"Assertion helper methods must not mutate any existing attributes of Result or alter existing behavior when assertions pass.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Testing exit code and output\",\n   \"language\": \"python\",\n   \"code\": \"runner = CliRunner(); result = runner.invoke(cli, ['--help']); result.assert_exit_code(0); result.assert_output('Usage:')\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Manual assertions and existing properties of Result remain fully supported and unmodified.\",\n  \"Complex regular expression or pattern matching for output assertions is out of scope.\",\n  \"Custom assertion error subclasses other than standard AssertionError are out of scope.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..18a362f 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -309,6 +309,36 @@ class Result:\n             \"\\r\\n\", \"\\n\"\n         )\n \n+    def _get_exception_details(self) -> str:\n+        if self.exception is None:\n+            return \"\"\n+        if self.exc_info is not None:\n+            import traceback\n+\n+            return \"\".join(traceback.format_exception(*self.exc_info))\n+        return f\"{type(self.exception).__name__}: {self.exception} ({self.exception!r})\"\n+\n+    def assert_exit_code(self, code: int) -> Result:\n+        if self.exit_code != code:\n+            msg = f\"Exit code mismatch: expected {code}, got {self.exit_code}.\"\n+            exc_details = self._get_exception_details()\n+            if exc_details:\n+                msg = f\"{msg}\\n{exc_details}\"\n+            raise AssertionError(msg)\n+        return self\n+\n+    def assert_output(self, text: str) -> Result:\n+        if text not in self.output:\n+            msg = f\"Output did not contain expected text {text!r}.\\nActual output:\\n{self.output}\"\n+            exc_details = self._get_exception_details()\n+            if exc_details:\n+                msg = f\"{msg}\\n{exc_details}\"\n+            raise AssertionError(msg)\n+        return self\n+\n+    def assert_success(self) -> Result:\n+        return self.assert_exit_code(0)\n+\n     def __repr__(self) -> str:\n         exc_str = repr(self.exception) if self.exception else \"okay\"\n         return f\"<{type(self).__name__} {exc_str}>\"\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m003\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 314,\n  \"from\": \"return \\\"\\\"\",\n  \"to\": \"return None\"\n },\n {\n  \"id\": \"m004\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 315,\n  \"from\": \"self.exc_info is not None\",\n  \"to\": \"(not self.exc_info is not None)\"\n },\n {\n  \"id\": \"m005\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 315,\n  \"from\": \"self.exc_info is not None\",\n  \"to\": \"(self.exc_info is None)\"\n },\n {\n  \"id\": \"m007\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 319,\n  \"from\": \"return f\\\"{type(self.exception).__name__}: {self.exception} ({self.exception!r})\\\"\",\n  \"to\": \"return None\"\n },\n {\n  \"id\": \"m020\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 334,\n  \"from\": \"exc_details\",\n  \"to\": \"(not exc_details)\"\n },\n {\n  \"id\": \"m021\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 335,\n  \"from\": \"msg = f\\\"{msg}\\\\n{exc_details}\\\"\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m003\",\"verdict\":\"equivalent\"},{\"id\":\"m004\",\"verdict\":\"missing-test\",\"clause\":\"C5\",\"hint\":\"Invoke a command that raises an exception with exc_info populated, trigger an assertion failure, and verify that the failure message includes the traceback from exc_info.\"},{\"id\":\"m005\",\"verdict\":\"missing-test\",\"clause\":\"C5\",\"hint\":\"Invoke a command that raises an exception with exc_info populated, trigger an assertion failure, and verify that the failure message includes the traceback from exc_info.\"},{\"id\":\"m007\",\"verdict\":\"missing-test\",\"clause\":\"C5\",\"hint\":\"Construct a Result where an exception is captured with exc_info as None, trigger an assertion failure via assert_exit_code, and verify that the exception details are included in the message.\"},{\"id\":\"m020\",\"verdict\":\"missing-test\",\"clause\":\"C5\",\"hint\":\"Invoke a command that raises an exception and fails assert_output, and verify that the exception details are included in the assertion error message.\"},{\"id\":\"m021\",\"verdict\":\"missing-test\",\"clause\":\"C5\",\"hint\":\"Invoke a command that raises an exception and fails assert_output, and verify that the exception details are included in the assertion error message.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1720,
+  "output_tokens": 282,
+  "thinking_tokens": 4541,
+  "seconds": 11.68
+ }
+}

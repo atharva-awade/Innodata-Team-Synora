@@ -1,0 +1,62 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..3c345bc 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -147,10 +147,22 @@ class StreamMixer:
+     stdout: BytesIOCopy
+     stderr: BytesIOCopy
+ 
+-    def __init__(self) -> None:
++    def __init__(self, mix_stderr: bool = False) -> None:
+         self.output = io.BytesIO()
+         self.stdout = BytesIOCopy(copy_to=self.output)
+-        self.stderr = BytesIOCopy(copy_to=self.output)
++        if mix_stderr:
++            stdout = self.stdout
++
++            class StderrCopy(BytesIOCopy):
++                def write(self, b: ReadableBuffer) -> int:
++                    if self.copy_to is not None:
++                        self.copy_to.write(b)
++                    super(BytesIOCopy, stdout).write(b)
++                    return super().write(b)
++
++            self.stderr = StderrCopy(copy_to=self.output)
++        else:
++            self.stderr = BytesIOCopy(copy_to=self.output)
+ 
+ 
+ class _NamedTextIOWrapper(io.TextIOWrapper):
+@@ -355,6 +367,7 @@ class CliRunner:
+     echo_stdin: bool
+     catch_exceptions: bool
+     capture: CaptureMode
++    mix_stderr: bool
+ 
+     def __init__(
+         self,
+@@ -363,6 +376,7 @@ class CliRunner:
+         echo_stdin: bool = False,
+         catch_exceptions: bool = True,
+         capture: CaptureMode = "sys",
++        mix_stderr: bool = False,
+     ) -> None:
+         if capture not in {"sys", "fd"}:
+             raise ValueError(
+@@ -377,6 +391,7 @@ class CliRunner:
+         self.echo_stdin = echo_stdin
+         self.catch_exceptions = catch_exceptions
+         self.capture = capture
++        self.mix_stderr = mix_stderr
+ 
+     def get_default_prog_name(self, cli: Command) -> str:
+         """Given a command object it will return the default program name
+@@ -439,7 +454,7 @@ class CliRunner:
+ 
+         env = self.make_env(env)
+ 
+-        stream_mixer = StreamMixer()
++        stream_mixer = StreamMixer(mix_stderr=self.mix_stderr)
+ 
+         if self.echo_stdin:
+             bytes_input = echo_input = t.cast(

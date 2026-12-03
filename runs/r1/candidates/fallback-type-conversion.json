@@ -1,0 +1,104 @@
+{
+ "axis": "value-conversion",
+ "slug": "fallback-type-conversion",
+ "title": "Fallback type conversion for parameters when primary conversion fails",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is 'class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):' in src/click/types.py",
+    "edit 11: search text matches 0 times; the closest line in the file is '@t.overload' in src/click/types.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_fallback_type_conversion.py::test_c7_param_type_no_fallback_behavior",
+    "regression with the patch: tests/test_options.py::test_multiple_default_composite_type",
+    "regression with the patch: tests/test_options.py::test_multiple_default_type",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default0]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default1]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default2]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default3]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default4]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default5]",
+    "regression with the patch: tests/test_options.py::test_type_from_flag_value",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default0]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default1]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default2]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default3]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default4]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default5]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default6]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default7]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_type_inferred_from_default[1.5-expected3]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_type_inferred_from_default[5-expected2]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_type_inferred_from_default[None-expected0]",
+    "... and 16 more regressions"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "edit 21: search text matches 0 times; the closest line in the file is '@t.overload' in src/click/types.py",
+    "edit 22: search text matches 0 times; the closest line in the file is 'def __init__(' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is 'class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):' in src/click/types.py",
+    "edit 11: search text matches 0 times; the closest line in the file is '@t.overload' in src/click/types.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "regression with the patch: tests/test_options.py::test_multiple_default_composite_type",
+    "regression with the patch: tests/test_options.py::test_multiple_default_type",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default0]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default1]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default2]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default3]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default4]",
+    "regression with the patch: tests/test_options.py::test_type_from_default_container[default5]",
+    "regression with the patch: tests/test_options.py::test_type_from_flag_value",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default0]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default1]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default2]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default3]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default4]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default5]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default6]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_convert_type_from_container_default[default7]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_type_inferred_from_default[1.5-expected3]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_type_inferred_from_default[5-expected2]",
+    "regression with the patch: tests/test_types/test_convert_type.py::test_type_inferred_from_default[None-expected0]",
+    "... and 16 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

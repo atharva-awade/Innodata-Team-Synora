@@ -1,0 +1,82 @@
+{
+ "axis": "testing-utilities",
+ "slug": "cli-runner-invocation-hooks",
+ "title": "Add before_invoke and after_invoke hook methods to CliRunner",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "strength: 3 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_cli_runner_invocation_hooks.py::test_c1_before_invoke (failed)",
+    "feature test already passes at base: tests/test_feature_cli_runner_invocation_hooks.py::test_c6_default_hooks_no_alteration"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_cli_runner_invocation_hooks.py::test_c1_before_invoke (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_cli_runner_invocation_hooks.py::test_c1_before_invoke (failed)",
+    "feature test does not pass with the patch: tests/test_feature_cli_runner_invocation_hooks.py::test_c5_after_invoke_finally (failed)",
+    "regression with the patch: tests/test_commands.py::test_default_maps",
+    "regression with the patch: tests/test_commands.py::test_group_add_command_name",
+    "regression with the patch: tests/test_context.py::test_parameter_source[default_map]",
+    "regression with the patch: tests/test_context.py::test_parameter_source[environment auto]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_nargs[default_map0-option_kwargs0-cli_args0-expected0]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_nargs[default_map1-option_kwargs1-cli_args1-expected1]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_nargs[default_map2-option_kwargs2-cli_args2-expected2]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_nargs[default_map3-option_kwargs3-cli_args3-expected3]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_source[args1-default_map1-mapped-DEFAULT_MAP]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_source[args2-default_map2-None-DEFAULT_MAP]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_source[args3-default_map3--DEFAULT_MAP]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_source[args4-default_map4-0-DEFAULT_MAP]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_with_callable_flag_value[default_map2-args2-from-map]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_with_callable_flag_value[default_map3-args3-lazy-map]",
+    "regression with the patch: tests/test_defaults.py::test_default_map_with_callable_flag_value[default_map4-args4-None]",
+    "regression with the patch: tests/test_defaults.py::test_flag_default_map",
+    "regression with the patch: tests/test_defaults.py::test_lookup_default_callable_in_default_map",
+    "regression with the patch: tests/test_defaults.py::test_lookup_default_override_respected",
+    "regression with the patch: tests/test_formatting.py::test_basic_functionality",
+    "regression with the patch: tests/test_formatting.py::test_truncating_docstring",
+    "... and 17 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_cli_runner_invocation_hooks.py::test_c1_before_invoke (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

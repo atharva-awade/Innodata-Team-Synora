@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_result_assertion_helpers.py::test_c1_assert_exit_code_mismatch",
+ "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+ "tests/test_feature_result_assertion_helpers.py::test_c3_assert_output_missing",
+ "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+ "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details",
+ "tests/test_feature_result_assertion_helpers.py::test_c6_assert_no_mutation"
+]

@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-command-error-callback",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"command-error-callback\",\n \"title\": \"Behavioural Contract for Command Error Callback\",\n \"axis\": \"errors-and-exit\",\n \"summary\": \"Add an optional on_error callback parameter to Command.__init__ to intercept ClickException and Abort events in Command.main before exit.\",\n \"motivation\": \"Allows CLI maintainers to perform centralized error telemetry, logging, and auditing when Click commands fail or are aborted, without requiring command subclassing.\",\n \"interface\": [\n  \"Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \\\"[OPTIONS]\\\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, on_error: t.Callable[[Context, BaseException], t.Any] | None = None) -> None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Command.__init__ must accept an optional on_error callable parameter and store it on the command instance.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When Command.main catches a ClickException in standalone mode, it must invoke on_error(ctx, exception) with the active context and the caught exception instance prior to displaying the exception and exiting.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When Command.main catches an Abort exception in standalone mode, it must invoke on_error(ctx, exception) with the active context and the caught exception instance prior to reporting the abort and exiting.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When Command.main catches a KeyboardInterrupt or EOFError in standalone mode, it must invoke on_error(ctx, exception) with the active context and the caught exception instance prior to reporting the abort and exiting.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"If on_error is not provided or is None, Command.main must execute standard error handling and exit behavior without invoking any error callback.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must_not\",\n   \"text\": \"Command.main must not invoke on_error when standalone_mode is set to False.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Attaching an error callback to a Command\",\n   \"language\": \"python\",\n   \"code\": \"import click\\n\\ndef handle_error(ctx, exc):\\n    print(f\\\"Error caught in command {ctx.info_name}: {exc}\\\")\\n\\n@click.command(on_error=handle_error)\\ndef cli():\\n    raise click.ClickException(\\\"Something went wrong\\\")\\n\\nif __name__ == \\\"__main__\\\":\\n    cli()\"\n  },\n  {\n   \"title\": \"Running the command with error callback\",\n   \"language\": \"console\",\n   \"code\": \"$ python cli.py\\nError caught in command cli: Something went wrong\\nError: Something went wrong\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Subclassing Command to handle exceptions remains supported.\",\n  \"Unchanged: Non-standalone mode propagates exceptions directly without triggering on_error.\",\n  \"Out of scope: Adding error callbacks to Context or individual Parameter parsing functions.\",\n  \"Out of scope: Changing to_info_dict() output or schema.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..c2e0e48 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -33,6 +33,7 @@ from .exceptions import NoSuchCommand\n from .exceptions import UsageError\n from .formatting import HelpFormatter\n from .formatting import join_options\n+from .globals import get_current_context\n from .globals import pop_context\n from .globals import push_context\n from .parser import _OptionParser\n@@ -99,6 +100,12 @@ def _check_nested_chain(\n     raise RuntimeError(message)\n \n \n+def _get_error_context(e: BaseException, ctx: Context | None = None) -> Context | None:\n+    if ctx is not None:\n+        return ctx\n+    return getattr(e, \"ctx\", None) or get_current_context(silent=True)\n+\n+\n def _echo_aborted() -> None:\n     \"\"\"Write the final abort message to standard error.\"\"\"\n     echo(_(\"Aborted!\"), file=sys.stderr)\n@@ -1032,6 +1039,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    on_error: t.Callable[[Context, BaseException], t.Any] | None\n \n     def __init__(\n         self,\n@@ -1047,6 +1055,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        on_error: t.Callable[[Context, BaseException], t.Any] | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name\n@@ -1076,6 +1085,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.on_error = on_error\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n@@ -1553,6 +1563,7 @@ class Command:\n         # message may be lost, the intended exit code still wins.\n         report: cabc.Callable[[], None] | None = None\n         exit_code = 1\n+        ctx: Context | None = None\n \n         try:\n             try:\n@@ -1581,10 +1592,13 @@ class Command:\n                     return e.exit_code\n \n                 exit_code = e.exit_code\n-            except Abort:\n+            except Abort as e:\n                 if not standalone_mode:\n                     raise\n \n+                if self.on_error is not None:\n+                    self.on_error(_get_error_context(e, ctx), e)\n+\n                 report = _echo_aborted\n             except (EOFError, KeyboardInterrupt) as e:\n                 # The blank line closes the terminal's ``^C`` echo.\n@@ -1593,11 +1607,17 @@ class Command:\n                 if not standalone_mode:\n                     raise Abort() from e\n \n+                if self.on_error is not None:\n+                    self.on_error(_get_error_context(e, ctx), e)\n+\n                 report = _echo_aborted\n             except ClickException as e:\n                 if not standalone_mode:\n                     raise\n \n+                if self.on_error is not None:\n+                    self.on_error(_get_error_context(e, ctx), e)\n+\n                 report, exit_code = e.show, e.exit_code\n             except OSError as e:\n                 if e.errno != errno.EPIPE:\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m004\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 106,\n  \"from\": \"True\",\n  \"to\": \"False\"\n },\n {\n  \"id\": \"m005\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 106,\n  \"from\": \"getattr(e, \\\"ctx\\\", None) or get_current_context(silent=True)\",\n  \"to\": \"(getattr(e, 'ctx', None) and get_current_context(silent=True))\"\n },\n {\n  \"id\": \"m006\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 106,\n  \"from\": \"return getattr(e, \\\"ctx\\\", None) or get_current_context(silent=True)\",\n  \"to\": \"return None\"\n },\n {\n  \"id\": \"m008\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 1566,\n  \"from\": \"ctx: Context | None = None\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m004\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Trigger a command error in standalone mode where no active context exists yet, with an on_error callback, and verify that the callback receives None for context rather than raising a RuntimeError.\"},{\"id\":\"m005\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Raise a ClickException with a pre-attached context attribute in standalone mode with an on_error callback, and verify that the callback receives the exception's context.\"},{\"id\":\"m006\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Invoke an error callback when an exception occurs outside the standard context block, ensuring the fallback context resolution correctly returns the exception context or current context instead of None.\"},{\"id\":\"m008\",\"verdict\":\"missing-test\",\"clause\":\"C2\",\"hint\":\"Run a command in standalone mode with an on_error callback that raises a ClickException, and verify that the callback is successfully invoked without raising a NameError.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2373,
+  "output_tokens": 224,
+  "thinking_tokens": 7493,
+  "seconds": 19.67
+ }
+}

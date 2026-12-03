@@ -1,0 +1,30 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..c15f309 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1267,12 +1267,14 @@ class Command:
+         -   :meth:`format_help_text`
+         -   :meth:`format_arguments`
+         -   :meth:`format_options`
++        -   :meth:`format_extra_sections`
+         -   :meth:`format_epilog`
+         """
+         self.format_usage(ctx, formatter)
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
++        self.format_extra_sections(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+@@ -1318,6 +1320,10 @@ class Command:
+             with formatter.section(_("Positional arguments")):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
++    def format_extra_sections(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Writes any extra sections into the formatter if they exist."""
++        pass
++
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the epilog into the formatter if it exists."""
+         if self.epilog:

@@ -1,0 +1,920 @@
+{
+ "axis": "shell-completion",
+ "slug": "case-insensitive-shell-completion",
+ "title": "Case-insensitive shell completion matching",
+ "status": "accepted",
+ "reason": "",
+ "gate": "",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "regression with the patch: tests/test_shell_completion.py::test_option_custom"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "strength: 10 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_case_insensitive_shell_completion.py::test_c1_shell_complete_entry_point",
+    "feature test does not pass with the patch: tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_matching (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [],
+   "actions": [
+    "accepted"
+   ]
+  }
+ ],
+ "trace": {
+  "clause_tests": {
+   "C1": [
+    "test_c1_default_case_sensitivity"
+   ],
+   "C2": [
+    "test_c2_accepts_completion_case_sensitive"
+   ],
+   "C3": [
+    "test_c3_case_insensitive_get_completions"
+   ],
+   "C4": [
+    "test_c4_case_sensitive_get_completions"
+   ],
+   "C5": [
+    "test_c5_subclasses_accept_parameter"
+   ]
+  },
+  "untested": [],
+  "untagged": [],
+  "unknown": {},
+  "ungrounded_names": {},
+  "ungrounded_literals": {}
+ },
+ "strength": {
+  "coverage": {
+   "executable": 29,
+   "covered": 24,
+   "missed": {
+    "src/click/core.py": [
+     519,
+     1449
+    ],
+    "src/click/shell_completion.py": [
+     44,
+     45,
+     374
+    ]
+   }
+  },
+  "variants": [
+   {
+    "id": "m001",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 73,
+    "operator": "statement-deleted",
+    "original": "case_sensitive = ctx.completion_case_sensitive",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.6,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m002",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 76,
+    "operator": "statement-deleted",
+    "original": "match = ( name.startswith(incomplete) if case_sensitive else name.lower().startswith(incomplete.lower()) )",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.57,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m003",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 78,
+    "operator": "condition-negated",
+    "original": "case_sensitive",
+    "mutated": "(not case_sensitive)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.71,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m004",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 81,
+    "operator": "condition-negated",
+    "original": "match",
+    "mutated": "(not match)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.6,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m005",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 518,
+    "operator": "condition-negated",
+    "original": "completion_case_sensitive is None and parent is not None",
+    "mutated": "(not completion_case_sensitive is None and parent is not None)",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Initialize a child context with completion_case_sensitive=False while its parent context has completion_case_sensitive=True, and verify that the child context retains completion_case_sensitive=False instead of incorrectly inheriting True.",
+    "killed_by": [],
+    "seconds": 0.6,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m006",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 518,
+    "operator": "logical",
+    "original": "completion_case_sensitive is None and parent is not None",
+    "mutated": "(completion_case_sensitive is None or parent is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
+    ],
+    "seconds": 0.78,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m007",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 518,
+    "operator": "relational",
+    "original": "completion_case_sensitive is None",
+    "mutated": "(completion_case_sensitive is not None)",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Create a context with an explicit completion_case_sensitive value and verify it does not get incorrectly overridden by parent context settings.",
+    "killed_by": [],
+    "seconds": 0.76,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m008",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 518,
+    "operator": "relational",
+    "original": "parent is not None",
+    "mutated": "(parent is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
+    ],
+    "seconds": 0.65,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m009",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 519,
+    "operator": "statement-deleted",
+    "original": "completion_case_sensitive = parent.completion_case_sensitive",
+    "mutated": "pass",
+    "clause": "C1",
+    "status": "survived",
+    "how": "Create a child context without specifying completion_case_sensitive when the parent context has completion_case_sensitive=False, and verify the child inherits False from the parent.",
+    "killed_by": [],
+    "seconds": 0.67,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m010",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 521,
+    "operator": "condition-negated",
+    "original": "completion_case_sensitive is None",
+    "mutated": "(not completion_case_sensitive is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.74,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m011",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 521,
+    "operator": "relational",
+    "original": "completion_case_sensitive is None",
+    "mutated": "(completion_case_sensitive is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.61,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m012",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 522,
+    "operator": "constant",
+    "original": "True",
+    "mutated": "False",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m013",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 522,
+    "operator": "statement-deleted",
+    "original": "completion_case_sensitive = True",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
+    ],
+    "seconds": 0.72,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m014",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 524,
+    "operator": "statement-deleted",
+    "original": "self.completion_case_sensitive = completion_case_sensitive",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.81,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m015",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 1449,
+    "operator": "statement-deleted",
+    "original": "case_sensitive = ctx.completion_case_sensitive",
+    "mutated": "pass",
+    "clause": "C3",
+    "status": "survived",
+    "how": "Request completions for command options starting with a non-alphanumeric character such as dash when completion_case_sensitive is set to False, and verify that case-insensitive matching is applied to option names.",
+    "killed_by": [],
+    "seconds": 0.77,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m016",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 1467,
+    "operator": "condition-negated",
+    "original": "case_sensitive",
+    "mutated": "(not case_sensitive)",
+    "clause": "C3",
+    "status": "survived",
+    "how": "Request completions for options starting with a non-alphanumeric character with completion_case_sensitive=False and verify case-insensitive matching works correctly for options.",
+    "killed_by": [],
+    "seconds": 0.55,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m017",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 44,
+    "operator": "constant",
+    "original": "True",
+    "mutated": "False",
+    "clause": "C1",
+    "status": "survived",
+    "how": "Call shell_complete entry point function without specifying completion_case_sensitive in context arguments, and verify it defaults to True.",
+    "killed_by": [],
+    "seconds": 0.52,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m018",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 44,
+    "operator": "statement-deleted",
+    "original": "comp_case_sensitive = ctx_args.get(\"completion_case_sensitive\", True)",
+    "mutated": "pass",
+    "clause": "C1",
+    "status": "survived",
+    "how": "Invoke shell_complete with empty context arguments and ensure default case sensitivity is correctly applied as True.",
+    "killed_by": [],
+    "seconds": 0.62,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m019",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 45,
+    "operator": "statement-deleted",
+    "original": "comp = comp_cls(cli, ctx_args, prog_name, complete_var, completion_case_sensitive=comp_case_sensitive)",
+    "mutated": "pass",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Call shell_complete function passing completion_case_sensitive=False in context arguments and verify the completer instance receives this configuration.",
+    "killed_by": [],
+    "seconds": 0.71,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m020",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 314,
+    "operator": "constant",
+    "original": "True",
+    "mutated": "False",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
+    ],
+    "seconds": 0.75,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m021",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 317,
+    "operator": "statement-deleted",
+    "original": "self.ctx_args = dict(ctx_args)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_bash_complete_init",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.59,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m022",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 318,
+    "operator": "condition-negated",
+    "original": "\"completion_case_sensitive\" not in self.ctx_args",
+    "mutated": "(not 'completion_case_sensitive' not in self.ctx_args)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.79,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m023",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 318,
+    "operator": "relational",
+    "original": "\"completion_case_sensitive\" not in self.ctx_args",
+    "mutated": "('completion_case_sensitive' in self.ctx_args)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.8,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m024",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 319,
+    "operator": "statement-deleted",
+    "original": "self.ctx_args[\"completion_case_sensitive\"] = completion_case_sensitive",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.54,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m025",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 322,
+    "operator": "statement-deleted",
+    "original": "self.completion_case_sensitive = completion_case_sensitive",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m026",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 371,
+    "operator": "statement-deleted",
+    "original": "results = obj.shell_complete(ctx, incomplete)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.54,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m027",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 373,
+    "operator": "condition-negated",
+    "original": "isinstance(obj, Parameter) and obj._custom_shell_complete is not None",
+    "mutated": "(not isinstance(obj, Parameter) and obj._custom_shell_complete is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m028",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 373,
+    "operator": "logical",
+    "original": "isinstance(obj, Parameter) and obj._custom_shell_complete is not None",
+    "mutated": "(isinstance(obj, Parameter) or obj._custom_shell_complete is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m029",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 373,
+    "operator": "relational",
+    "original": "obj._custom_shell_complete is not None",
+    "mutated": "(obj._custom_shell_complete is None)",
+    "clause": "C3",
+    "status": "survived",
+    "how": "Perform shell completion on a parameter with a custom shell complete function when completion_case_sensitive is configured, and verify the custom completion results are returned correctly.",
+    "killed_by": [],
+    "seconds": 0.52,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m030",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 374,
+    "operator": "return-value",
+    "original": "return results",
+    "mutated": "return None",
+    "clause": "C3",
+    "status": "survived",
+    "how": "Use a custom shell complete function on a parameter and verify that get_completions returns the valid completion items rather than None.",
+    "killed_by": [],
+    "seconds": 0.54,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m031",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 376,
+    "operator": "statement-deleted",
+    "original": "filtered = []",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.56,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m032",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 378,
+    "operator": "statement-deleted",
+    "original": "value = str(item.value)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.6,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m033",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 379,
+    "operator": "condition-negated",
+    "original": "self.completion_case_sensitive",
+    "mutated": "(not self.completion_case_sensitive)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.72,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m034",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 380,
+    "operator": "condition-negated",
+    "original": "value.startswith(incomplete)",
+    "mutated": "(not value.startswith(incomplete))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.58,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m035",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 381,
+    "operator": "statement-deleted",
+    "original": "filtered.append(item)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.59,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m036",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 383,
+    "operator": "condition-negated",
+    "original": "value.lower().startswith(incomplete.lower())",
+    "mutated": "(not value.lower().startswith(incomplete.lower()))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.68,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m037",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 384,
+    "operator": "statement-deleted",
+    "original": "filtered.append(item)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.63,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m038",
+    "kind": "mutant",
+    "file": "src/click/shell_completion.py",
+    "line": 385,
+    "operator": "return-value",
+    "original": "return filtered",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
+     "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
+    ],
+    "seconds": 0.88,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "d-c1",
+    "kind": "decoy",
+    "file": "src/click/core.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "Changed the default value of completion_case_sensitive in Context.__init__ from True to False, violating the requirement that it must default to True.",
+    "mutated": "",
+    "clause": "C1",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
+    ],
+    "seconds": 0.89,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c2",
+    "kind": "decoy",
+    "file": "src/click/core.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks clause C1 by defaulting the completion case sensitivity to False instead of True.",
+    "mutated": "",
+    "clause": "C2",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
+    ],
+    "seconds": 0.68,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c3",
+    "kind": "decoy",
+    "file": "src/click/shell_completion.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy incorrectly ignores the completion_case_sensitive flag and always performs case-sensitive matching, violating the requirement for case-insensitive matching when the flag is False.",
+    "mutated": "",
+    "clause": "C3",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.74,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c4",
+    "kind": "decoy",
+    "file": "src/click/shell_completion.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C4 by ignoring the completion_case_sensitive configuration and always performing case-sensitive matching.",
+    "mutated": "",
+    "clause": "C4",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
+    ],
+    "seconds": 0.71,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c5",
+    "kind": "decoy",
+    "file": "src/click/shell_completion.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy BashComplete implementation ignores the completion_case_sensitive parameter and forces case-sensitive matching, violating the requirement that subclasses must respect the configuration.",
+    "mutated": "",
+    "clause": "C5",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter"
+    ],
+    "seconds": 0.67,
+    "triage": "",
+    "aligned": true
+   }
+  ],
+  "error": ""
+ },
+ "upstream": {
+  "ok": true,
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "passing_upstream": [],
+  "checked": 5,
+  "note": ""
+ },
+ "metrics": {
+  "clauses": 5,
+  "feature_tests": 5,
+  "guard_tests": 2,
+  "regression_tests": 2410,
+  "repair_rounds": 4,
+  "patch_files": 2,
+  "patch_lines_added": 46,
+  "patch_coverage": 0.828,
+  "mutants": 38,
+  "mutants_killed": 28,
+  "mutants_equivalent": 0,
+  "mutation_score": 0.737,
+  "mutation_score_raw": 0.737,
+  "decoys": 5,
+  "decoys_killed": 5,
+  "decoys_caught_by_own_clause": 3,
+  "shuffle_seeds": 2
+ },
+ "review": {
+  "task": "case-insensitive-shell-completion",
+  "run_id": "r2",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": true,
+   "realism": 5,
+   "notes": ""
+  },
+  "error": ""
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "axis": "parsing-rules",
+ "slug": "bounded-nargs-range",
+ "title": "Support a range tuple for parameter nargs to accept bounded variable values",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c1_nargs_tuple_acceptance (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c2_nargs_tuple_max_collection (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c3_nargs_tuple_min_validation_exception (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c4_nargs_tuple_min_error_message (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c5_integer_nargs_unchanged_with_range (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c6_nargs_tuple_type_casting (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c1_nargs_tuple_acceptance (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c3_nargs_tuple_min_validation_exception (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c4_nargs_tuple_min_error_message (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c5_integer_nargs_unchanged_with_range (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c6_nargs_tuple_type_casting (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "edit 3: search text matches 0 times; the closest line in the file is '@abstractmethod' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c1_nargs_tuple_acceptance (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c3_nargs_tuple_min_validation_exception (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c4_nargs_tuple_min_error_message (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c5_integer_nargs_unchanged_with_range (failed)",
+    "feature test does not pass with the patch: tests/test_feature_bounded_nargs_range.py::test_c6_nargs_tuple_type_casting (failed)",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs1-pass_argv1]",
+    "regression with the patch: tests/test_arguments.py::test_argument_help_lists_undocumented_arguments",
+    "regression with the patch: tests/test_arguments.py::test_argument_metavar_marks_optional[kwargs4-[FOO]...]",
+    "regression with the patch: tests/test_arguments.py::test_empty_nargs",
+    "regression with the patch: tests/test_arguments.py::test_nargs_envvar[-1--expect5]",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_optional_metavar",
+    "regression with the patch: tests/test_chain.py::test_group_arg_behavior",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[None-expect0]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args1-expect1]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args11-expect11]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args2-expect2]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args3-expect3]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args4-expect4]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args5-expect5]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args6-expect6]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args7-expect7]",
+    "regression with the patch: tests/test_options.py::test_option_with_optional_value[args8-expect8]"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "edit 2: search text matches 0 times; the closest line in the file is '@abstractmethod' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

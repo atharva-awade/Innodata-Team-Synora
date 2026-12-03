@@ -1,0 +1,13 @@
+{
+    "jobs_dir": "<repo>/evidence/harbor/click-case-insensitive-shell-completion/oracle",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-case-insensitive-shell-completion"
+        }
+    ]
+}

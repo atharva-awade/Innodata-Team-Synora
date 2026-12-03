@@ -1,0 +1,42 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..fc82ac1 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -600,6 +600,7 @@ class CliRunner:
+         env: cabc.Mapping[str, str | None] | None = None,
+         catch_exceptions: bool | None = None,
+         color: bool = False,
++        timeout: float | None = None,
+         **extra: t.Any,
+     ) -> Result:
+         """Invokes a command in an isolated environment.  The arguments are
+@@ -683,7 +684,28 @@ class CliRunner:
+                 prog_name = self.get_default_prog_name(cli)
+ 
+             try:
+-                return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
++                if timeout is None:
++                    return_value = cli.main(args=args or (), prog_name=prog_name, **extra)
++                else:
++                    import concurrent.futures
++
++                    executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
++                    future = executor.submit(
++                        cli.main, args=args or (), prog_name=prog_name, **extra
++                    )
++                    timed_out = False
++                    try:
++                        return_value = future.result(timeout=timeout)
++                    except concurrent.futures.TimeoutError:
++                        timed_out = True
++                        exception = TimeoutError()
++                        exit_code = 1
++                        executor.shutdown(wait=False)
++                        if not catch_exceptions:
++                            raise exception
++                    finally:
++                        if not timed_out:
++                            executor.shutdown(wait=True)
+             except SystemExit as e:
+                 exc_info = sys.exc_info()
+                 e_code = t.cast("int | t.Any | None", e.code)

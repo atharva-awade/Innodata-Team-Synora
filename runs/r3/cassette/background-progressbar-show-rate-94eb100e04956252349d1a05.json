@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-progressbar-show-rate",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add rate and speed display options to progressbar\n\nAdd show_rate and rate_unit parameters to click.progressbar and ProgressBar to display current processing speed in the info section.\n\nMotivation: Users running long data processing tasks in CLI applications need visibility into processing speed and iteration rate to gauge how fast operations run and estimate completion time.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently use `click.progressbar` to track long-running data processing tasks in my CLI tools. Currently, it is difficult to gauge the actual throughput of these operations because the bar only displays the percentage and elapsed time. I would like the ability to enable a rate and speed display so I can see exactly how many items are being processed per second.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 123,
+  "output_tokens": 71,
+  "thinking_tokens": 0,
+  "seconds": 4.72
+ }
+}

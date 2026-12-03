@@ -1,0 +1,28 @@
+{
+  "task": "click-result-assertion-helpers",
+  "lint_ok": true,
+  "lint_findings": [],
+  "runs": [
+    {
+      "agent": "nop",
+      "attempts": 1,
+      "rewards": [
+        0.0
+      ],
+      "expected": 0.0,
+      "seconds": 41.9,
+      "jobs_dir": "evidence/harbor/click-result-assertion-helpers/nop"
+    },
+    {
+      "agent": "oracle",
+      "attempts": 1,
+      "rewards": [
+        1.0
+      ],
+      "expected": 1.0,
+      "seconds": 43.1,
+      "jobs_dir": "evidence/harbor/click-result-assertion-helpers/oracle"
+    }
+  ],
+  "local_twin_image": "synora/pallets-click:cf19179"
+}

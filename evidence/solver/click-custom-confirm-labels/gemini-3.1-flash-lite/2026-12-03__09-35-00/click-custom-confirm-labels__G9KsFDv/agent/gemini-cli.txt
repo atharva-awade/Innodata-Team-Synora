@@ -1,0 +1,14 @@
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+Error executing tool update_topic: params must have required property 'strategic_intent'
+I have implemented the custom `yes_text` and `no_text` parameters for `click.confirm()` in `src/click/termui.py`. The implementation ensures backwards compatibility by defaulting to 'y'/'yes' and 'n'/'no' when the parameters are not provided. When custom labels are provided, `click.confirm()` validates input against these labels case-insensitively and updates the prompt's default hint preview accordingly.
+
+I added 5 comprehensive test cases to `tests/test_utils/test_confirm.py` covering:
+- Custom affirmative ('s') and negative ('n') labels.
+- `default=True` behavior with custom labels.
+- `default=None` behavior with custom labels.
+- `show_default=False` behavior with custom labels.
+
+All tests passed successfully.

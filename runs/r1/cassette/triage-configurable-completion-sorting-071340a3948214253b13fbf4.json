@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-configurable-completion-sorting",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"configurable-completion-sorting\",\n \"title\": \"Configurable shell completion item sorting\",\n \"axis\": \"shell-completion\",\n \"summary\": \"Add a sort_completions parameter to ShellComplete and Context supporting booleans and custom sorting functions to control shell completion item order.\",\n \"motivation\": \"Click currently hardcodes alphabetical sorting for all shell completion items without providing a way to customize or disable it, preventing developers from presenting domain-specific logical orders.\",\n \"interface\": [\n  \"click.shell_completion.ShellComplete.__init__(self, cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, sort_completions: bool | t.Callable[..., t.Any] = True)\",\n  \"click.core.Context.__init__(self, command: Command, parent: Context | None = None, info_name: str | None = None, obj: t.Any | None = None, auto_envvar_prefix: str | None = None, default_map: cabc.MutableMapping[str, t.Any] | None = None, terminal_width: int | None = None, max_content_width: int | None = None, resilient_parsing: bool = False, allow_extra_args: bool | None = None, allow_interspersed_args: bool | None = None, ignore_unknown_options: bool | None = None, help_option_names: list[str] | None = None, token_normalize_func: t.Callable[[str], str] | None = None, color: bool | None = None, show_default: bool | None = None, sort_completions: bool | t.Callable[..., t.Any] | None = None)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"ShellComplete must accept a sort_completions parameter in its __init__ method defaulting to True, accepting either a boolean or a callable.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"Context must accept a sort_completions parameter in its __init__ method defaulting to None, accepting either a boolean or a callable, where None inherits from parent context or defaults to True.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When sort_completions is set to False, completion items must be returned preserving their discovery or declaration order without alphabetical sorting.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When sort_completions is set to True, completion items must be sorted alphabetically by their completion value.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When sort_completions is provided as a callable, completion items must be sorted using that callable as a key function (e.g., sorted(items, key=sort_completions)).\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must\",\n   \"text\": \"When completion is triggered via shell_complete or command execution, any sort_completions setting specified in context_settings or Context must be correctly applied to the resulting completion items.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Preserving completion order with sort_completions=False\",\n   \"language\": \"python\",\n   \"code\": \"import click\\nfrom click.shell_completion import ShellComplete\\n\\n@click.group()\\ndef cli():\\n    pass\\n\\n@cli.command('beta')\\ndef beta():\\n    pass\\n\\n@cli.command('alpha')\\ndef alpha():\\n    pass\\n\\ncomp = ShellComplete(cli, {}, 'prog', '_PROG_COMPLETE', sort_completions=False)\\nitems = comp.get_completions([''], '')\\nprint([item.value for item in items])\"\n  },\n  {\n   \"title\": \"Custom sorting function\",\n   \"language\": \"python\",\n   \"code\": \"import click\\nfrom click.shell_completion import ShellComplete\\n\\n@click.group()\\ndef cli():\\n    pass\\n\\n@cli.command('short')\\ndef short():\\n    pass\\n\\n@cli.command('verylongname')\\ndef verylongname():\\n    pass\\n\\ncomp = ShellComplete(cli, {}, 'prog', '_PROG_COMPLETE', sort_completions=lambda item: -len(item.value))\\nitems = comp.get_completions([''], '')\\nprint([item.value for item in items])\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Existing alphabetical sorting behavior when sort_completions is not specified or set to True.\",\n  \"Unchanged: to_info_dict() output keys and structure remain completely unmodified.\",\n  \"Out of scope: Shell-side native sorting options beyond what Click Python code produces.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..9dad007 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -336,6 +336,7 @@ class Context:\n     auto_envvar_prefix: str | None\n     color: bool | None\n     show_default: bool | None\n+    sort_completions: bool | t.Callable[..., t.Any]\n     _close_callbacks: list[t.Callable[[], t.Any]]\n     _depth: int\n     _parameter_source: dict[str, ParameterSource]\n@@ -360,6 +361,7 @@ class Context:\n         token_normalize_func: t.Callable[[str], str] | None = None,\n         color: bool | None = None,\n         show_default: bool | None = None,\n+        sort_completions: bool | t.Callable[..., t.Any] | None = None,\n     ) -> None:\n         #: the parent context or `None` if none exists.\n         self.parent = parent\n@@ -507,6 +509,15 @@ class Context:\n         #: Show option default values when formatting help text.\n         self.show_default = show_default\n \n+        if sort_completions is None:\n+            if parent is not None:\n+                sort_completions = parent.sort_completions\n+            else:\n+                sort_completions = True\n+\n+        #: Controls if completion items are sorted.\n+        self.sort_completions = sort_completions\n+\n         self._close_callbacks = []\n         self._depth = 0\n         self._parameter_source = {}\n@@ -1964,6 +1975,8 @@ class Group(Command):\n \n     def list_commands(self, ctx: Context) -> list[str]:\n         \"\"\"Returns a list of subcommand names in the order they should appear.\"\"\"\n+        if ctx.sort_completions is False:\n+            return list(self.commands)\n         return sorted(self.commands)\n \n     def collect_usage_pieces(self, ctx: Context) -> list[str]:\ndiff --git a/src/click/shell_completion.py b/src/click/shell_completion.py\nindex 9cf2314..637667f 100644\n--- a/src/click/shell_completion.py\n+++ b/src/click/shell_completion.py\n@@ -41,6 +41,11 @@ def shell_complete(\n     if comp_cls is None:\n         return 1\n \n+    ctx_args = dict(ctx_args)\n+    for key, value in cli.context_settings.items():\n+        if key not in ctx_args:\n+            ctx_args[key] = value\n+\n     comp = comp_cls(cli, ctx_args, prog_name, complete_var)\n \n     # Write bytes, otherwise Windows text stdout translates LF to CRLF and breaks.\n@@ -302,6 +307,7 @@ class ShellComplete:\n     ctx_args: cabc.MutableMapping[str, t.Any]\n     prog_name: str\n     complete_var: str\n+    sort_completions: bool | t.Callable[..., t.Any]\n \n     def __init__(\n         self,\n@@ -309,11 +315,17 @@ class ShellComplete:\n         ctx_args: cabc.MutableMapping[str, t.Any],\n         prog_name: str,\n         complete_var: str,\n+        sort_completions: bool | t.Callable[..., t.Any] = True,\n     ) -> None:\n         self.cli = cli\n-        self.ctx_args = ctx_args\n+        self.ctx_args = dict(ctx_args)\n+        if \"sort_completions\" not in self.ctx_args and sort_completions is not True:\n+            self.ctx_args[\"sort_completions\"] = sort_completions\n+        elif \"sort_completions\" in self.ctx_args and sort_completions is True:\n+            sort_completions = self.ctx_args[\"sort_completions\"]\n         self.prog_name = prog_name\n         self.complete_var = complete_var\n+        self.sort_completions = sort_completions\n \n     @property\n     def func_name(self) -> str:\n@@ -362,7 +374,10 @@ class ShellComplete:\n         \"\"\"\n         ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)\n         obj, incomplete = _resolve_incomplete(ctx, args, incomplete)\n-        return obj.shell_complete(ctx, incomplete)\n+        items = obj.shell_complete(ctx, incomplete)\n+        if callable(ctx.sort_completions):\n+            items = sorted(items, key=ctx.sort_completions)\n+        return items\n \n     def format_completion(self, item: CompletionItem[str]) -> str:\n         \"\"\"Format a completion item into the form recognized by the\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m005\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 514,\n  \"from\": \"sort_completions = parent.sort_completions\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m007\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 516,\n  \"from\": \"sort_completions = True\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m013\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 44,\n  \"from\": \"ctx_args = dict(ctx_args)\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m014\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 46,\n  \"from\": \"key not in ctx_args\",\n  \"to\": \"(not key not in ctx_args)\"\n },\n {\n  \"id\": \"m015\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 46,\n  \"from\": \"key not in ctx_args\",\n  \"to\": \"(key in ctx_args)\"\n },\n {\n  \"id\": \"m016\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 47,\n  \"from\": \"ctx_args[key] = value\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m017\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 318,\n  \"from\": \"True\",\n  \"to\": \"False\"\n },\n {\n  \"id\": \"m021\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 322,\n  \"from\": \"\\\"sort_completions\\\" not in self.ctx_args and sort_completions is not True\",\n  \"to\": \"('sort_completions' not in self.ctx_args or sort_completions is not True)\"\n },\n {\n  \"id\": \"m026\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 324,\n  \"from\": \"True\",\n  \"to\": \"False\"\n },\n {\n  \"id\": \"m029\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 324,\n  \"from\": \"sort_completions is True\",\n  \"to\": \"(sort_completions is not True)\"\n },\n {\n  \"id\": \"m030\",\n  \"file\": \"src/click/shell_completion.py\",\n  \"line\": 325,\n  \"from\": \"sort_completions = self.ctx_args[\\\"sort_completions\\\"]\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\": [{\"id\": \"m005\", \"verdict\": \"missing-test\", \"clause\": \"C2\", \"hint\": \"When instantiating a child context without specifying sort_completions while the parent context has sort_completions set to False, the child context must inherit sort_completions=False so that completion items are not sorted alphabetically.\"}, {\"id\": \"m007\", \"verdict\": \"missing-test\", \"clause\": \"C2\", \"hint\": \"When instantiating a context without a parent and without specifying sort_completions, sort_completions must default to True resulting in alphabetical sorting.\"}, {\"id\": \"m013\", \"verdict\": \"outside-contract\"}, {\"id\": \"m014\", \"verdict\": \"outside-contract\"}, {\"id\": \"m015\", \"verdict\": \"outside-contract\"}, {\"id\": \"m016\", \"verdict\": \"missing-test\", \"clause\": \"C6\", \"hint\": \"When completion is triggered via shell_complete with context_settings defining a custom sort_completions function, the resulting completion items must be sorted using that function.\"}, {\"id\": \"m017\", \"verdict\": \"outside-contract\"}, {\"id\": \"m021\", \"verdict\": \"outside-contract\"}, {\"id\": \"m026\", \"verdict\": \"outside-contract\"}, {\"id\": \"m029\", \"verdict\": \"outside-contract\"}, {\"id\": \"m030\", \"verdict\": \"missing-test\", \"clause\": \"C6\", \"hint\": \"When initializing ShellComplete with a context arguments dictionary specifying sort_completions as False, completion items must be returned in their original order without alphabetical sorting.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 3395,
+  "output_tokens": 393,
+  "thinking_tokens": 5950,
+  "seconds": 14.77
+ }
+}

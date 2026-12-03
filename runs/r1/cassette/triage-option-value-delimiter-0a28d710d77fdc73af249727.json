@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-option-value-delimiter",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"option-value-delimiter\",\n \"title\": \"Option value splitting via delimiter constructor knob\",\n \"axis\": \"parsing-rules\",\n \"summary\": \"Add a delimiter parameter to the Option constructor to automatically split string values consumed from the command line.\",\n \"motivation\": \"Click currently requires users to either repeat options or write custom parameter types to handle comma-separated or custom-delimited multi-values. Adding a delimiter parameter directly to Option simplifies this common pattern.\",\n \"interface\": [\n  \"click.Option(param_decls=None, show_default=None, prompt=False, confirmation_prompt=False, prompt_required=True, hide_input=False, is_flag=None, flag_value=UNSET, multiple=False, count=False, allow_from_autoenv=True, type=None, help=None, hidden=False, show_choices=True, show_envvar=False, deprecated=False, delimiter=None, **attrs)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Option.__init__ must accept a delimiter parameter accepting a string or None, defaulting to None.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When delimiter is specified on an Option, any string value consumed from the command line must be split by the delimiter string into multiple values before type casting.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When an option has both delimiter and multiple=True specified, all split parts across occurrences must be accumulated into a tuple of type-cast values.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must_not\",\n   \"text\": \"An option without a delimiter must not perform any string splitting on consumed command line values.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must_not\",\n   \"text\": \"Non-string values consumed from the command line, such as flag values, must not be split by the delimiter.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using comma-delimited option values\",\n   \"language\": \"console\",\n   \"code\": \"$ python script.py --tag foo,bar,baz\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Environment variables and default map values keep using existing split methods.\",\n  \"Delimiter splitting for positional arguments is not supported.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..96ff391 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2967,6 +2967,7 @@ class Option(Parameter):\n     prompt_required: bool\n     hide_input: bool\n     hidden: bool\n+    delimiter: str | None\n \n     _flag_needs_value: bool\n     is_flag: bool\n@@ -2999,6 +3000,7 @@ class Option(Parameter):\n         show_choices: bool = True,\n         show_envvar: bool = False,\n         deprecated: bool | str = False,\n+        delimiter: str | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         super().__init__(\n@@ -3009,6 +3011,7 @@ class Option(Parameter):\n             help=help,\n             **attrs,\n         )\n+        self.delimiter = delimiter\n \n         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``\n         # and ``self.prompt_required`` so this must run first.\n@@ -3638,6 +3641,26 @@ class Option(Parameter):\n         \"\"\"\n         value, source = super().consume_value(ctx, opts)\n \n+        if (\n+            self.delimiter is not None\n+            and value is not UNSET\n+            and source < ParameterSource.ENVIRONMENT\n+        ):\n+            if self.multiple:\n+                if isinstance(value, cabc.Iterable) and not isinstance(\n+                    value, (str, bytes)\n+                ):\n+                    parts = []\n+                    for item in value:\n+                        if isinstance(item, str):\n+                            parts.extend(item.split(self.delimiter))\n+                        else:\n+                            parts.append(item)\n+                    value = tuple(parts)\n+            else:\n+                if isinstance(value, str):\n+                    value = tuple(value.split(self.delimiter))\n+\n         # The parser emits a sentinel when a flag is allowed to be used without a value.\n         # Resolve it to a prompt or to the activation value depending on the option's\n         # configuration.\n@@ -3680,6 +3703,15 @@ class Option(Parameter):\n \n         return value, source\n \n+    def type_cast_value(self, ctx: Context, value: t.Any) -> t.Any:\n+        if self.delimiter is not None and isinstance(value, (list, tuple)):\n+            def convert(x: t.Any) -> t.Any:\n+                return self.type(x, param=self, ctx=ctx)\n+\n+            return tuple(convert(x) for x in value)\n+\n+        return super().type_cast_value(ctx, value)\n+\n     def process_value(self, ctx: Context, value: t.Any) -> t.Any:\n         # process_value has to be overridden on Options in order to capture\n         # `value == UNSET` cases before `type_cast_value()` gets called.\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m006\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 3647,\n  \"from\": \"source < ParameterSource.ENVIRONMENT\",\n  \"to\": \"(source <= ParameterSource.ENVIRONMENT)\"\n },\n {\n  \"id\": \"m009\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 3650,\n  \"from\": \"isinstance(value, cabc.Iterable) and not isinstance( value, (str, bytes) )\",\n  \"to\": \"(isinstance(value, cabc.Iterable) or not isinstance(value, (str, bytes)))\"\n },\n {\n  \"id\": \"m014\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 3658,\n  \"from\": \"parts.append(item)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m006\",\"verdict\":\"outside-contract\"},{\"id\":\"m009\",\"verdict\":\"equivalent\"},{\"id\":\"m014\",\"verdict\":\"equivalent\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1783,
+  "output_tokens": 43,
+  "thinking_tokens": 5127,
+  "seconds": 14.2
+ }
+}

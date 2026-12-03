@@ -1,0 +1,69 @@
+Running command: set -euo pipefail; curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.2/install.sh | env -u NODE_VERSION bash && export NVM_DIR="$HOME/.nvm" && \. "$NVM_DIR/nvm.sh" || true && command -v nvm &>/dev/null || { echo 'Error: NVM failed to load' >&2; exit 1; } && nvm install 22 && nvm alias default 22 && npm -v && npm install -g @google/gemini-cli@0.45.3
+Command outputs captured
+Running command: mkdir -p ~/.gemini && cat > ~/.gemini/settings.json << 'SETTINGS'
+{
+  "experimental": {
+    "skills": true
+  }
+}
+SETTINGS
+Command outputs captured
+Running command: . ~/.nvm/nvm.sh && gemini --version
+Command outputs captured
+Gemini auth: using API key / env credentials
+Running command: mkdir -p ~/.gemini && printf %s '{
+  "security": {
+    "auth": {
+      "selectedType": "gemini-api-key"
+    }
+  },
+  "experimental": {
+    "skills": true
+  }
+}' > ~/.gemini/settings.json
+Command outputs captured
+Running command: mkdir -p /logs/agent; if [ -s ~/.nvm/nvm.sh ]; then . ~/.nvm/nvm.sh; fi; gemini --yolo --model=gemini-3.5-flash-lite --prompt='# Allow custom confirmation labels in confirm()
+
+I am currently building a localized CLI tool, but I’ve run into a roadblock because the `confirm()` function forces English labels like "Yes" and "No" on the user. It is awkward to have a fully translated interface that suddenly defaults to English for basic confirmation prompts. I would like to be able to pass custom `yes_text` and `no_text` parameters to the function so I can match the language and terminology of my specific application.
+
+## What to build
+
+Add optional yes_text and no_text parameters to click.confirm to customize confirmation prompt validation and default hints.
+
+## Interface
+
+- `click.confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = ": ", show_default: bool = True, err: bool = False, yes_text: str | None = None, no_text: str | None = None) -> bool`
+
+## Requirements
+
+1. When yes_text and no_text are not provided or set to None, click.confirm must accept standard English affirmative values ('"'"'y'"'"', '"'"'yes'"'"') and negative values ('"'"'n'"'"', '"'"'no'"'"') with exact backwards compatibility.
+2. When yes_text and no_text are provided as strings, click.confirm must validate user input against those custom strings case-insensitively.
+3. When show_default is True and custom yes_text and no_text are provided, click.confirm must format the prompt default hint using the provided yes_text and no_text values.
+4. When default is None and custom yes_text and no_text are provided, click.confirm must render the default hint preview combining yes_text and no_text.
+5. When default is True and custom yes_text and no_text are provided, click.confirm must capitalize the affirmative custom label in the default hint preview.
+6. When default is False and custom yes_text and no_text are provided, click.confirm must capitalize the negative custom label in the default hint preview.
+
+## Examples
+
+Custom Spanish confirmation prompt
+
+```python
+import click; click.confirm('"'"'Continuar?'"'"', yes_text='"'"'s'"'"', no_text='"'"'n'"'"')
+```
+
+## Out of scope
+
+- Unchanged: Default confirmation behavior and prompt formatting without custom labels remain byte-for-byte identical.
+- Automatic translation of confirmation labels via gettext translation catalogues is out of scope.
+
+## Notes
+
+- Existing behaviour that the requirements above do not mention must stay the same.
+- The change belongs in the library source under `src/`. Tests and docs are optional.
+' 2>&1 </dev/null | stdbuf -oL tee /logs/agent/gemini-cli.txt
+Command outputs captured
+Running command: latest=$(find ~/.gemini/tmp -type f \( -name 'session-*.json' -o -name 'session-*.jsonl' \) -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-); if [ -n "$latest" ]; then case "$latest" in *.jsonl) cp "$latest" /logs/agent/gemini-cli.trajectory.jsonl ;; *) cp "$latest" /logs/agent/gemini-cli.trajectory.json ;; esac; fi
+Command outputs captured
+Running command: rm -rf /tmp/gemini-secrets ~/.gemini/oauth_creds.json
+Command outputs captured
+Collecting main service artifacts

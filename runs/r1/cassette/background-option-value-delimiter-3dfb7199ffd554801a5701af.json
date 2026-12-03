@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-option-value-delimiter",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Option value splitting via delimiter constructor knob\n\nAdd a delimiter parameter to the Option constructor to automatically split string values consumed from the command line.\n\nMotivation: Click currently requires users to either repeat options or write custom parameter types to handle comma-separated or custom-delimited multi-values. Adding a delimiter parameter directly to Option simplifies this common pattern.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently need to parse command-line arguments that are passed as comma-separated strings, such as `--tags=api,v1,stable`. Currently, I have to manually split these strings or write custom parameter types, which adds unnecessary boilerplate to my CLI definitions. It would be much more convenient if the `Option` constructor supported a `delimiter` parameter to automatically handle this splitting for me.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 126,
+  "output_tokens": 80,
+  "thinking_tokens": 0,
+  "seconds": 0.75
+ }
+}

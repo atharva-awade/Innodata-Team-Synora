@@ -1,0 +1,97 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..06a50c3 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1032,6 +1032,12 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    completion_callback: (
++        t.Callable[
++            [Context, list[str], str, list[CompletionItem]], list[CompletionItem]
++        ]
++        | None
++    )
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1053,10 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        completion_callback: t.Callable[
++            [Context, list[str], str, list[CompletionItem]], list[CompletionItem]
++        ]
++        | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1086,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.completion_callback = completion_callback
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1413,18 +1424,9 @@ class Command:
+         if self.callback is not None:
+             return ctx.invoke(self.callback, **ctx.params)
+ 
+-    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+-        """Return a list of completions for the incomplete value. Looks
+-        at the names of options and chained multi-commands.
+-
+-        Any command could be part of a chained multi-command, so sibling
+-        commands are valid at any point during command completion.
+-
+-        :param ctx: Invocation context for this command.
+-        :param incomplete: Value being completed. May be empty.
+-
+-        .. versionadded:: 8.0
+-        """
++    def _gather_completion_items(
++        self, ctx: Context, incomplete: str
++    ) -> list[CompletionItem]:
+         from click.shell_completion import CompletionItem
+ 
+         results: list[CompletionItem] = []
+@@ -1460,6 +1462,25 @@ class Command:
+ 
+         return results
+ 
++    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
++        """Return a list of completions for the incomplete value. Looks
++        at the names of options and chained multi-commands.
++
++        Any command could be part of a chained multi-command, so sibling
++        commands are valid at any point during command completion.
++
++        :param ctx: Invocation context for this command.
++        :param incomplete: Value being completed. May be empty.
++
++        .. versionadded:: 8.0
++        """
++        results = self._gather_completion_items(ctx, incomplete)
++
++        if self.completion_callback is not None:
++            return self.completion_callback(ctx, ctx.args, incomplete, results)
++
++        return results
++
+     @t.overload
+     def main(
+         self,
+@@ -2127,7 +2148,11 @@ class Group(Command):
+             CompletionItem(name, help=command.get_short_help_str())
+             for name, command in _complete_visible_commands(ctx, incomplete)
+         ]
+-        results.extend(super().shell_complete(ctx, incomplete))
++        results.extend(self._gather_completion_items(ctx, incomplete))
++
++        if self.completion_callback is not None:
++            return self.completion_callback(ctx, ctx.args, incomplete, results)
++
+         return results
+ 
+ 

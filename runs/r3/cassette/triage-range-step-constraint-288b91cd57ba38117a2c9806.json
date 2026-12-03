@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-range-step-constraint",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"range-step-constraint\",\n \"title\": \"Add step increment validation to IntRange and FloatRange\",\n \"axis\": \"value-conversion\",\n \"summary\": \"Add an optional step parameter to IntRange and FloatRange to enforce step interval alignment during numeric range validation.\",\n \"motivation\": \"CLI developers often need to restrict numeric parameters not only by bounds but also by valid step increments (grids), preventing arbitrary values within allowed bounds.\",\n \"interface\": [\n  \"IntRange(min: int | None = None, max: int | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: int | None = None)\",\n  \"FloatRange(min: float | None = None, max: float | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: float | None = None)\",\n  \"_NumberRangeBase.__init__(self, min: _FloatValueT_co | None = None, max: _FloatValueT_co | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: _FloatValueT_co | None = None)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"IntRange and FloatRange constructors must accept an optional step parameter defaulting to None.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"During conversion, when step is specified, the type must validate that the parsed numeric value aligns with the specified step interval relative to min if min is not None, or relative to 0 if min is None.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"If a parsed numeric value violates the step constraint during conversion, the type must fail with a BadParameter exception.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When step is specified and clamp is enabled, values that fall within bounds but violate the step constraint must fail conversion rather than being accepted or clamped.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"FloatRange must account for floating-point precision tolerances when validating step alignment.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using IntRange with a step increment\",\n   \"language\": \"python\",\n   \"code\": \"import click\\nrng = click.IntRange(min=0, max=10, step=2)\\nassert rng(4) == 4\\ntry:\\n    rng(3)\\nexcept click.BadParameter:\\n    pass\"\n  },\n  {\n   \"title\": \"Using FloatRange with a step increment\",\n   \"language\": \"python\",\n   \"code\": \"import click\\ntype_ = click.FloatRange(min=0.0, max=1.0, step=0.25)\\nassert type_(0.5) == 0.5\\ntry:\\n    type_(0.3)\\nexcept click.BadParameter:\\n    pass\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: to_info_dict() output structure remains identical without adding a step key.\",\n  \"Clamping open bounds remains unsupported.\",\n  \"Automatic step inference from bounds is not implemented.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..1c4eb2c 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -638,6 +638,7 @@ class _NumberRangeBase(\n     min_open: bool\n     max_open: bool\n     clamp: bool\n+    step: _FloatValueT_co | None\n \n     def __init__(\n         self,\n@@ -646,12 +647,14 @@ class _NumberRangeBase(\n         min_open: bool = False,\n         max_open: bool = False,\n         clamp: bool = False,\n+        step: _FloatValueT_co | None = None,\n     ) -> None:\n         self.min = min\n         self.max = max\n         self.min_open = min_open\n         self.max_open = max_open\n         self.clamp = clamp\n+        self.step = step\n \n     def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]:\n         return {\n@@ -694,6 +697,33 @@ class _NumberRangeBase(\n                 ctx,\n             )\n \n+        if self.step is not None:\n+            if isinstance(self, IntRange):\n+                base = min if min is not None else 0\n+                if (rv - base) % self.step != 0:\n+                    self.fail(\n+                        _(\"{value} is not a valid step of {step}.\").format(\n+                            value=rv, step=self.step\n+                        ),\n+                        param,\n+                        ctx,\n+                    )\n+            else:\n+                import math\n+\n+                base = min if min is not None else 0.0\n+                diff = rv - base\n+                ratio = diff / self.step\n+                nearest = round(ratio)\n+                if not math.isclose(ratio, nearest, rel_tol=1e-9, abs_tol=1e-9):\n+                    self.fail(\n+                        _(\"{value} is not a valid step of {step}.\").format(\n+                            value=rv, step=self.step\n+                        ),\n+                        param,\n+                        ctx,\n+                    )\n+\n         return rv\n \n     @abc.abstractmethod\n@@ -798,9 +828,15 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):\n         min_open: bool = False,\n         max_open: bool = False,\n         clamp: bool = False,\n+        step: float | None = None,\n     ) -> None:\n         super().__init__(\n-            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp\n+            min=min,\n+            max=max,\n+            min_open=min_open,\n+            max_open=max_open,\n+            clamp=clamp,\n+            step=step,\n         )\n \n         if (min_open or max_open) and clamp:\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m024\",\n  \"file\": \"src/click/types.py\",\n  \"line\": 718,\n  \"from\": \"1e-9\",\n  \"to\": \"1.000000001\"\n },\n {\n  \"id\": \"m025\",\n  \"file\": \"src/click/types.py\",\n  \"line\": 718,\n  \"from\": \"1e-9\",\n  \"to\": \"1.000000001\"\n },\n {\n  \"id\": \"m027\",\n  \"file\": \"src/click/types.py\",\n  \"line\": 719,\n  \"from\": \"self.fail( _(\\\"{value} is not a valid step of {step}.\\\").format( value=rv, step=self.step ), param, ctx, )\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m024\",\"verdict\":\"missing-test\",\"clause\":\"C5\",\"hint\":\"Provide an input to FloatRange that violates the step constraint by an amount larger than tight precision tolerances (e.g., step 1.0, value 0.5) and verify that it raises a BadParameter exception rather than passing due to loose tolerance.\"},{\"id\":\"m025\",\"verdict\":\"missing-test\",\"clause\":\"C5\",\"hint\":\"Provide an input to FloatRange that deviates from a valid step interval by a moderate offset (e.g., step 1.0, value 0.5) and expect a BadParameter exception.\"},{\"id\":\"m027\",\"verdict\":\"missing-test\",\"clause\":\"C3\",\"hint\":\"Provide an input that violates the step constraint for a FloatRange (e.g., FloatRange with step 0.25 and input 0.3) and expect a BadParameter exception.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1993,
+  "output_tokens": 205,
+  "thinking_tokens": 2265,
+  "seconds": 6.65
+ }
+}

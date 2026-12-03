@@ -1,0 +1,82 @@
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..dc4fe72 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -293,6 +293,8 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    yes_text: str | None = None,
++    no_text: str | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -308,6 +310,8 @@ def confirm(
+     :param show_default: shows or hides the default value in the prompt.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param yes_text: custom affirmative text.
++    :param no_text: custom negative text.
+ 
+     .. versionchanged:: 8.3.1
+         A space is no longer appended to the prompt.
+@@ -318,11 +322,23 @@ def confirm(
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    if yes_text is not None or no_text is not None:
++        yt = (yes_text if yes_text is not None else "y").strip()
++        nt = (no_text if no_text is not None else "n").strip()
++        if default is None:
++            default_str = f"{yt}/{nt}"
++        elif default:
++            default_str = f"{yt.capitalize()}/{nt}"
++        else:
++            default_str = f"{yt}/{nt.capitalize()}"
++    else:
++        default_str = "y/n" if default is None else ("Y/n" if default else "y/N")
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,
+         show_default,
+-        "y/n" if default is None else ("Y/n" if default else "y/N"),
++        default_str,
+     )
+ 
+     while True:
+@@ -330,15 +346,26 @@ def confirm(
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+         except (KeyboardInterrupt, EOFError):
+             raise Abort() from None
+-        if value in ("y", "yes"):
+-            rv = True
+-        elif value in ("n", "no"):
+-            rv = False
+-        elif default is not None and value == "":
+-            rv = default
++        if yes_text is not None or no_text is not None:
++            if value == yt.lower():
++                rv = True
++            elif value == nt.lower():
++                rv = False
++            elif default is not None and value == "":
++                rv = default
++            else:
++                echo(_("Error: invalid input"), err=err)
++                continue
+         else:
+-            echo(_("Error: invalid input"), err=err)
+-            continue
++            if value in ("y", "yes"):
++                rv = True
++            elif value in ("n", "no"):
++                rv = False
++            elif default is not None and value == "":
++                rv = default
++            else:
++                echo(_("Error: invalid input"), err=err)
++                continue
+         break
+     if abort and not rv:
+         raise Abort()

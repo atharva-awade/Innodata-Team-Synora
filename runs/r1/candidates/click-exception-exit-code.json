@@ -1,0 +1,139 @@
+{
+ "axis": "errors-and-exit",
+ "slug": "click-exception-exit-code",
+ "title": "Allow specifying a custom exit code when raising ClickException",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "edit 2: search text matches 0 times; the closest line in the file is 'except ClickException as e:' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_click_exception_exit_code.py::test_c4_click_exception_default_exit_code",
+    "feature test already passes at base: tests/test_feature_click_exception_exit_code.py::test_c5_command_main_respects_custom_exit_code_attribute",
+    "guard test breaks with the patch: tests/test_guard_click_exception_exit_code.py::test_guard_bad_parameter",
+    "guard test breaks with the patch: tests/test_guard_click_exception_exit_code.py::test_guard_usage_error",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_arguments.py::test_empty_nargs",
+    "regression with the patch: tests/test_arguments.py::test_missing_arg",
+    "regression with the patch: tests/test_arguments.py::test_nargs_err",
+    "regression with the patch: tests/test_basic.py::test_choice_argument",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_custom_type",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_enum",
+    "regression with the patch: tests/test_basic.py::test_choice_option",
+    "regression with the patch: tests/test_basic.py::test_datetime_option_default",
+    "regression with the patch: tests/test_basic.py::test_file_lazy_mode",
+    "regression with the patch: tests/test_basic.py::test_param_squatting_help_option_name",
+    "regression with the patch: tests/test_basic.py::test_required_option",
+    "regression with the patch: tests/test_commands.py::test_command_no_args_is_help",
+    "regression with the patch: tests/test_commands.py::test_group_with_args[args0-2-Error: Missing command.]",
+    "regression with the patch: tests/test_commands.py::test_group_with_args[args3-2-Show this message and exit.]",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_custom_help",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error_help_hint[help_names0-extra_options0-Try 'cli foo --help' for help.]",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error_help_hint[help_names1-extra_options1-Try 'cli foo --help' for help.]",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error_help_hint[help_names2-extra_options2-Try 'cli foo -h' for help.]",
+    "... and 45 more regressions"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_click_exception_exit_code.py::test_c1_click_exception_accepts_exit_code_parameter (failed)",
+    "feature test does not pass with the patch: tests/test_feature_click_exception_exit_code.py::test_c2_click_exception_stores_exit_code_attribute (failed)",
+    "feature test does not pass with the patch: tests/test_feature_click_exception_exit_code.py::test_c3_command_main_uses_exit_code (failed)",
+    "feature test does not pass with the patch: tests/test_feature_click_exception_exit_code.py::test_c4_click_exception_default_exit_code_attribute (failed)",
+    "feature test does not pass with the patch: tests/test_feature_click_exception_exit_code.py::test_c5_command_main_respects_assigned_exit_code_attribute (failed)",
+    "guard test breaks with the patch: tests/test_guard_click_exception_exit_code.py::test_guard_bad_parameter",
+    "guard test breaks with the patch: tests/test_guard_click_exception_exit_code.py::test_guard_click_exception_default_exit_code",
+    "guard test breaks with the patch: tests/test_guard_click_exception_exit_code.py::test_guard_usage_error",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[12-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[7.9-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[False-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[Sentinel.UNSET-Error: Missing argument 'A...'.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[True-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[Yo-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default10-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default11-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default12-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default13-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default14-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default15-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default16-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default17-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default18-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default19-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default20-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default21-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "... and 214 more regressions"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_click_exception_exit_code.py::test_c4_click_exception_default_exit_code",
+    "feature test already passes at base: tests/test_feature_click_exception_exit_code.py::test_c5_command_main_respects_assigned_exit_code_attribute",
+    "guard test breaks with the patch: tests/test_guard_click_exception_exit_code.py::test_guard_bad_parameter",
+    "guard test breaks with the patch: tests/test_guard_click_exception_exit_code.py::test_guard_usage_error",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_arguments.py::test_empty_nargs",
+    "regression with the patch: tests/test_arguments.py::test_missing_arg",
+    "regression with the patch: tests/test_arguments.py::test_nargs_err",
+    "regression with the patch: tests/test_basic.py::test_choice_argument",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_custom_type",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_enum",
+    "regression with the patch: tests/test_basic.py::test_choice_option",
+    "regression with the patch: tests/test_basic.py::test_datetime_option_default",
+    "regression with the patch: tests/test_basic.py::test_file_lazy_mode",
+    "regression with the patch: tests/test_basic.py::test_param_squatting_help_option_name",
+    "regression with the patch: tests/test_basic.py::test_required_option",
+    "regression with the patch: tests/test_commands.py::test_command_no_args_is_help",
+    "regression with the patch: tests/test_commands.py::test_group_with_args[args0-2-Error: Missing command.]",
+    "regression with the patch: tests/test_commands.py::test_group_with_args[args3-2-Show this message and exit.]",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_custom_help",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error_help_hint[help_names0-extra_options0-Try 'cli foo --help' for help.]",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error_help_hint[help_names1-extra_options1-Try 'cli foo --help' for help.]",
+    "regression with the patch: tests/test_formatting.py::test_formatting_usage_error_help_hint[help_names2-extra_options2-Try 'cli foo -h' for help.]",
+    "... and 45 more regressions"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_click_exception_exit_code.py::test_c4_click_exception_default_exit_code",
+    "feature test already passes at base: tests/test_feature_click_exception_exit_code.py::test_c5_command_main_respects_assigned_exit_code_attribute"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

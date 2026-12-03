@@ -1,0 +1,1178 @@
+{
+ "axis": "terminal-ui",
+ "slug": "custom-confirm-labels",
+ "title": "Allow custom confirmation labels in confirm()",
+ "status": "accepted",
+ "reason": "",
+ "gate": "",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "strength: 25 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [],
+   "actions": [
+    "accepted"
+   ]
+  }
+ ],
+ "trace": {
+  "clause_tests": {
+   "C1": [
+    "test_c1_confirm_none_labels_accepts_standard"
+   ],
+   "C2": [
+    "test_c2_confirm_custom_labels_case_insensitive"
+   ],
+   "C3": [
+    "test_c3_confirm_show_default_custom_labels"
+   ],
+   "C4": [
+    "test_c4_confirm_default_none_custom_labels"
+   ],
+   "C5": [
+    "test_c5_confirm_default_true_capitalizes_affirmative"
+   ],
+   "C6": [
+    "test_c6_confirm_default_false_capitalizes_negative"
+   ]
+  },
+  "untested": [],
+  "untagged": [],
+  "unknown": {},
+  "ungrounded_names": {},
+  "ungrounded_literals": {
+   "test_c4_confirm_default_none_custom_labels": [
+    "[s/n]"
+   ],
+   "test_c5_confirm_default_true_capitalizes_affirmative": [
+    "[S/n]"
+   ],
+   "test_c6_confirm_default_false_capitalizes_negative": [
+    "[s/N]"
+   ]
+  }
+ },
+ "strength": {
+  "coverage": {
+   "executable": 26,
+   "covered": 24,
+   "missed": {
+    "src/click/termui.py": [
+     363,
+     365
+    ]
+   }
+  },
+  "variants": [
+   {
+    "id": "m001",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 325,
+    "operator": "condition-negated",
+    "original": "yes_text is not None or no_text is not None",
+    "mutated": "(not yes_text is not None or no_text is not None)",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Call click.confirm with yes_text='s' and no_text=None, enter 's', and verify it returns True.",
+    "killed_by": [],
+    "seconds": 0.65,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m002",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 325,
+    "operator": "logical",
+    "original": "yes_text is not None or no_text is not None",
+    "mutated": "(yes_text is not None and no_text is not None)",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Call click.confirm with yes_text='s', enter 's', and verify it returns True.",
+    "killed_by": [],
+    "seconds": 0.71,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m003",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 325,
+    "operator": "relational",
+    "original": "no_text is not None",
+    "mutated": "(no_text is None)",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Call click.confirm with no_text='n', enter 'n', and verify it returns False.",
+    "killed_by": [],
+    "seconds": 0.69,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m004",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 325,
+    "operator": "relational",
+    "original": "yes_text is not None",
+    "mutated": "(yes_text is None)",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Call click.confirm with yes_text='y', enter 'y', and verify it returns True.",
+    "killed_by": [],
+    "seconds": 0.72,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m005",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 326,
+    "operator": "condition-negated",
+    "original": "yes_text is not None",
+    "mutated": "(not yes_text is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
+    ],
+    "seconds": 0.64,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m006",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 326,
+    "operator": "relational",
+    "original": "yes_text is not None",
+    "mutated": "(yes_text is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
+    ],
+    "seconds": 0.72,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m007",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 326,
+    "operator": "statement-deleted",
+    "original": "yt = (yes_text if yes_text is not None else \"y\").strip()",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+     "tests/test_feature_custom_confirm_labels.py::test_c3_confirm_show_default_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.73,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m008",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 327,
+    "operator": "condition-negated",
+    "original": "no_text is not None",
+    "mutated": "(not no_text is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.65,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m009",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 327,
+    "operator": "relational",
+    "original": "no_text is not None",
+    "mutated": "(no_text is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.67,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m010",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 327,
+    "operator": "statement-deleted",
+    "original": "nt = (no_text if no_text is not None else \"n\").strip()",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+     "tests/test_feature_custom_confirm_labels.py::test_c3_confirm_show_default_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.65,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m011",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 328,
+    "operator": "condition-negated",
+    "original": "default is None",
+    "mutated": "(not default is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.67,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m012",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 328,
+    "operator": "relational",
+    "original": "default is None",
+    "mutated": "(default is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.73,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m013",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 329,
+    "operator": "statement-deleted",
+    "original": "default_str = f\"{yt}/{nt}\"",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels"
+    ],
+    "seconds": 0.73,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m014",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 330,
+    "operator": "condition-negated",
+    "original": "default",
+    "mutated": "(not default)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.66,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m015",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 331,
+    "operator": "statement-deleted",
+    "original": "default_str = f\"{yt.capitalize()}/{nt}\"",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+     "tests/test_feature_custom_confirm_labels.py::test_c3_confirm_show_default_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
+    ],
+    "seconds": 0.61,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m016",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 333,
+    "operator": "statement-deleted",
+    "original": "default_str = f\"{yt}/{nt.capitalize()}\"",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m017",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 335,
+    "operator": "condition-negated",
+    "original": "default is None",
+    "mutated": "(not default is None)",
+    "clause": "C4",
+    "status": "survived",
+    "how": "Call click.confirm with text='Continue?', default=None, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 's/n'.",
+    "killed_by": [],
+    "seconds": 0.68,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m018",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 335,
+    "operator": "condition-negated",
+    "original": "default",
+    "mutated": "(not default)",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Call click.confirm with text='Continue?', default=True, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 'S/n'.",
+    "killed_by": [],
+    "seconds": 0.74,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m019",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 335,
+    "operator": "relational",
+    "original": "default is None",
+    "mutated": "(default is not None)",
+    "clause": "C4",
+    "status": "survived",
+    "how": "Call click.confirm with text='Continue?', default=None, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 's/n'.",
+    "killed_by": [],
+    "seconds": 0.67,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m020",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 335,
+    "operator": "statement-deleted",
+    "original": "default_str = \"y/n\" if default is None else (\"Y/n\" if default else \"y/N\")",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m021",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 349,
+    "operator": "condition-negated",
+    "original": "yes_text is not None or no_text is not None",
+    "mutated": "(not yes_text is not None or no_text is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.67,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m022",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 349,
+    "operator": "logical",
+    "original": "yes_text is not None or no_text is not None",
+    "mutated": "(yes_text is not None and no_text is not None)",
+    "clause": "C2",
+    "status": "survived",
+    "how": "Call click.confirm with yes_text='s', enter 's', and verify it returns True.",
+    "killed_by": [],
+    "seconds": 0.61,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m023",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 349,
+    "operator": "relational",
+    "original": "no_text is not None",
+    "mutated": "(no_text is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.58,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m024",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 349,
+    "operator": "relational",
+    "original": "yes_text is not None",
+    "mutated": "(yes_text is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.54,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m025",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 350,
+    "operator": "condition-negated",
+    "original": "value == yt.lower()",
+    "mutated": "(not value == yt.lower())",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.66,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m026",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 350,
+    "operator": "relational",
+    "original": "value == yt.lower()",
+    "mutated": "(value != yt.lower())",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m027",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 351,
+    "operator": "constant",
+    "original": "True",
+    "mutated": "False",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.6,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m028",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 351,
+    "operator": "statement-deleted",
+    "original": "rv = True",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.63,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m029",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 352,
+    "operator": "condition-negated",
+    "original": "value == nt.lower()",
+    "mutated": "(not value == nt.lower())",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.68,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m030",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 352,
+    "operator": "relational",
+    "original": "value == nt.lower()",
+    "mutated": "(value != nt.lower())",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.63,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m031",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 353,
+    "operator": "constant",
+    "original": "False",
+    "mutated": "True",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.72,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m032",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 353,
+    "operator": "statement-deleted",
+    "original": "rv = False",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m033",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 354,
+    "operator": "condition-negated",
+    "original": "default is not None and value == \"\"",
+    "mutated": "(not default is not None and value == '')",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.84,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m034",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 354,
+    "operator": "logical",
+    "original": "default is not None and value == \"\"",
+    "mutated": "(default is not None or value == '')",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.7,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m035",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 354,
+    "operator": "relational",
+    "original": "default is not None",
+    "mutated": "(default is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.85,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m036",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 354,
+    "operator": "relational",
+    "original": "value == \"\"",
+    "mutated": "(value != '')",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m037",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 355,
+    "operator": "statement-deleted",
+    "original": "rv = default",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.66,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m038",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 357,
+    "operator": "statement-deleted",
+    "original": "echo(_(\"Error: invalid input\"), err=err)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m039",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 360,
+    "operator": "condition-negated",
+    "original": "value in (\"y\", \"yes\")",
+    "mutated": "(not value in ('y', 'yes'))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
+    ],
+    "seconds": 0.74,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m040",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 360,
+    "operator": "relational",
+    "original": "value in (\"y\", \"yes\")",
+    "mutated": "(value not in ('y', 'yes'))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m041",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 361,
+    "operator": "constant",
+    "original": "True",
+    "mutated": "False",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m042",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 361,
+    "operator": "statement-deleted",
+    "original": "rv = True",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
+    ],
+    "seconds": 0.65,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m043",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 362,
+    "operator": "condition-negated",
+    "original": "value in (\"n\", \"no\")",
+    "mutated": "(not value in ('n', 'no'))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m044",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 362,
+    "operator": "relational",
+    "original": "value in (\"n\", \"no\")",
+    "mutated": "(value not in ('n', 'no'))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m045",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 363,
+    "operator": "constant",
+    "original": "False",
+    "mutated": "True",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
+    ],
+    "seconds": 0.77,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m046",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 363,
+    "operator": "statement-deleted",
+    "original": "rv = False",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
+    ],
+    "seconds": 0.77,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m047",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 364,
+    "operator": "condition-negated",
+    "original": "default is not None and value == \"\"",
+    "mutated": "(not default is not None and value == '')",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.82,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m048",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 364,
+    "operator": "logical",
+    "original": "default is not None and value == \"\"",
+    "mutated": "(default is not None or value == '')",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard"
+    ],
+    "seconds": 0.79,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m049",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 364,
+    "operator": "relational",
+    "original": "default is not None",
+    "mutated": "(default is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.83,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m050",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 364,
+    "operator": "relational",
+    "original": "value == \"\"",
+    "mutated": "(value != '')",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.83,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m051",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 365,
+    "operator": "statement-deleted",
+    "original": "rv = default",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
+    ],
+    "seconds": 0.54,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m052",
+    "kind": "mutant",
+    "file": "src/click/termui.py",
+    "line": 367,
+    "operator": "statement-deleted",
+    "original": "echo(_(\"Error: invalid input\"), err=err)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "survived",
+    "how": "",
+    "killed_by": [],
+    "seconds": 0.74,
+    "triage": "outside-contract",
+    "aligned": null
+   },
+   {
+    "id": "d-c1",
+    "kind": "decoy",
+    "file": "src/click/termui.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C1 by adding extra default affirmative/negative values ('1', 'true', '0', 'false') that were not previously supported by click.confirm.",
+    "mutated": "",
+    "clause": "C1",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c2",
+    "kind": "decoy",
+    "file": "src/click/termui.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy removes the `.lower()` call during input validation, making the custom confirmation labels case-sensitive instead of case-insensitive.",
+    "mutated": "",
+    "clause": "C2",
+    "status": "survived",
+    "how": "",
+    "killed_by": [],
+    "seconds": 1.18,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c3",
+    "kind": "decoy",
+    "file": "src/click/termui.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C3 by ignoring the provided custom yes_text and no_text when building the default hint string, always reverting to the hardcoded 'y/n' default.",
+    "mutated": "",
+    "clause": "C3",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.78,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c4",
+    "kind": "decoy",
+    "file": "src/click/termui.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The implementation incorrectly capitalizes both yes_text and no_text when default is None, violating the requirement to combine them without forced capitalization.",
+    "mutated": "",
+    "clause": "C4",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels"
+    ],
+    "seconds": 0.81,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c5",
+    "kind": "decoy",
+    "file": "src/click/termui.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks clause C5 by failing to capitalize the affirmative custom label (yes_text) in the default hint preview when default is set to True.",
+    "mutated": "",
+    "clause": "C5",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
+    ],
+    "seconds": 0.67,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c6",
+    "kind": "decoy",
+    "file": "src/click/termui.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The implementation fails to capitalize the negative custom label when default is False, breaking the contract for C6.",
+    "mutated": "",
+    "clause": "C6",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+    ],
+    "seconds": 0.7,
+    "triage": "",
+    "aligned": true
+   }
+  ],
+  "error": ""
+ },
+ "upstream": {
+  "ok": true,
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "passing_upstream": [],
+  "checked": 6,
+  "note": ""
+ },
+ "metrics": {
+  "clauses": 6,
+  "feature_tests": 6,
+  "guard_tests": 3,
+  "regression_tests": 2410,
+  "repair_rounds": 2,
+  "patch_files": 1,
+  "patch_lines_added": 36,
+  "patch_coverage": 0.923,
+  "mutants": 52,
+  "mutants_killed": 43,
+  "mutants_equivalent": 0,
+  "mutation_score": 0.843,
+  "mutation_score_raw": 0.827,
+  "decoys": 6,
+  "decoys_killed": 5,
+  "decoys_caught_by_own_clause": 4,
+  "shuffle_seeds": 2
+ },
+ "review": {
+  "task": "custom-confirm-labels",
+  "run_id": "r2",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": true,
+   "realism": 4,
+   "notes": "The feature correctly adds optional custom yes and no text parameters to click.confirm while fully preserving existing default behavior."
+  },
+  "error": ""
+ }
+}

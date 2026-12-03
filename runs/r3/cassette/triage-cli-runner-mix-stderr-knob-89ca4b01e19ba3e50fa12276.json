@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-cli-runner-mix-stderr-knob",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"cli-runner-mix-stderr-knob\",\n \"title\": \"Add mix_stderr constructor parameter to CliRunner\",\n \"axis\": \"testing-utilities\",\n \"summary\": \"Add a mix_stderr boolean parameter to CliRunner to optionally merge standard error into standard output during command invocation.\",\n \"motivation\": \"Library developers testing CLI tools that write diagnostic logs or progress bars to stderr often require combined output streams. Providing a persistent mix_stderr configuration parameter on CliRunner eliminates the need to manually combine streams or pass extra flags in every test.\",\n \"interface\": [\n  \"click.testing.CliRunner.__init__(self, charset: str = \\\"utf-8\\\", env: cabc.Mapping[str, str | None] | None = None, echo_stdin: bool = False, catch_exceptions: bool = True, capture: CaptureMode = \\\"sys\\\", mix_stderr: bool = False) -> None\",\n  \"click.testing.CliRunner.mix_stderr: bool\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.__init__ must accept a mix_stderr boolean parameter defaulting to False and assign it to the mix_stderr instance attribute.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When CliRunner is initialized with mix_stderr=True, calling CliRunner.invoke must merge standard error writes into standard output, causing Result.stdout to contain both standard output and standard error text.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When CliRunner is initialized with mix_stderr=False, calling CliRunner.invoke must keep standard output and standard error separate, ensuring Result.stdout does not contain text written to standard error.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When CliRunner is initialized with mix_stderr=True, Result.stderr must still contain the standard error output captured independently.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When CliRunner is initialized with mix_stderr=True and capture=\\\"fd\\\", CliRunner.invoke must correctly mix file-descriptor level standard error output into standard output.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Testing a CLI tool with mix_stderr enabled\",\n   \"language\": \"python\",\n   \"code\": \"from click.testing import CliRunner\\nimport click\\n\\n@click.command()\\ndef cli():\\n    click.echo(\\\"out message\\\")\\n    click.echo(\\\"err message\\\", err=True)\\n\\nrunner = CliRunner(mix_stderr=True)\\nresult = runner.invoke(cli)\\nassert \\\"out message\\\" in result.stdout\\nassert \\\"err message\\\" in result.stdout\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Default behavior of CliRunner when mix_stderr is False.\",\n  \"Unchanged: to_info_dict() output and existing error messages or help text.\",\n  \"Adding mix_stderr as a keyword argument to CliRunner.invoke instead of the constructor.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..3c345bc 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -147,10 +147,22 @@ class StreamMixer:\n     stdout: BytesIOCopy\n     stderr: BytesIOCopy\n \n-    def __init__(self) -> None:\n+    def __init__(self, mix_stderr: bool = False) -> None:\n         self.output = io.BytesIO()\n         self.stdout = BytesIOCopy(copy_to=self.output)\n-        self.stderr = BytesIOCopy(copy_to=self.output)\n+        if mix_stderr:\n+            stdout = self.stdout\n+\n+            class StderrCopy(BytesIOCopy):\n+                def write(self, b: ReadableBuffer) -> int:\n+                    if self.copy_to is not None:\n+                        self.copy_to.write(b)\n+                    super(BytesIOCopy, stdout).write(b)\n+                    return super().write(b)\n+\n+            self.stderr = StderrCopy(copy_to=self.output)\n+        else:\n+            self.stderr = BytesIOCopy(copy_to=self.output)\n \n \n class _NamedTextIOWrapper(io.TextIOWrapper):\n@@ -355,6 +367,7 @@ class CliRunner:\n     echo_stdin: bool\n     catch_exceptions: bool\n     capture: CaptureMode\n+    mix_stderr: bool\n \n     def __init__(\n         self,\n@@ -363,6 +376,7 @@ class CliRunner:\n         echo_stdin: bool = False,\n         catch_exceptions: bool = True,\n         capture: CaptureMode = \"sys\",\n+        mix_stderr: bool = False,\n     ) -> None:\n         if capture not in {\"sys\", \"fd\"}:\n             raise ValueError(\n@@ -377,6 +391,7 @@ class CliRunner:\n         self.echo_stdin = echo_stdin\n         self.catch_exceptions = catch_exceptions\n         self.capture = capture\n+        self.mix_stderr = mix_stderr\n \n     def get_default_prog_name(self, cli: Command) -> str:\n         \"\"\"Given a command object it will return the default program name\n@@ -439,7 +454,7 @@ class CliRunner:\n \n         env = self.make_env(env)\n \n-        stream_mixer = StreamMixer()\n+        stream_mixer = StreamMixer(mix_stderr=self.mix_stderr)\n \n         if self.echo_stdin:\n             bytes_input = echo_input = t.cast(\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m001\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 150,\n  \"from\": \"False\",\n  \"to\": \"True\"\n },\n {\n  \"id\": \"m004\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 158,\n  \"from\": \"self.copy_to is not None\",\n  \"to\": \"(not self.copy_to is not None)\"\n },\n {\n  \"id\": \"m005\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 158,\n  \"from\": \"self.copy_to is not None\",\n  \"to\": \"(self.copy_to is None)\"\n },\n {\n  \"id\": \"m006\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 159,\n  \"from\": \"self.copy_to.write(b)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"rulings\": [\n    {\n      \"id\": \"m001\",\n      \"verdict\": \"equivalent\"\n    },\n    {\n      \"id\": \"m004\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Initialize CliRunner with mix_stderr=True, invoke a command that writes to standard error, and assert that Result.stdout contains the standard error text.\"\n    },\n    {\n      \"id\": \"m005\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Initialize CliRunner with mix_stderr=True, invoke a command that writes to standard error, and assert that Result.stdout contains the standard error text.\"\n    },\n    {\n      \"id\": \"m006\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Initialize CliRunner with mix_stderr=True, invoke a command that writes to standard error, and assert that Result.stdout contains the standard error text.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1873,
+  "output_tokens": 261,
+  "thinking_tokens": 3035,
+  "seconds": 8.65
+ }
+}

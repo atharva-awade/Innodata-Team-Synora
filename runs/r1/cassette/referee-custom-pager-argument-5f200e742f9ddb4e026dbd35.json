@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-custom-pager-argument",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"custom-pager-argument\",\n \"title\": \"Allow specifying a custom pager command in echo_via_pager and get_pager_file\",\n \"axis\": \"terminal-ui\",\n \"summary\": \"Add a pager parameter to echo_via_pager and get_pager_file to allow programmatically overriding the pager command without modifying the PAGER environment variable.\",\n \"motivation\": \"Click currently only reads the PAGER environment variable or uses standard platform fallbacks, with no way to override the pager command per function call.\",\n \"interface\": [\n  \"click.termui.get_pager_file(color: bool | None = None, pager: str | None = None) -> t.ContextManager[t.TextIO]\",\n  \"click.termui.echo_via_pager(text_or_generator: cabc.Iterable[str] | t.Callable[[], cabc.Iterable[str]] | str, color: bool | None = None, pager: str | None = None) -> None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"click.termui.get_pager_file must accept a pager keyword argument of type str | None defaulting to None.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"click.termui.echo_via_pager must accept a pager keyword argument of type str | None defaulting to None.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When pager is specified as a non-None string, click.termui.get_pager_file must use that exact pager command or executable instead of reading the PAGER environment variable or platform fallback heuristics.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When pager is omitted or None, click.termui.get_pager_file must fall back to reading the PAGER environment variable and standard fallback heuristics as before.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"click.termui.echo_via_pager must pass the pager argument down to click.termui.get_pager_file when invoking it.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using a custom pager in echo_via_pager\",\n   \"language\": \"python\",\n   \"code\": \"click.echo_via_pager(\\\"Hello, world!\\\", pager=\\\"cat\\\")\"\n  },\n  {\n   \"title\": \"Using a custom pager in get_pager_file\",\n   \"language\": \"python\",\n   \"code\": \"with click.get_pager_file(pager=\\\"more\\\") as f:\\n    f.write(\\\"content\\\")\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: The behavior of PAGER environment variable lookup when pager is not provided or is None.\",\n  \"Unchanged: to_info_dict() output or any other existing pager implementation details.\",\n  \"Implementing custom pager options inside other termui functions outside echo_via_pager and get_pager_file.\"\n ]\n}\n\nTest module:\nimport pytest\nimport contextlib\n\ndef test_c1_get_pager_file_accepts_pager(monkeypatch):\n    import click\n    monkeypatch.setattr(\"subprocess.Popen\", lambda *args, **kwargs: object())\n    with click.termui.get_pager_file(pager=\"custom\"):\n        pass\n\ndef test_c2_echo_via_pager_accepts_pager(monkeypatch):\n    import click\n    monkeypatch.setattr(\"subprocess.Popen\", lambda *args, **kwargs: object())\n    click.echo_via_pager(\"test\", pager=\"custom\")\n\ndef test_c3_get_pager_file_uses_custom_pager(monkeypatch):\n    import click\n    called = []\n    class MockPopen:\n        def __init__(self, args, *a, **kw):\n            called.append(args)\n        def __enter__(self):\n            return self\n        def __exit__(self, *a):\n            pass\n        @property\n        def stdin(self):\n            import io\n            return io.StringIO()\n    monkeypatch.setenv(\"PAGER\", \"env-pager\")\n    monkeypatch.setattr(\"subprocess.Popen\", MockPopen)\n    with click.termui.get_pager_file(pager=\"my-custom-pager\"):\n        pass\n    assert any(\"my-custom-pager\" in str(arg) for arg in called)\n    assert not any(\"env-pager\" in str(arg) for arg in called)\n\ndef test_c4_get_pager_file_uses_env_pager_when_none(monkeypatch):\n    import click\n    called = []\n    class MockPopen:\n        def __init__(self, args, *a, **kw):\n            called.append(args)\n        def __enter__(self):\n            return self\n        def __exit__(self, *a):\n            pass\n        @property\n        def stdin(self):\n            import io\n            return io.StringIO()\n    monkeypatch.setenv(\"PAGER\", \"env-pager\")\n    monkeypatch.setattr(\"subprocess.Popen\", MockPopen)\n    with click.termui.get_pager_file(pager=None):\n        pass\n    assert any(\"env-pager\" in str(arg) for arg in called)\n\ndef test_c5_echo_via_pager_passes_pager_to_get_pager_file(monkeypatch):\n    import click\n    passed = []\n    @contextlib.contextmanager\n    def mock_get_pager_file(color=None, pager=None):\n        passed.append(pager)\n        import io\n        yield io.StringIO()\n    monkeypatch.setattr(click.termui, \"get_pager_file\", mock_get_pager_file)\n    click.echo_via_pager(\"text\", pager=\"passed-pager\")\n    assert \"passed-pager\" in passed\n\n\nFailure output (with the implementation applied):\n___________________ test_c3_get_pager_file_uses_custom_pager ___________________\ntests/test_feature_custom_pager_argument.py:33: in test_c3_get_pager_file_uses_custom_pager\n    assert any(\"my-custom-pager\" in str(arg) for arg in called)\nE   assert False\nE    +  where False = any(<generator object test_c3_get_pager_file_uses_custom_pager.<locals>.<genexpr> at 0x<addr>>)\n\n_______________ test_c4_get_pager_file_uses_env_pager_when_none ________________\ntests/test_feature_custom_pager_argument.py:54: in test_c4_get_pager_file_uses_env_pager_when_none\n    assert any(\"env-pager\" in str(arg) for arg in called)\nE   assert False\nE    +  where False = any(<generator object test_c4_get_pager_file_uses_env_pager_when_none.<locals>.<genexpr> at 0x<addr>>)\n\nImplementation diff:\ndiff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..7207803 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -9,6 +9,7 @@ import re\n import sys\n import typing as t\n from contextlib import AbstractContextManager\n+from contextlib import contextmanager\n from contextlib import redirect_stdout\n from gettext import gettext as _\n \n@@ -347,6 +348,7 @@ def confirm(\n \n def get_pager_file(\n     color: bool | None = None,\n+    pager: str | None = None,\n ) -> t.ContextManager[t.TextIO]:\n     \"\"\"Context manager.\n \n@@ -356,17 +358,35 @@ def get_pager_file(\n \n     :param color: controls if the pager supports ANSI colors or not.  The\n                   default is autodetection.\n+    :param pager: custom pager command to use.\n     \"\"\"\n-    from ._termui_impl import get_pager_file\n+    from ._termui_impl import get_pager_file as _get_pager_file\n \n     color = resolve_color_default(color)\n \n-    return get_pager_file(color=color)\n+    if pager is None:\n+        return _get_pager_file(color=color)\n+\n+    @contextmanager\n+    def _custom_pager_context() -> t.Iterator[t.TextIO]:\n+        old_pager = os.environ.get(\"PAGER\")\n+        os.environ[\"PAGER\"] = pager\n+        try:\n+            with _get_pager_file(color=color) as f:\n+                yield f\n+        finally:\n+            if old_pager is None:\n+                os.environ.pop(\"PAGER\", None)\n+            else:\n+                os.environ[\"PAGER\"] = old_pager\n+\n+    return _custom_pager_context()\n \n \n def echo_via_pager(\n     text_or_generator: cabc.Iterable[str] | t.Callable[[], cabc.Iterable[str]] | str,\n     color: bool | None = None,\n+    pager: str | None = None,\n ) -> None:\n     \"\"\"This function takes a text and shows it via an environment specific\n     pager on stdout.\n@@ -378,6 +398,7 @@ def echo_via_pager(\n                               generator emitting the text to page.\n     :param color: controls if the pager supports ANSI colors or not.  The\n                   default is autodetection.\n+    :param pager: custom pager command to use.\n     \"\"\"\n \n     if inspect.isgeneratorfunction(text_or_generator):\n@@ -390,13 +411,13 @@ def echo_via_pager(\n     # convert every element of i to a text type if necessary\n     text_generator = (el if isinstance(el, str) else str(el) for el in i)\n \n-    with get_pager_file(color=color) as pager:\n+    with get_pager_file(color=color, pager=pager) as pager_file:\n         for text in itertools.chain(text_generator, \"\\n\"):\n-            pager.write(text)\n+            pager_file.write(text)\n             # Flush after each write so a slow generator streams to the pager\n             # incrementally rather than staying invisible until the pipe buffer\n             # fills (~8 KB).\n-            pager.flush()\n+            pager_file.flush()\n \n \n @t.overload\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C3\",\n    \"C4\"\n  ],\n  \"reason\": \"The implementation attempts to override the pager by modifying the global 'os.environ' state within a context manager. This is unreliable and prone to race conditions in multi-threaded environments. Furthermore, the implementation fails to correctly pass the custom pager command to the underlying subprocess call because it relies on the existing 'get_pager_file' implementation, which likely ignores the environment variable modification or fails to pick it up correctly within the same process context, causing the tests to fail when asserting the command execution.\",\n  \"clause_fix\": \"C3: When pager is specified as a non-None string, click.termui.get_pager_file must use that exact pager command or executable, bypassing the PAGER environment variable and platform fallback heuristics.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2683,
+  "output_tokens": 190,
+  "thinking_tokens": 0,
+  "seconds": 1.1
+ }
+}

@@ -1,0 +1,61 @@
+schema_version = "1.4"
+artifacts = [
+    "/app/src",
+]
+
+[task]
+name = "synora/click-option-value-delimiter"
+version = "1.0.0"
+description = "Option value splitting via delimiter constructor knob"
+authors = [
+    { name = "Team Synora" },
+]
+keywords = [
+    "click",
+    "python",
+    "feature",
+    "parsing-rules",
+]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+category = "software_engineering"
+task_type = "feature"
+behaviour_axis = "parsing-rules"
+clauses = 5
+feature_tests = 5
+regression_tests = 2410
+generator = "synora 0.1.0"
+guard_tests = 3
+repair_rounds = 4
+patch_files = 1
+patch_lines_added = 32
+patch_coverage = 0.947
+mutants = 23
+mutants_killed = 20
+mutants_equivalent = 2
+mutation_score = 1.0
+mutation_score_raw = 0.87
+decoys = 5
+decoys_killed = 2
+decoys_caught_by_own_clause = 2
+shuffle_seeds = 2
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 1800.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

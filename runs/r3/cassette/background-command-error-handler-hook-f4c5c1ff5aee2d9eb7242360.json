@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-command-error-handler-hook",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add a custom exception handler hook on Command\n\nAdd an extensible handle_exception method on Command to intercept and handle exceptions during command execution and argument parsing.\n\nMotivation: CLI developers need a clean hook on Command to intercept unhandled exceptions, log errors to monitoring systems, or customize exit behavior without overriding main().",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently working on a CLI tool where I need to report unhandled exceptions to an external monitoring service and standardize our error output. Right now, the only way to achieve this is by overriding the entire `main()` method, which feels like an unnecessary workaround that complicates my command structure. I would like to see an extensible `handle_exception` hook added to the `Command` class so I can intercept and process errors more cleanly.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 118,
+  "output_tokens": 88,
+  "thinking_tokens": 0,
+  "seconds": 156.32
+ }
+}

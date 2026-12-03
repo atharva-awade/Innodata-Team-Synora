@@ -1,0 +1,13 @@
+{
+ "axis": "context-defaults",
+ "slug": "parameter-envvar-transformer",
+ "title": "Custom environment variable transformation callback on parameters",
+ "status": "rejected",
+ "reason": "contract failed: model call failed after 5 attempts: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+ "gate": "contract",
+ "rounds": [],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

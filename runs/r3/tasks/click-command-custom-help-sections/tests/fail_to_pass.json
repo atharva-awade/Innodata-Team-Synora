@@ -1,0 +1,5 @@
+[
+ "tests/test_feature_command_custom_help_sections.py::test_c1_format_extra_sections_noop",
+ "tests/test_feature_command_custom_help_sections.py::test_c2_format_help_calls_format_extra_sections_once",
+ "tests/test_feature_command_custom_help_sections.py::test_c3_format_extra_sections_positioning"
+]

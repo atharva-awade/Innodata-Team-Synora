@@ -1,0 +1,49 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..a417d45 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -67,6 +67,7 @@ from .types import STRING as STRING
+ from .types import Tuple as Tuple
+ from .types import UNPROCESSED as UNPROCESSED
+ from .types import UUID as UUID
++from .types import UUIDParameterType as UUIDParameterType
+ from .utils import echo as echo
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..8f81641 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -887,6 +887,10 @@ class BoolParamType(ParamType[bool]):
+ 
+ class UUIDParameterType(ParamType[uuid.UUID]):
+     name = "uuid"
++    allow_hex: bool
++
++    def __init__(self, allow_hex: bool = False) -> None:
++        self.allow_hex = allow_hex
+ 
+     def convert(
+         self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None
+@@ -896,8 +900,20 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+ 
+         value = value.strip()
+ 
++        if not self.allow_hex:
++            if len(value) == 32:
++                try:
++                    int(value, 16)
++                    self.fail(
++                        _("{value!r} is not a valid UUID.").format(value=value),
++                        param,
++                        ctx,
++                    )
++                except ValueError:
++                    pass
++
+         try:
+-            return uuid.UUID(value)
++            return uuid.UUID(hex=value)
+         except ValueError:
+             self.fail(
+                 _("{value!r} is not a valid UUID.").format(value=value), param, ctx

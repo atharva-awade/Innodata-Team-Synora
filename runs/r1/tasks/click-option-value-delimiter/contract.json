@@ -1,0 +1,53 @@
+{
+  "slug": "option-value-delimiter",
+  "title": "Option value splitting via delimiter constructor knob",
+  "axis": "parsing-rules",
+  "summary": "Add a delimiter parameter to the Option constructor to automatically split string values consumed from the command line.",
+  "motivation": "Click currently requires users to either repeat options or write custom parameter types to handle comma-separated or custom-delimited multi-values. Adding a delimiter parameter directly to Option simplifies this common pattern.",
+  "interface": [
+    "click.Option(param_decls=None, show_default=None, prompt=False, confirmation_prompt=False, prompt_required=True, hide_input=False, is_flag=None, flag_value=UNSET, multiple=False, count=False, allow_from_autoenv=True, type=None, help=None, hidden=False, show_choices=True, show_envvar=False, deprecated=False, delimiter=None, **attrs)"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "Option.__init__ must accept a delimiter parameter accepting a string or None, defaulting to None."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When delimiter is specified on an Option, any string value consumed from the command line must be split by the delimiter string into multiple values before type casting."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "When an option has both delimiter and multiple=True specified, all split parts across occurrences must be accumulated into a tuple of type-cast values."
+    },
+    {
+      "id": "C4",
+      "kind": "must_not",
+      "text": "An option without a delimiter must not perform any string splitting on consumed command line values."
+    },
+    {
+      "id": "C5",
+      "kind": "must_not",
+      "text": "Non-string values consumed from the command line, such as flag values, must not be split by the delimiter."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Using comma-delimited option values",
+      "language": "console",
+      "code": "$ python script.py --tag foo,bar,baz"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Environment variables and default map values keep using existing split methods.",
+    "Delimiter splitting for positional arguments is not supported."
+  ],
+  "touched_symbols": [
+    "Option.__init__",
+    "Option.process_value",
+    "Parameter.consume_value"
+  ]
+}

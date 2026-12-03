@@ -1,0 +1,24 @@
+{
+    "job_name": "2026-12-03__09-00-44",
+    "jobs_dir": "<repo>/evidence/solver/click-case-insensitive-shell-completion/gemini-3.5-flash-lite",
+    "n_concurrent_trials": 1,
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "gemini-cli",
+            "model_name": "gemini/gemini-3.5-flash-lite",
+            "kwargs": {
+                "version": "0.45.3"
+            }
+        }
+    ],
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-case-insensitive-shell-completion"
+        }
+    ]
+}

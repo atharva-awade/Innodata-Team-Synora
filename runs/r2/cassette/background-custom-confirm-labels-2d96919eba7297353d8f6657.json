@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-custom-confirm-labels",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Allow custom confirmation labels in confirm()\n\nAdd optional yes_text and no_text parameters to click.confirm to customize confirmation prompt validation and default hints.\n\nMotivation: Developers building localized CLI tools need to customize confirmation prompt labels and input validation to match non-English languages and specific terminology.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a localized CLI tool, but I’ve run into a roadblock because the `confirm()` function forces English labels like \"Yes\" and \"No\" on the user. It is awkward to have a fully translated interface that suddenly defaults to English for basic confirmation prompts. I would like to be able to pass custom `yes_text` and `no_text` parameters to the function so I can match the language and terminology of my specific application.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 115,
+  "output_tokens": 94,
+  "thinking_tokens": 0,
+  "seconds": 3.24
+ }
+}

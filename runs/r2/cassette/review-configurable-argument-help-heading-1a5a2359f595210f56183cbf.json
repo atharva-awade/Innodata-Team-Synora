@@ -1,0 +1,55 @@
+{
+ "request": {
+  "role": "review-configurable-argument-help-heading",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You are a maintainer of pallets/click. A task is proposed for a benchmark of realistic\nfeature work on the library at release 8.5.1. You see the task instruction exactly as\na developer receives it, the current source of the code it touches, and the reference\npatch that solves it. Judge it the way you would judge a feature request together\nwith its pull request. Be strict and concrete.\n\n- premise_true: everything the instruction says or implies about how the library\n  behaves TODAY matches the source shown. False if it asks for something that already\n  works, or if its story misdescribes current behaviour.\n- default_preserved: code that does not use the new interface behaves exactly as\n  before. False if previously accepted input is now rejected, default output\n  changes, or existing calls return something different.\n- design_sound: you would merge the reference patch: no leaked threads, processes or\n  global state, no swallowed errors, consistent with the library's conventions.\n- realism: 1 to 5, how likely real users of the library are to ask for this.\n\nIn `notes`, give the specific behaviour behind any false answer, in one or two\nsentences.\n",
+  "prompt": "Task instruction:\n# Configurable positional arguments help section heading\n\nI am currently working on localizing my CLI tool, but I have run into an issue where the \"Positional Arguments\" section heading in the help output is hardcoded and cannot be modified. This makes it impossible to translate the header or adjust the terminology to better fit my application's specific domain. I would like to request a new parameter, `argument_help_heading`, in the `Command` constructor to allow for full customization of this section title.\n\n## What to build\n\nAdd argument_help_heading parameter to Command.__init__ to customize the positional arguments section heading in command help.\n\n## Interface\n\n- `click.core.Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \"[OPTIONS]\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, argument_help_heading: str = \"Positional arguments\") -> None`\n- `click.core.Command.format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None`\n\n## Requirements\n\n1. Command.__init__ must accept an argument_help_heading parameter defaulting to \"Positional arguments\" and store it as an instance attribute.\n2. When Command.format_arguments formats help for arguments, it must use the command's argument_help_heading value as the section heading instead of the hardcoded default.\n3. If no arguments have help or if no arguments are present, Command.format_arguments must omit the positional arguments section regardless of the argument_help_heading setting.\n4. When Command is instantiated without specifying argument_help_heading, its help output must use \"Positional arguments\" as the heading for documented positional arguments, preserving exact backward compatibility.\n5. Command.to_info_dict must not include argument_help_heading in its returned dictionary to ensure no change to existing to_info_dict() output keys.\n\n## Examples\n\nConfiguring a custom argument help heading\n\n```python\nimport click; @click.command(argument_help_heading=\"Input Files\"); @click.argument(\"filename\", help=\"Path to file.\"); def cli(filename): pass\n```\n\n## Out of scope\n\n- Unchanged: Default heading remains 'Positional arguments' when no custom heading is provided.\n- Unchanged: to_info_dict() output structure and keys are strictly preserved.\n- Out of scope: Global configuration or environment variables for argument help headings.\n- Out of scope: Customizing option section headings.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n\n\nCurrent source of the code the patch touches:\n# src/click/core.py, click.core.Command.__init__ (lines 1036-1078)\n    def __init__(\n        self,\n        name: str | None,\n        context_settings: cabc.MutableMapping[str, t.Any] | None = None,\n        callback: t.Callable[..., t.Any] | None = None,\n        params: list[Parameter] | None = None,\n        help: str | None = None,\n        epilog: str | None = None,\n        short_help: str | None = None,\n        options_metavar: str | None = \"[OPTIONS]\",\n        add_help_option: bool = True,\n        no_args_is_help: bool = False,\n        hidden: bool = False,\n        deprecated: bool | str = False,\n    ) -> None:\n        #: the name the command thinks it has.  Upon registering a command\n        #: on a :class:`Group` the group will default the command name\n        #: with this information.  You should instead use the\n        #: :class:`Context`\\'s :attr:`~Context.info_name` attribute.\n        self.name = name\n\n        if context_settings is None:\n            context_settings = {}\n\n        #: an optional dictionary with defaults passed to the context.\n        self.context_settings = context_settings\n\n        #: the callback to execute when the command fires.  This might be\n        #: `None` in which case nothing happens.\n        self.callback = callback\n        #: the list of parameters for this command in the order they\n        #: should show up in the help page and execute.  Eager parameters\n        #: will automatically be handled before non eager ones.\n        self.params = params or []\n        self.help = help\n        self.epilog = epilog\n        self.options_metavar = options_metavar\n        self.short_help = short_help\n        self.add_help_option = add_help_option\n        self._help_option = None\n        self.no_args_is_help = no_args_is_help\n        self.hidden = hidden\n        self.deprecated = deprecated\n\n# src/click/core.py, click.core.Command.to_info_dict (lines 1080-1089)\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n        return {\n            \"name\": self.name,\n            \"params\": [param.to_info_dict() for param in self.get_params(ctx)],\n            \"help\": self.help,\n            \"epilog\": self.epilog,\n            \"short_help\": self.short_help,\n            \"hidden\": self.hidden,\n            \"deprecated\": self.deprecated,\n        }\n\n# src/click/core.py, click.core.Command.format_arguments (lines 1308-1319)\n    def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:\n        \"\"\"Writes all arguments into the formatter, if at least one is documented.\n\n        An argument with no help gets an empty description, the same way an option\n        with no help does. That keeps the section an exhaustive list of the\n        positional arguments, matching the usage line.\n        \"\"\"\n        args = [param for param in self.get_params(ctx) if isinstance(param, Argument)]\n\n        if any(arg.help is not None for arg in args):\n            with formatter.section(_(\"Positional arguments\")):\n                formatter.write_dl([arg.get_help_record(ctx) for arg in args])\n\n# src/click/core.py, click.core.Command.format_epilog (lines 1321-1328)\n    def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:\n        \"\"\"Writes the epilog into the formatter if it exists.\"\"\"\n        if self.epilog:\n            epilog = inspect.cleandoc(self.epilog)\n            formatter.write_paragraph()\n\n            with formatter.indentation():\n                formatter.write_text(epilog)\n\nReference patch:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..f372702 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1032,6 +1032,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    argument_help_heading: str\n \n     def __init__(\n         self,\n@@ -1047,6 +1048,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        argument_help_heading: str = \"Positional arguments\",\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name\n@@ -1076,6 +1078,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.argument_help_heading = argument_help_heading\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n@@ -1315,7 +1318,7 @@ class Command:\n         args = [param for param in self.get_params(ctx) if isinstance(param, Argument)]\n \n         if any(arg.help is not None for arg in args):\n-            with formatter.section(_(\"Positional arguments\")):\n+            with formatter.section(self.argument_help_heading):\n                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])\n \n     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:\n",
+  "temperature": 0.0,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "premise_true": {
+     "title": "Premise True",
+     "type": "boolean"
+    },
+    "default_preserved": {
+     "title": "Default Preserved",
+     "type": "boolean"
+    },
+    "design_sound": {
+     "title": "Design Sound",
+     "type": "boolean"
+    },
+    "realism": {
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Realism",
+     "type": "integer"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    }
+   },
+   "required": [
+    "premise_true",
+    "default_preserved",
+    "design_sound",
+    "realism"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"premise_true\": true,\n  \"default_preserved\": true,\n  \"design_sound\": true,\n  \"realism\": 5,\n  \"notes\": \"The positional arguments heading is indeed hardcoded as seen in format_arguments, and the patch cleanly adds the requested customization parameter while maintaining backward compatibility.\"\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2384,
+  "output_tokens": 75,
+  "thinking_tokens": 591,
+  "seconds": 2.37
+ }
+}

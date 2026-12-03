@@ -1,0 +1,72 @@
+{
+ "axis": "shell-completion",
+ "slug": "max-shell-completions-limit",
+ "title": "Maximum shell completions limit configuration",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c3_context_inherits_max_completions (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c5_shell_complete_no_truncation_when_under_limit (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c1_c2_shell_complete_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c1_shell_complete_max_completions_truncation (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c2_shell_complete_uses_context_max_completions (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c4_shell_complete_no_truncation_when_none (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c5_shell_complete_no_truncation_when_under_limit (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c1_c2_shell_complete_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c4_shell_complete_no_truncation_when_none (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c5_shell_complete_no_truncation_when_under_limit (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c1_c2_shell_complete_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c1_shell_complete_max_completions_truncation (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c2_shell_complete_uses_context_max_completions (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c4_shell_complete_no_truncation_when_none (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c5_shell_complete_no_truncation_when_under_limit (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c1_c2_shell_complete_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c4_shell_complete_no_truncation_when_none (failed)",
+    "feature test does not pass with the patch: tests/test_feature_max_shell_completions_limit.py::test_c5_shell_complete_no_truncation_when_under_limit (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

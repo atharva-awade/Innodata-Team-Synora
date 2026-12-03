@@ -1,0 +1,13 @@
+{
+ "axis": "shell-completion",
+ "slug": "exclude-hidden-completions",
+ "title": "Exclude hidden commands and parameters from shell completion",
+ "status": "rejected",
+ "reason": "ModelError: [Errno 104] Connection reset by peer",
+ "gate": "error",
+ "rounds": [],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

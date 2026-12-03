@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-progressbar-show-elapsed",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add show_elapsed option to progressbar\n\nAdds a show_elapsed option to click.progressbar and ProgressBar to display total elapsed execution time.\n\nMotivation: CLI developers need to track total elapsed time alongside ETA for long-running batch operations.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `click.progressbar` to track the status of long-running batch operations in my CLI tools. While the library provides an ETA, it is currently impossible to see the total elapsed time without manually wrapping the process in a separate timer. I would like to see a `show_elapsed` option added to the progress bar so that I can easily display the total execution time alongside the progress.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 105,
+  "output_tokens": 82,
+  "thinking_tokens": 0,
+  "seconds": 0.74
+ }
+}

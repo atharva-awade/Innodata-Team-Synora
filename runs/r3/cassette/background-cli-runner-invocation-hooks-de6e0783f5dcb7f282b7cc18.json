@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-cli-runner-invocation-hooks",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add before_invoke and after_invoke hook methods to CliRunner\n\nAdd lifecycle hook methods before_invoke and after_invoke to CliRunner that are automatically called around each command invocation.\n\nMotivation: Click currently provides test isolation and invocation handling, but lacks built-in lifecycle hook methods on CliRunner for subclasses or test helpers to intercept execution without monkeypatching.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently need to perform setup and teardown tasks, such as clearing environment variables or resetting global states, every time I run a command through `CliRunner`. Currently, I have to resort to fragile monkeypatching or manually wrapping every invocation to get this behavior. It would be much cleaner if `CliRunner` provided `before_invoke` and `after_invoke` hooks that I could override in my subclasses.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 130,
+  "output_tokens": 84,
+  "thinking_tokens": 0,
+  "seconds": 7.76
+ }
+}

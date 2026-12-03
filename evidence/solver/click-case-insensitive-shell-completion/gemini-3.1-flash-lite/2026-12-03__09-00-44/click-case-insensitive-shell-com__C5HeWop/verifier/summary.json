@@ -1,0 +1,14 @@
+{
+  "reward": 0.4,
+  "feature_passed": 2,
+  "feature_total": 5,
+  "regressions_failed": 0,
+  "regressions_total": 2412,
+  "failing_features": [
+    "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
+    "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
+    "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter"
+  ],
+  "failing_regressions": [],
+  "collection_errors": []
+}

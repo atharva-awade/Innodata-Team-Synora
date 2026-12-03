@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-command-options-heading",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"command-options-heading\",\n \"title\": \"Configurable options section heading in command help\",\n \"axis\": \"help-output\",\n \"summary\": \"Allow customizing the options section heading in command help output via an options_heading parameter on Command.\",\n \"motivation\": \"Developers building localized or branded command-line tools need to customize the options section heading to adapt terminology to their users.\",\n \"interface\": [\n  \"click.core.Command.__init__(name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \\\"[OPTIONS]\\\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, options_heading: str | None = None) -> None\",\n  \"click.core.Command.format_options(ctx: Context, formatter: HelpFormatter) -> None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Command.__init__ must accept an options_heading parameter with a default of None and store it as an instance attribute.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When options_heading is specified as a string, Command.format_options must use that exact string as the options section heading.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When options_heading is None or omitted, Command.format_options must fall back to the default Options heading.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"Subclasses such as Group must inherit the options_heading behavior automatically when formatting options.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must_not\",\n   \"text\": \"Command.to_info_dict must not add or change any keys in its output dictionary.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Customizing options heading\",\n   \"language\": \"python\",\n   \"code\": \"cmd = click.Command(\\\"foo\\\", options_heading=\\\"Custom Options\\\")\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Existing help output without options_heading remains byte-for-byte identical.\",\n  \"Unchanged: Other section headings like positional arguments or commands are unaffected.\",\n  \"Out of scope: Automatic translation of custom options_heading values via gettext.\"\n ]\n}\n\nTest module:\nimport click\n\ndef test_c1_options_heading_init_and_attribute():\n    cmd_default = click.Command(\"foo\")\n    assert hasattr(cmd_default, \"options_heading\")\n    assert cmd_default.options_heading is None\n\n    cmd_custom = click.Command(\"bar\", options_heading=\"Custom Options\")\n    assert cmd_custom.options_heading == \"Custom Options\"\n\ndef test_c2_options_heading_custom_string(runner):\n    @click.command(options_heading=\"My Special Options\")\n    @click.option(\"--count\", default=1)\n    def cli(count):\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"My Special Options:\" in result.output\n    assert \"--count\" in result.output\n\ndef test_c3_options_heading_default_when_none_or_omitted(runner):\n    @click.command(options_heading=None)\n    @click.option(\"--count\", default=1)\n    def cli1(count):\n        pass\n\n    @click.command()\n    @click.option(\"--count\", default=1)\n    def cli2(count):\n        pass\n\n    res1 = runner.invoke(cli1, [\"--help\"])\n    res2 = runner.invoke(cli2, [\"--help\"])\n    assert res1.exit_code == 0\n    assert res2.exit_code == 0\n    assert \"Options:\" in res1.output\n    assert \"Options:\" in res2.output\n    assert res1.output == res2.output\n\ndef test_c4_group_options_heading_inheritance(runner):\n    @click.group(options_heading=\"Group Options\")\n    @click.option(\"--global-opt\", is_flag=True)\n    def cli(global_opt):\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"Group Options:\" in result.output\n    assert \"--global-opt\" in result.output\n\ndef test_c5_to_info_dict_unchanged():\n    cmd_default = click.Command(\"foo\")\n    cmd_custom = click.Command(\"foo\", options_heading=\"Custom\")\n    ctx = click.Context(cmd_default)\n\n    dict_default = cmd_default.to_info_dict(ctx)\n    dict_custom = cmd_custom.to_info_dict(ctx)\n    assert dict_default == dict_custom\n    assert \"options_heading\" not in dict_default\n\n\nFailure output (with the implementation applied):\n_____________ test_c3_options_heading_default_when_none_or_omitted _____________\ntests/test_feature_command_options_heading.py:39: in test_c3_options_heading_default_when_none_or_omitted\n    assert res1.output == res2.output\nE   AssertionError: assert 'Usage: cli1 ...e and exit.\\n' == 'Usage: cli2 ...e and exit.\\n'\nE     \nE     Skipping 77 identical trailing characters in diff, use -v to show\nE     - Usage: cli2 [OPTIONS\nE     ?           ^\nE     + Usage: cli1 [OPTIONS\nE     ?           ^\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..eb376f5 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1032,6 +1032,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    options_heading: str | None\n \n     def __init__(\n         self,\n@@ -1047,6 +1048,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        options_heading: str | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name\n@@ -1076,6 +1078,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.options_heading = options_heading\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n@@ -1302,7 +1305,12 @@ class Command:\n                 opts.append(rv)\n \n         if opts:\n-            with formatter.section(_(\"Options\")):\n+            heading = (\n+                self.options_heading\n+                if self.options_heading is not None\n+                else _(\"Options\")\n+            )\n+            with formatter.section(heading):\n                 formatter.write_dl(opts)\n \n     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"tests\",\n  \"clauses\": [\n    \"C3\"\n  ],\n  \"reason\": \"The test C3 asserts that the help output must be byte-for-byte identical between a command with options_heading=None and a command without the parameter. However, the command name is included in the 'Usage' section of the help output. Since the commands are named differently ('cli1' vs 'cli2'), their help outputs will naturally differ in the usage line. The contract only mandates that the options section heading defaults to 'Options', not that the entire help output remains identical regardless of command naming.\",\n  \"clause_fix\": \"C3: When options_heading is None or omitted, Command.format_options must use the default 'Options' heading for the options section.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2014,
+  "output_tokens": 175,
+  "thinking_tokens": 0,
+  "seconds": 1.13
+ }
+}

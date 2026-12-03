@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-parameter-requires-dependency",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Require dependent parameters when an option or argument is provided\n\nAdd a requires parameter attribute accepting a string or sequence of parameter names to Parameter, inherited by Option and Argument, to validate parameter dependencies during parsing.\n\nMotivation: Click currently lacks a built-in declarative mechanism to express parameter dependencies, requiring custom validation callbacks for common patterns like requiring a username when a password option is provided.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I often find myself writing custom validation callbacks to ensure that certain arguments or options are provided together, such as requiring a username whenever a password is supplied. This approach feels repetitive and adds unnecessary boilerplate to my command definitions. I would like to see a declarative `requires` parameter added to `Parameter` that allows me to specify dependencies directly, making these relationships clear and automatic during parsing.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 132,
+  "output_tokens": 76,
+  "thinking_tokens": 0,
+  "seconds": 0.7
+ }
+}

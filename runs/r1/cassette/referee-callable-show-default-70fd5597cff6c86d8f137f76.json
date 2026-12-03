@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-callable-show-default",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"callable-show-default\",\n \"title\": \"Callable show_default support in option help\",\n \"axis\": \"help-output\",\n \"summary\": \"Support passing a callable function to Option.show_default to dynamically compute option default help strings.\",\n \"motivation\": \"Click currently restricts show_default to booleans and static strings, lacking support for dynamic computation of default help values via callables such as for sensitive or dynamically generated values.\",\n \"interface\": [\n  \"click.core.Option.__init__(self, param_decls: cabc.Sequence[str] | None = None, show_default: bool | str | t.Callable[[Context, Parameter], str | None] | None = None, prompt: bool | str = False, confirmation_prompt: bool | str = False, prompt_required: bool = True, hide_input: bool = False, is_flag: bool | None = None, flag_value: t.Any = UNSET, multiple: bool = False, count: bool = False, allow_from_autoenv: bool = True, type: types.ParamType[t.Any] | t.Any | None = None, help: str | None = None, hidden: bool = False, show_choices: bool = True, show_envvar: bool = False, deprecated: bool | str = False, **attrs: t.Any) -> None\",\n  \"click.core.Option.get_help_record(self, ctx: Context) -> tuple[str, str] | None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Option.__init__ must accept a callable object for the show_default parameter taking (ctx, param) and returning str or None.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When show_default is a callable, Option.get_help_extra must invoke the callable passing the current Context and Option instance as arguments.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When the show_default callable returns a string, Option.get_help_record must include that string as the default value annotation in the option help record.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When the show_default callable returns None, Option.get_help_record must omit the default value annotation from the option help record.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"Option.to_info_dict must not include or add any new keys related to show_default in its returned dictionary.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using a callable show_default to display dynamic default values\",\n   \"language\": \"python\",\n   \"code\": \"import click\\n\\n@click.command()\\n@click.option('--token', default='secret', show_default=lambda ctx, param: '***' if param.get_default(ctx) else 'none')\\ndef cli(token):\\n    pass\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Boolean and string values for show_default continue to behave exactly as before.\",\n  \"Unchanged: Argument parameters do not support show_default callables.\",\n  \"Unchanged: Default value evaluation logic for parameters is unaffected by callable show_default.\"\n ]\n}\n\nTest module:\nimport click\n\ndef test_c1_option_init_callable_show_default(runner):\n    @click.command()\n    @click.option(\"--foo\", default=\"bar\", show_default=lambda ctx, param: \"dynamic\")\n    def cli(foo):\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"[default: dynamic]\" in result.output\n\ndef test_c2_get_help_extra_invokes_callable_with_ctx_and_param():\n    called = []\n\n    def show_def(ctx, param):\n        called.append((ctx, param))\n        return \"default-val\"\n\n    opt = click.Option([\"--foo\"], show_default=show_def)\n    ctx = click.Context(click.Command(\"cli\"))\n    record = opt.get_help_record(ctx)\n    assert len(called) == 1\n    assert called[0][0] is ctx\n    assert called[0][1] is opt\n\ndef test_c3_callable_returns_string_included_in_help(runner):\n    @click.command()\n    @click.option(\"--port\", default=8080, show_default=lambda ctx, param: f\"env:{param.name}\")\n    def cli(port):\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"[default: env:port]\" in result.output\n\ndef test_c4_callable_returns_none_omits_default(runner):\n    @click.command()\n    @click.option(\"--secret\", default=\"hidden\", show_default=lambda ctx, param: None)\n    def cli(secret):\n        pass\n\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    assert \"[default:\" not in result.output\n\ndef test_c5_to_info_dict_no_new_keys():\n    opt = click.Option([\"--foo\"], show_default=lambda ctx, param: \"val\")\n    ctx = click.Context(click.Command(\"cli\"))\n    record = opt.get_help_record(ctx)\n    info = opt.to_info_dict()\n    assert \"show_default\" not in info\n    assert \"show_default_callable\" not in info\n    assert record[1] == \"val\"\n\n\nFailure output (with the implementation applied):\n_______________________ test_c5_to_info_dict_no_new_keys _______________________\ntests/test_feature_callable_show_default.py:54: in test_c5_to_info_dict_no_new_keys\n    assert record[1] == \"val\"\nE   AssertionError: assert '[default: val]' == 'val'\nE     \nE     - val\nE     + [default: val]\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..bf08605 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2414,7 +2414,9 @@ class Parameter(ABC):\n         \"\"\"\n         return None if value is UNSET else value\n \n-    def to_info_dict(self) -> dict[str, t.Any]:\n+    def to_info_dict(\n+        self, ctx: Context | None = None, **kwargs: t.Any\n+    ) -> dict[str, t.Any]:\n         \"\"\"Gather information that could be useful for a tool generating\n         user-facing documentation.\n \n@@ -2976,14 +2978,14 @@ class Option(Parameter):\n \n     count: bool\n     allow_from_autoenv: bool\n-    show_default: bool | str | None\n+    show_default: bool | str | t.Callable[[Context, Parameter], str | None] | None\n     show_choices: bool\n     show_envvar: bool\n \n     def __init__(\n         self,\n         param_decls: cabc.Sequence[str] | None = None,\n-        show_default: bool | str | None = None,\n+        show_default: bool | str | t.Callable[[Context, Parameter], str | None] | None = None,\n         prompt: bool | str = False,\n         confirmation_prompt: bool | str = False,\n         prompt_required: bool = True,\n@@ -3197,7 +3199,9 @@ class Option(Parameter):\n             if self.is_flag:\n                 raise TypeError(\"'count' is not valid with 'is_flag'.\")\n \n-    def to_info_dict(self) -> dict[str, t.Any]:\n+    def to_info_dict(\n+        self, ctx: Context | None = None, **kwargs: t.Any\n+    ) -> dict[str, t.Any]:\n         \"\"\"\n         .. versionchanged:: 8.5.0\n             ``default`` and ``flag_value`` reflect the auto-derived values (``False``\n@@ -3208,7 +3212,7 @@ class Option(Parameter):\n         .. versionchanged:: 8.3.0\n             Returns ``None`` for the :attr:`flag_value` if it was not set.\n         \"\"\"\n-        info_dict = super().to_info_dict()\n+        info_dict = super().to_info_dict(ctx, **kwargs)\n         info_dict.update(\n             default=self._hide_unset(self._resolve_lazy_default(self.default)),\n             prompt=self.prompt,\n@@ -3452,21 +3456,28 @@ class Option(Parameter):\n \n         show_default = False\n         show_default_is_str = False\n+        show_default_callable = None\n \n         if self.show_default is not None:\n-            if isinstance(self.show_default, str):\n+            if callable(self.show_default):\n+                show_default_callable = self.show_default\n+            elif isinstance(self.show_default, str):\n                 show_default_is_str = show_default = True\n             else:\n                 show_default = self.show_default\n         elif ctx.show_default is not None:\n             show_default = ctx.show_default\n \n-        if show_default_is_str or (\n-            show_default and (default_value not in (None, UNSET))\n-        ):\n-            if show_default_is_str:\n-                default_string = f\"({self.show_default})\"\n-            elif isinstance(default_value, (list, tuple)):\n+        default_string = None\n+\n+        if show_default_callable is not None:\n+            val = show_default_callable(ctx, self)\n+            if val is not None:\n+                default_string = str(val)\n+        elif show_default_is_str:\n+            default_string = f\"({self.show_default})\"\n+        elif show_default and (default_value not in (None, UNSET)):\n+            if isinstance(default_value, (list, tuple)):\n                 default_string = \", \".join(str(d) for d in default_value)\n             elif isinstance(default_value, enum.Enum):\n                 default_string = default_value.name\n@@ -3485,8 +3496,8 @@ class Option(Parameter):\n             else:\n                 default_string = str(default_value)\n \n-            if default_string:\n-                extra[\"default\"] = default_string\n+        if default_string:\n+            extra[\"default\"] = default_string\n \n         if (\n             isinstance(self.type, types._NumberRangeBase)\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"tests\",\n  \"clauses\": [\n    \"C3\"\n  ],\n  \"reason\": \"The test case expects the return value of the callable to be the raw string, whereas the contract C3 and the implementation correctly format it as a help record (e.g., '[default: val]'). The test assertion is inconsistent with the expected behavior of get_help_record, which returns a formatted tuple.\",\n  \"clause_fix\": \"N/A\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2794,
+  "output_tokens": 108,
+  "thinking_tokens": 0,
+  "seconds": 1.15
+ }
+}

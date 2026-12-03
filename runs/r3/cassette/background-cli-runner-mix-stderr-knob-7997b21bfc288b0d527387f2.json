@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-cli-runner-mix-stderr-knob",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add mix_stderr constructor parameter to CliRunner\n\nAdd a mix_stderr boolean parameter to CliRunner to optionally merge standard error into standard output during command invocation.\n\nMotivation: Library developers testing CLI tools that write diagnostic logs or progress bars to stderr often require combined output streams. Providing a persistent mix_stderr configuration parameter on CliRunner eliminates the need to manually combine streams or pass extra flags in every test.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently writing tests for a CLI tool that frequently outputs diagnostic logs and progress bars to stderr. It is quite cumbersome to manually merge these streams or pass extra flags every time I invoke a command through `CliRunner`. I would like to request a `mix_stderr` parameter for the `CliRunner` constructor so that I can configure this behavior once for the entire test suite.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 138,
+  "output_tokens": 77,
+  "thinking_tokens": 0,
+  "seconds": 0.79
+ }
+}

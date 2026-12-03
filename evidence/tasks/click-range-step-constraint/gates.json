@@ -1,0 +1,735 @@
+{
+ "axis": "value-conversion",
+ "slug": "range-step-constraint",
+ "title": "Add step increment validation to IntRange and FloatRange",
+ "status": "accepted",
+ "reason": "",
+ "gate": "",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5",
+    "feature test does not pass with the patch: tests/test_feature_range_step_constraint.py::test_c3 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_range_step_constraint.py::test_c4 (failed)",
+    "regression with the patch: tests/test_imports.py::test_light_imports"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "strength: 9 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C4, C5"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_range_step_constraint.py::test_c1_constructors_accept_step (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [],
+   "actions": [
+    "accepted"
+   ]
+  }
+ ],
+ "trace": {
+  "clause_tests": {
+   "C1": [
+    "test_c1_constructors_accept_step"
+   ],
+   "C2": [
+    "test_c2_step_alignment_validation"
+   ],
+   "C3": [
+    "test_c3_step_violation_raises_bad_parameter"
+   ],
+   "C4": [
+    "test_c4_clamp_with_step_fails"
+   ],
+   "C5": [
+    "test_c5_float_range_precision_tolerances"
+   ]
+  },
+  "untested": [],
+  "untagged": [],
+  "unknown": {},
+  "ungrounded_names": {},
+  "ungrounded_literals": {}
+ },
+ "strength": {
+  "coverage": {
+   "executable": 14,
+   "covered": 13,
+   "missed": {
+    "src/click/types.py": [
+     719
+    ]
+   }
+  },
+  "variants": [
+   {
+    "id": "m001",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 657,
+    "operator": "statement-deleted",
+    "original": "self.step = step",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c1_constructors_accept_step",
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances",
+     "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic",
+     "tests/test_guard_range_step_constraint.py::test_guard_int_range_basic"
+    ],
+    "seconds": 0.71,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m002",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 700,
+    "operator": "condition-negated",
+    "original": "self.step is not None",
+    "mutated": "(not self.step is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails",
+     "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic",
+     "tests/test_guard_range_step_constraint.py::test_guard_int_range_basic"
+    ],
+    "seconds": 0.78,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m003",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 700,
+    "operator": "relational",
+    "original": "self.step is not None",
+    "mutated": "(self.step is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails",
+     "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic",
+     "tests/test_guard_range_step_constraint.py::test_guard_int_range_basic"
+    ],
+    "seconds": 0.58,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m004",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 701,
+    "operator": "condition-negated",
+    "original": "isinstance(self, IntRange)",
+    "mutated": "(not isinstance(self, IntRange))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 0.68,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m005",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 702,
+    "operator": "condition-negated",
+    "original": "min is not None",
+    "mutated": "(not min is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.85,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m006",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 702,
+    "operator": "constant",
+    "original": "0",
+    "mutated": "1",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.65,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m007",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 702,
+    "operator": "relational",
+    "original": "min is not None",
+    "mutated": "(min is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.79,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m008",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 702,
+    "operator": "statement-deleted",
+    "original": "base = min if min is not None else 0",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
+    ],
+    "seconds": 0.81,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m009",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 703,
+    "operator": "arithmetic",
+    "original": "(rv - base) % self.step",
+    "mutated": "((rv - base) // self.step)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.72,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m010",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 703,
+    "operator": "arithmetic",
+    "original": "rv - base",
+    "mutated": "(rv + base)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.61,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m011",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 703,
+    "operator": "condition-negated",
+    "original": "(rv - base) % self.step != 0",
+    "mutated": "(not (rv - base) % self.step != 0)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
+    ],
+    "seconds": 0.68,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m012",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 703,
+    "operator": "constant",
+    "original": "0",
+    "mutated": "1",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
+    ],
+    "seconds": 0.7,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m013",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 703,
+    "operator": "relational",
+    "original": "(rv - base) % self.step != 0",
+    "mutated": "((rv - base) % self.step == 0)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
+    ],
+    "seconds": 0.82,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m014",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 704,
+    "operator": "statement-deleted",
+    "original": "self.fail( _(\"{value} is not a valid step of {step}.\").format( value=rv, step=self.step ), param, ctx, )",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
+    ],
+    "seconds": 0.61,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m015",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 714,
+    "operator": "condition-negated",
+    "original": "min is not None",
+    "mutated": "(not min is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.58,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m016",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 714,
+    "operator": "constant",
+    "original": "0.0",
+    "mutated": "1.0",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.58,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m017",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 714,
+    "operator": "relational",
+    "original": "min is not None",
+    "mutated": "(min is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.79,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m018",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 714,
+    "operator": "statement-deleted",
+    "original": "base = min if min is not None else 0.0",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 0.75,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m019",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 715,
+    "operator": "arithmetic",
+    "original": "rv - base",
+    "mutated": "(rv + base)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.76,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m020",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 715,
+    "operator": "statement-deleted",
+    "original": "diff = rv - base",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 0.71,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m021",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 716,
+    "operator": "arithmetic",
+    "original": "diff / self.step",
+    "mutated": "(diff * self.step)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 0.69,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m022",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 716,
+    "operator": "statement-deleted",
+    "original": "ratio = diff / self.step",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 0.8,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m023",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 717,
+    "operator": "statement-deleted",
+    "original": "nearest = round(ratio)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 0.65,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m024",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 718,
+    "operator": "constant",
+    "original": "1e-9",
+    "mutated": "1.000000001",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Provide an input to FloatRange that violates the step constraint by an amount larger than tight precision tolerances (e.g., step 1.0, value 0.5) and verify that it raises a BadParameter exception rather than passing due to loose tolerance.",
+    "killed_by": [],
+    "seconds": 0.7,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m025",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 718,
+    "operator": "constant",
+    "original": "1e-9",
+    "mutated": "1.000000001",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Provide an input to FloatRange that deviates from a valid step interval by a moderate offset (e.g., step 1.0, value 0.5) and expect a BadParameter exception.",
+    "killed_by": [],
+    "seconds": 0.86,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m026",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 718,
+    "operator": "negation-removed",
+    "original": "not math.isclose(ratio, nearest, rel_tol=1e-9, abs_tol=1e-9)",
+    "mutated": "(math.isclose(ratio, nearest, rel_tol=1e-09, abs_tol=1e-09))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 1.25,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m027",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 719,
+    "operator": "statement-deleted",
+    "original": "self.fail( _(\"{value} is not a valid step of {step}.\").format( value=rv, step=self.step ), param, ctx, )",
+    "mutated": "pass",
+    "clause": "C3",
+    "status": "survived",
+    "how": "Provide an input that violates the step constraint for a FloatRange (e.g., FloatRange with step 0.25 and input 0.3) and expect a BadParameter exception.",
+    "killed_by": [],
+    "seconds": 1.25,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "d-c1",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The constructor signature for _NumberRangeBase was modified to remove the step parameter, breaking the contract that IntRange and FloatRange must accept it as an argument.",
+    "mutated": "",
+    "clause": "C1",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c1_constructors_accept_step",
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails",
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances",
+     "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic"
+    ],
+    "seconds": 0.55,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c2",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy incorrectly calculates the step alignment relative to 0.0 instead of the defined minimum boundary when validating FloatRange.",
+    "mutated": "",
+    "clause": "C2",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
+    ],
+    "seconds": 0.64,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c3",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation removes the call to `self.fail` inside the step validation logic, meaning it silently ignores step constraint violations instead of raising a BadParameter exception.",
+    "mutated": "",
+    "clause": "C3",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+     "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
+    ],
+    "seconds": 0.74,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c4",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy incorrectly performs step validation on clamped values instead of failing, violating the requirement that clamped values must still adhere to step constraints.",
+    "mutated": "",
+    "clause": "C4",
+    "status": "survived",
+    "how": "",
+    "killed_by": [],
+    "seconds": 0.76,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c5",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks the floating-point precision tolerance requirement (C5) by performing a direct equality check instead of using math.isclose.",
+    "mutated": "",
+    "clause": "C5",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+    ],
+    "seconds": 0.58,
+    "triage": "",
+    "aligned": true
+   }
+  ],
+  "error": ""
+ },
+ "upstream": {
+  "ok": true,
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "passing_upstream": [],
+  "checked": 5,
+  "note": ""
+ },
+ "metrics": {
+  "clauses": 5,
+  "feature_tests": 5,
+  "guard_tests": 4,
+  "regression_tests": 2410,
+  "repair_rounds": 5,
+  "patch_files": 1,
+  "patch_lines_added": 37,
+  "patch_coverage": 0.929,
+  "mutants": 27,
+  "mutants_killed": 24,
+  "mutants_equivalent": 0,
+  "mutation_score": 0.889,
+  "mutation_score_raw": 0.889,
+  "decoys": 5,
+  "decoys_killed": 4,
+  "decoys_caught_by_own_clause": 4,
+  "shuffle_seeds": 2,
+  "review_realism": 4
+ },
+ "review": {
+  "task": "range-step-constraint",
+  "run_id": "r3",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": true,
+   "realism": 4,
+   "notes": "The feature cleanly extends range validation with an optional step parameter without breaking existing behavior or conventions."
+  },
+  "error": ""
+ }
+}

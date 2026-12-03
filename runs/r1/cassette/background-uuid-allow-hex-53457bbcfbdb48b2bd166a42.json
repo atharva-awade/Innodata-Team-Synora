@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-uuid-allow-hex",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable hex string support in UUID parameter conversion\n\nAdd an allow_hex parameter to UUIDParameterType to support 32-character hex strings without hyphens.\n\nMotivation: Click's UUIDParameterType currently enforces strict hyphenated UUID formatting via uuid.UUID(value). Allowing 32-character hex strings via an allow_hex parameter enables seamless integration with external systems passing compact IDs.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently working with external systems that provide UUIDs as compact 32-character hex strings without hyphens. Click’s `UUIDParameterType` currently forces a strict format, which requires me to manually pre-process these IDs before passing them to the command. I would like to see an `allow_hex` parameter added to `UUIDParameterType` so that these unhyphenated strings are accepted automatically.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 137,
+  "output_tokens": 86,
+  "thinking_tokens": 0,
+  "seconds": 0.65
+ }
+}

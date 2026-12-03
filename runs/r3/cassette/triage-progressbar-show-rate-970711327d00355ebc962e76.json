@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-progressbar-show-rate",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"progressbar-show-rate\",\n \"title\": \"Add rate and speed display options to progressbar\",\n \"axis\": \"terminal-ui\",\n \"summary\": \"Add show_rate and rate_unit parameters to click.progressbar and ProgressBar to display current processing speed in the info section.\",\n \"motivation\": \"Users running long data processing tasks in CLI applications need visibility into processing speed and iteration rate to gauge how fast operations run and estimate completion time.\",\n \"interface\": [\n  \"click.termui.progressbar(*, length: int, label: str | None = None, hidden: bool = False, show_eta: bool = True, show_percent: bool | None = None, show_pos: bool = False, fill_char: str = '#', empty_char: str = '-', bar_template: str = '%(label)s  [%(bar)s]  %(info)s', info_sep: str = '  ', width: int = 36, file: t.TextIO | None = None, color: bool | None = None, update_min_steps: int = 1, show_rate: bool = False, rate_unit: str = 'it/s') -> ProgressBar[int]\",\n  \"click.termui.progressbar(iterable: cabc.Iterable[V] | None = None, length: int | None = None, label: str | None = None, hidden: bool = False, show_eta: bool = True, show_percent: bool | None = None, show_pos: bool = False, item_show_func: t.Callable[[V | None], str | None] | None = None, fill_char: str = '#', empty_char: str = '-', bar_template: str = '%(label)s  [%(bar)s]  %(info)s', info_sep: str = '  ', width: int = 36, file: t.TextIO | None = None, color: bool | None = None, update_min_steps: int = 1, show_rate: bool = False, rate_unit: str = 'it/s') -> ProgressBar[V]\",\n  \"click._termui_impl.ProgressBar.__init__(self, iterable: cabc.Iterable[V] | None, length: int | None = None, fill_char: str = '#', empty_char: str = ' ', bar_template: str = '%(bar)s', info_sep: str = '  ', hidden: bool = False, show_eta: bool = True, show_percent: bool | None = None, show_pos: bool = False, item_show_func: t.Callable[[V | None], str | None] | None = None, label: str | None = None, file: t.TextIO | None = None, color: bool | None = None, update_min_steps: int = 1, width: int = 30, show_rate: bool = False, rate_unit: str = 'it/s') -> None\",\n  \"click._termui_impl.ProgressBar.format_rate(self) -> str\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"The click.termui.progressbar function and click._termui_impl.ProgressBar constructor must accept show_rate (bool, defaulting to False) and rate_unit (str, defaulting to \\\"it/s\\\").\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When show_rate is True, ProgressBar must compute the processing rate based on completed steps over elapsed time and format it as a string using rate_unit.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When show_rate is True, the formatted rate string must be included in the info bits and rendered in the progress bar info section.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must_not\",\n   \"text\": \"When show_rate is False or omitted, the progress bar must not include any rate or speed display in its info section, preserving exact backward compatibility.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"ProgressBar must implement a public format_rate() method returning the formatted rate string when show_rate is active or empty string otherwise.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using progressbar with show_rate enabled\",\n   \"language\": \"python\",\n   \"code\": \"with click.progressbar(range(100), label='Processing', show_rate=True) as bar:\\n    for x in bar:\\n        time.sleep(0.01)\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: default behavior when show_rate is False is byte-for-byte identical to existing output.\",\n  \"Automatic unit conversion or scaling is out of scope.\",\n  \"Modifying to_info_dict() or any internal debug dictionaries.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py\nindex 99ba7f9..613f6b5 100644\n--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -43,7 +43,7 @@ else:\n class ProgressBar(t.Generic[V]):\n     def __init__(\n         self,\n-        iterable: cabc.Iterable[V] | None,\n+        iterable: cabc.Iterable[V] | None = None,\n         length: int | None = None,\n         fill_char: str = \"#\",\n         empty_char: str = \" \",\n@@ -59,6 +59,8 @@ class ProgressBar(t.Generic[V]):\n         color: bool | None = None,\n         update_min_steps: int = 1,\n         width: int = 30,\n+        show_rate: bool = False,\n+        rate_unit: str = \"it/s\",\n     ) -> None:\n         self.fill_char = fill_char\n         self.empty_char = empty_char\n@@ -70,6 +72,8 @@ class ProgressBar(t.Generic[V]):\n         self.show_pos = show_pos\n         self.item_show_func = item_show_func\n         self.label: str = label or \"\"\n+        self.show_rate = show_rate\n+        self.rate_unit = rate_unit\n \n         if file is None:\n             file = _default_text_stdout()\n@@ -159,6 +163,13 @@ class ProgressBar(t.Generic[V]):\n             return 1.0\n         return min(self.pos / (float(self.length or 1) or 1), 1.0)\n \n+    def format_rate(self) -> str:\n+        if not self.show_rate:\n+            return \"\"\n+        elapsed = time.time() - self.start\n+        rate = self.pos / elapsed if elapsed > 0 else 0.0\n+        return f\"{rate:.2f} {self.rate_unit}\"\n+\n     @property\n     def time_per_iteration(self) -> float:\n         if not self.avg:\n@@ -231,6 +242,10 @@ class ProgressBar(t.Generic[V]):\n             info_bits.append(self.format_pos())\n         if show_percent:\n             info_bits.append(self.format_pct())\n+        if self.show_rate:\n+            rate_info = self.format_rate()\n+            if rate_info:\n+                info_bits.append(rate_info)\n         if self.show_eta and self.eta_known and not self.finished:\n             info_bits.append(self.format_eta())\n         if self.item_show_func is not None:\ndiff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..b9c3356 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -416,6 +416,8 @@ def progressbar(\n     file: t.TextIO | None = None,\n     color: bool | None = None,\n     update_min_steps: int = 1,\n+    show_rate: bool = False,\n+    rate_unit: str = \"it/s\",\n ) -> ProgressBar[int]: ...\n \n \n@@ -437,6 +439,8 @@ def progressbar(\n     file: t.TextIO | None = None,\n     color: bool | None = None,\n     update_min_steps: int = 1,\n+    show_rate: bool = False,\n+    rate_unit: str = \"it/s\",\n ) -> ProgressBar[V]: ...\n \n \n@@ -457,6 +461,8 @@ def progressbar(\n     file: t.TextIO | None = None,\n     color: bool | None = None,\n     update_min_steps: int = 1,\n+    show_rate: bool = False,\n+    rate_unit: str = \"it/s\",\n ) -> ProgressBar[V]:\n     \"\"\"This function creates an iterable context manager that can be used\n     to iterate over something while showing a progress bar.  It will\n@@ -596,6 +602,8 @@ def progressbar(\n         width=width,\n         color=color,\n         update_min_steps=update_min_steps,\n+        show_rate=show_rate,\n+        rate_unit=rate_unit,\n     )\n \n \n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m006\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 169,\n  \"from\": \"time.time() - self.start\",\n  \"to\": \"(time.time() + self.start)\"\n },\n {\n  \"id\": \"m008\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 170,\n  \"from\": \"self.pos / elapsed\",\n  \"to\": \"(self.pos * elapsed)\"\n },\n {\n  \"id\": \"m009\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 170,\n  \"from\": \"elapsed > 0\",\n  \"to\": \"(not elapsed > 0)\"\n },\n {\n  \"id\": \"m010\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 170,\n  \"from\": \"0\",\n  \"to\": \"1\"\n },\n {\n  \"id\": \"m011\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 170,\n  \"from\": \"0.0\",\n  \"to\": \"1.0\"\n },\n {\n  \"id\": \"m012\",\n  \"file\": \"src/click/_termui_impl.py\",\n  \"line\": 170,\n  \"from\": \"elapsed > 0\",\n  \"to\": \"(elapsed >= 0)\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"rulings\": [\n    {\n      \"id\": \"m006\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Test that when show_rate=True and time has elapsed, format_rate() computes the rate based on elapsed time rather than adding start time and elapsed time.\"\n    },\n    {\n      \"id\": \"m008\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Test that when show_rate=True, format_rate() calculates rate by dividing completed steps by elapsed time rather than multiplying them.\"\n    },\n    {\n      \"id\": \"m009\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Test format_rate() during normal execution when elapsed time is positive to ensure the conditional check for positive elapsed time functions correctly.\"\n    },\n    {\n      \"id\": \"m010\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Test format_rate() when elapsed time is less than one second (such as fractional seconds after starting) to ensure rate is calculated properly instead of using the fallback zero.\"\n    },\n    {\n      \"id\": \"m011\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Test format_rate() when elapsed time is zero or negative, verifying that the fallback rate is 0.0 rather than 1.0.\"\n    },\n    {\n      \"id\": \"m012\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Test format_rate() immediately at initialization when elapsed time is zero, ensuring it handles zero elapsed time safely without raising a ZeroDivisionError.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2895,
+  "output_tokens": 448,
+  "thinking_tokens": 1995,
+  "seconds": 6.73
+ }
+}

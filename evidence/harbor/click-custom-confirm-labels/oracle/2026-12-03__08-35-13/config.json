@@ -1,0 +1,13 @@
+{
+    "jobs_dir": "<repo>/evidence/harbor/click-custom-confirm-labels/oracle",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-custom-confirm-labels"
+        }
+    ]
+}

@@ -1,0 +1,62 @@
+{
+  "slug": "runner-execution-timeout",
+  "title": "Add execution timeout support to CliRunner.invoke",
+  "axis": "testing-utilities",
+  "summary": "Add a timeout parameter to CliRunner.invoke() to interrupt hanging or long-running command tests.",
+  "motivation": "As a developer testing interactive or long-running commands, I want to specify a timeout when invoking a command so that hanging tests fail gracefully instead of blocking the test suite indefinitely.",
+  "interface": [
+    "click.testing.CliRunner.invoke(self, cli: Command, args: str | cabc.Sequence[str] | None = None, input: str | bytes | t.IO[t.Any] | None = None, env: cabc.Mapping[str, str | None] | None = None, catch_exceptions: bool | None = None, color: bool = False, timeout: float | None = None, **extra: t.Any) -> Result"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "CliRunner.invoke() must accept an optional timeout parameter of type float, int, or None, defaulting to None."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "If timeout is specified and command execution exceeds the given duration, CliRunner.invoke() must interrupt execution and raise TimeoutError when catch_exceptions is False."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "If timeout is specified and command execution exceeds the given duration while catch_exceptions is True, CliRunner.invoke() must catch the timeout exception, set Result.exception to TimeoutError, set Result.exit_code to 1, and return the Result."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When a timeout occurs, any standard output and standard error produced prior to the timeout must be captured and included in Result.stdout, Result.stderr, and Result.output."
+    },
+    {
+      "id": "C5",
+      "kind": "must",
+      "text": "If command execution completes before the timeout elapses, CliRunner.invoke() must return the normal Result without raising or recording a timeout error."
+    },
+    {
+      "id": "C6",
+      "kind": "must_not",
+      "text": "When timeout is None, CliRunner.invoke() must not enforce any time limits on command execution."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Invoking a command with a timeout that times out",
+      "language": "python",
+      "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\ndef slow():\n    import time\n    time.sleep(2)\n\nrunner = CliRunner()\nresult = runner.invoke(slow, timeout=0.1)\nassert isinstance(result.exception, TimeoutError)\nassert result.exit_code == 1"
+    },
+    {
+      "title": "Invoking a command that completes within the timeout",
+      "language": "python",
+      "code": "import click\nfrom click.testing import CliRunner\n\n@click.command()\ndef fast():\n    click.echo(\"hello\")\n\nrunner = CliRunner()\nresult = runner.invoke(fast, timeout=5.0)\nassert result.exit_code == 0\nassert result.output == \"hello\\n\""
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Supporting asynchronous command execution or non-blocking invocation interfaces.",
+    "Timeout enforcement for individual Click parameter validation or prompt inputs outside of CliRunner.invoke().",
+    "Configuring a global default timeout on CliRunner instance instantiation."
+  ],
+  "touched_symbols": [
+    "click.testing.CliRunner.invoke"
+  ]
+}

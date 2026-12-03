@@ -1,0 +1,627 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "4f1b935a-c6e6-4b85-a9f3-8f7c4e3427ae",
+  "agent": {
+    "name": "gemini-cli",
+    "version": "0.45.3",
+    "model_name": "gemini-3.1-flash-lite"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-03T09:38:45.256Z",
+      "source": "user",
+      "message": "# Add step increment validation to IntRange and FloatRange\n\nI am currently using `IntRange` and `FloatRange` to validate numeric inputs for my CLI tool, but I am finding it difficult to enforce specific step increments for these values. Right now, I have to write custom validation logic outside of these classes to ensure that inputs align with a required grid. It would be much more convenient if I could pass an optional step parameter directly to these range objects to handle this alignment automatically.\n\n## What to build\n\nAdd an optional step parameter to IntRange and FloatRange to enforce step interval alignment during numeric range validation.\n\n## Interface\n\n- `IntRange(min: int | None = None, max: int | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: int | None = None)`\n- `FloatRange(min: float | None = None, max: float | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: float | None = None)`\n- `_NumberRangeBase.__init__(self, min: _FloatValueT_co | None = None, max: _FloatValueT_co | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: _FloatValueT_co | None = None)`\n\n## Requirements\n\n1. IntRange and FloatRange constructors must accept an optional step parameter defaulting to None.\n2. During conversion, when step is specified, the type must validate that the parsed numeric value aligns with the specified step interval relative to min if min is not None, or relative to 0 if min is None.\n3. If a parsed numeric value violates the step constraint during conversion, the type must fail with a BadParameter exception.\n4. When step is specified and clamp is enabled, values that fall within bounds but violate the step constraint must fail conversion rather than being accepted or clamped.\n5. FloatRange must account for floating-point precision tolerances when validating step alignment.\n\n## Examples\n\nUsing IntRange with a step increment\n\n```python\nimport click\nrng = click.IntRange(min=0, max=10, step=2)\nassert rng(4) == 4\ntry:\n    rng(3)\nexcept click.BadParameter:\n    pass\n```\n\nUsing FloatRange with a step increment\n\n```python\nimport click\ntype_ = click.FloatRange(min=0.0, max=1.0, step=0.25)\nassert type_(0.5) == 0.5\ntry:\n    type_(0.3)\nexcept click.BadParameter:\n    pass\n```\n\n## Out of scope\n\n- Unchanged: to_info_dict() output structure remains identical without adding a step key.\n- Clamping open bounds remains unsupported.\n- Automatic step inference from bounds is not implemented.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n"
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-03T09:38:47.601Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "reasoning_content": "Analyzing Step Implementation: I've been digging into the `click` codebase to understand how `IntRange` and `FloatRange` are implemented. My focus is on where to integrate the new `step` parameter for validation. I am zeroing in on existing validation methods to see how to best include this new functionality.",
+      "tool_calls": [
+        {
+          "tool_call_id": "update_topic__call_16310589624436403057",
+          "function_name": "update_topic",
+          "arguments": {
+            "title": "Researching IntRange and FloatRange Implementation",
+            "strategic_intent": "I will investigate the `src/click/types.py` file to locate `IntRange`, `FloatRange`, and their common base class `_NumberRangeBase` to understand how to implement the requested `step` parameter functionality.",
+            "summary": "I am beginning by researching the existing implementation of `IntRange` and `FloatRange` within `src/click/types.py` to identify the best place to inject the `step` validation logic. My goal is to understand the current `_NumberRangeBase` class structure so I can appropriately add the `step` parameter without disrupting existing functionality."
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "update_topic__call_16310589624436403057",
+            "content": "Current topic: \"Researching IntRange and FloatRange Implementation\"\nTopic summary: I am beginning by researching the existing implementation of `IntRange` and `FloatRange` within `src/click/types.py` to identify the best place to inject the `step` validation logic. My goal is to understand the current `_NumberRangeBase` class structure so I can appropriately add the `step` parameter without disrupting existing functionality.\n\nStrategic Intent: I will investigate the `src/click/types.py` file to locate `IntRange`, `FloatRange`, and their common base class `_NumberRangeBase` to understand how to implement the requested `step` parameter functionality."
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 12674,
+        "completion_tokens": 467,
+        "cached_tokens": 10171,
+        "extra": {
+          "thoughts_tokens": 312,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-12-03T09:38:47.612Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-12-03T09:38:48.306Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "read_file__call_4318007209802776931",
+          "function_name": "read_file",
+          "arguments": {
+            "file_path": "src/click/types.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "read_file__call_4318007209802776931",
+            "content": "from __future__ import annotations\n\nimport abc\nimport collections.abc as cabc\nimport enum\nimport os\nimport stat\nimport sys\nimport typing as t\nimport uuid\nfrom datetime import datetime\nfrom gettext import gettext as _\nfrom gettext import ngettext\n\nfrom ._compat import _get_argv_encoding\nfrom ._compat import open_stream\nfrom .exceptions import BadParameter\nfrom .utils import _LazyFile\nfrom .utils import _safecall\nfrom .utils import format_filename\n\nif t.TYPE_CHECKING:\n    import typing_extensions as te\n\n    from .core import Context\n    from .core import Parameter\n    from .shell_completion import CompletionItem\n\n_ValueT = t.TypeVar(\"_ValueT\")\n_ValueT_contra = t.TypeVar(\"_ValueT_contra\", contravariant=True)\n_ValueT_co = t.TypeVar(\"_ValueT_co\", covariant=True)\n\n# The input type parameter of ParamType defaults to Any. TypeVar defaults\n# (PEP 696) landed in typing on Python 3.13, so type checkers get the\n# default from typing_extensions, which is never imported at runtime. On\n# older Pythons the runtime TypeVar carries no default;\n# ParamType.__class_getitem__ fills in the omitted parameter instead.\nif t.TYPE_CHECKING:\n    _InputT_contra = te.TypeVar(\"_InputT_contra\", contravariant=True, default=t.Any)\nelif sys.version_info >= (3, 13):\n    _InputT_contra = t.TypeVar(\"_InputT_contra\", contravariant=True, default=t.Any)\nelse:\n    _InputT_contra = t.TypeVar(\"_InputT_contra\", contravariant=True)\n\n_FloatValueT = t.TypeVar(\"_FloatValueT\", bound=float)\n_FloatValueT_co = t.TypeVar(\"_FloatValueT_co\", bound=float, covariant=True)\n\nif t.TYPE_CHECKING:\n    _PathT_co = te.TypeVar(\n        \"_PathT_co\", covariant=True, default=\"str | bytes | os.PathLike[str]\"\n    )\nelif sys.version_info >= (3, 13):\n    _PathT_co = t.TypeVar(\n        \"_PathT_co\", covariant=True, default=str | bytes | os.PathLike[str]\n    )\nelse:\n    _PathT_co = t.TypeVar(\"_PathT_co\", covariant=True)\n\n\nclass ParamTypeInfoDict(t.TypedDict):\n    param_type: str\n    name: str\n\n\nclass ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):\n    \"\"\"Represents the type of a parameter. Validates and converts values\n    from the command line or Python into the correct type.\n\n    To implement a custom type, subclass and implement at least the\n    following:\n\n    -   The :attr:`name` class attribute must be set.\n    -   Calling an instance of the type with ``None`` must return\n        ``None``. This is already implemented by default.\n    -   :meth:`convert` must convert string values to the correct type.\n    -   :meth:`convert` must accept values that are already the correct\n        type.\n    -   It must be able to convert a value if the ``ctx`` and ``param``\n        arguments are ``None``. This can occur when converting prompt\n        input.\n\n    .. versionchanged:: 8.4.0\n        Now a generic abstract base class. Parameterize with the\n        converted value type (``ParamType[int]`` for an integer-returning\n        type) so that :meth:`convert` and downstream consumers carry the\n        narrowed return type.\n\n    .. versionchanged:: 8.5.0\n        Accepts a second optional type parameter for the input value type\n        that :meth:`convert` accepts (``ParamType[int, str]`` for a type\n        converting strings to integers), defaulting to ``Any``.\n    \"\"\"\n\n    is_composite: t.ClassVar[bool] = False\n    arity: int = 1  # read-only\n\n    #: the descriptive name of this type\n    name: str\n\n    #: if a list of this type is expected and the value is pulled from a\n    #: string environment variable, this is what splits it up.  `None`\n    #: means any whitespace.  For all parameters the general rule is that\n    #: whitespace splits them up.  The exception are paths and files which\n    #: are split by ``os.path.pathsep`` by default (\":\" on Unix and \";\" on\n    #: Windows).\n    envvar_list_splitter: t.ClassVar[str | None] = None\n\n    if sys.version_info < (3, 13):\n        # ``_InputT_contra`` carries its ``Any`` default only for type\n        # checkers: ``TypeVar(default=...)`` (PEP 696) is unavailable at\n        # runtime before Python 3.13. Fill in the omitted input type\n        # parameter by hand so ``ParamType[int]`` keeps working.\n        def __class_getitem__(cls, params: t.Any) -> t.Any:\n            if cls is ParamType:\n                if not isinstance(params, tuple):\n                    params = (params,)\n                if len(params) == 1:\n                    params = (*params, t.Any)\n            # Checkers cannot see Generic.__class_getitem__ through super().\n            return super().__class_getitem__(params)  # type: ignore[misc]\n\n    def to_info_dict(self) -> ParamTypeInfoDict:\n        \"\"\"Gather information that could be useful for a tool generating\n        user-facing documentation.\n\n        Use :meth:`click.Context.to_info_dict` to traverse the entire\n        CLI structure.\n\n        .. versionadded:: 8.0\n        \"\"\"\n        # The class name without the \"ParamType\" suffix.\n        param_type = type(self).__name__.partition(\"ParamType\")[0]\n        param_type = param_type.partition(\"ParameterType\")[0]\n\n        # Custom subclasses might not remember to set a name.\n        if hasattr(self, \"name\"):\n            name = self.name\n        else:\n            name = param_type\n\n        return {\"param_type\": param_type, \"name\": name}\n\n    @t.overload\n    def __call__(\n        self,\n        value: None,\n        param: Parameter | None = None,\n        ctx: Context | None = None,\n    ) -> None: ...\n\n    @t.overload\n    def __call__(\n        self,\n        value: _InputT_contra,\n        param: Parameter | None = None,\n        ctx: Context | None = None,\n    ) -> _ValueT_co: ...\n\n    def __call__(\n        self,\n        value: _InputT_contra | None,\n        param: Parameter | None = None,\n        ctx: Context | None = None,\n    ) -> _ValueT_co | None:\n        if value is not None:\n            return self.convert(value, param, ctx)\n        return None\n\n    def get_metavar(self, param: Parameter, ctx: Context) -> str | None:\n        \"\"\"Returns the metavar default for this param if it provides one.\"\"\"\n\n    def get_missing_message(self, param: Parameter, ctx: Context | None) -> str | None:\n        \"\"\"Optionally might return extra information about a missing\n        parameter.\n\n        .. versionadded:: 2.0\n        \"\"\"\n\n    def convert(\n        self, value: _InputT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _ValueT_co:\n        \"\"\"Convert the value to the correct type. This is not called if\n        the value is ``None`` (the missing value).\n\n        This must accept string values from the command line, as well as\n        values that are already the correct type. It may also convert\n        other compatible types.\n\n        The ``param`` and ``ctx`` arguments may be ``None`` in certain\n        situations, such as when converting prompt input.\n\n        If the value cannot be converted, call :meth:`fail` with a\n        descriptive message.\n\n        :param value: The value to convert.\n        :param param: The parameter that is using this type to convert\n            its value. May be ``None``.\n        :param ctx: The current context that arrived at this value. May\n            be ``None``.\n        \"\"\"\n        # The default returns the value as-is so subclasses that only customize\n        # metadata are not forced to redeclare ``convert``.\n        return t.cast(\"_ValueT_co\", value)\n\n    def split_envvar_value(self, rv: str) -> cabc.Sequence[str]:\n        \"\"\"Given a value from an environment variable this splits it up\n        into small chunks depending on the defined envvar list splitter.\n\n        If the splitter is set to `None`, which means that whitespace splits,\n        then leading and trailing whitespace is ignored.  Otherwise, leading\n        and trailing splitters usually lead to empty items being included.\n        \"\"\"\n        return (rv or \"\").split(self.envvar_list_splitter)\n\n    def fail(\n        self,\n        message: str,\n        param: Parameter | None = None,\n        ctx: Context | None = None,\n    ) -> t.NoReturn:\n        \"\"\"Helper method to fail with an invalid value message.\"\"\"\n        raise BadParameter(message, ctx=ctx, param=param)\n\n    def shell_complete(\n        self, ctx: Context, param: Parameter, incomplete: str\n    ) -> list[CompletionItem]:\n        \"\"\"Return a list of\n        :class:`~click.shell_completion.CompletionItem` objects for the\n        incomplete value. Most types do not provide completions, but\n        some do, and this allows custom types to provide custom\n        completions as well.\n\n        :param ctx: Invocation context for this command.\n        :param param: The parameter that is requesting completion.\n        :param incomplete: Value being completed. May be empty.\n\n        .. versionadded:: 8.0\n        \"\"\"\n        return []\n\n\nclass CompositeParamType(ParamType[_ValueT_co]):\n    is_composite: t.ClassVar[bool] = True\n\n    @property\n    @abc.abstractmethod\n    def arity(self) -> int: ...  # type: ignore[override]\n\n\nif t.TYPE_CHECKING:\n    # on Python 3.10 this will raise a TypeError\n\n    class FuncParamTypeInfoDict(\n        ParamTypeInfoDict,\n        t.Generic[_ValueT_contra, _ValueT_co],\n    ):\n        func: t.Callable[[_ValueT_contra], _ValueT_co]\nelse:\n\n    class FuncParamTypeInfoDict(ParamTypeInfoDict):\n        func: t.Callable[[t.Any], t.Any]\n\n\nclass FuncParamType(ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]):\n    name: str\n    func: t.Callable[[_ValueT_contra], _ValueT_co]\n\n    def __init__(self, func: t.Callable[[_ValueT_contra], _ValueT_co]) -> None:\n        self.name = func.__name__\n        self.func = func\n\n    def to_info_dict(self) -> FuncParamTypeInfoDict[_ValueT_contra, _ValueT_co]:\n        return {\"func\": self.func, **super().to_info_dict()}\n\n    def convert(\n        self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _ValueT_co:\n        try:\n            return self.func(value)\n        except ValueError as exc:\n            message = str(exc)\n\n            if not message:\n                try:\n                    message = str(value)\n                except UnicodeError:\n                    message = t.cast(\"bytes\", value).decode(\"utf-8\", \"replace\")\n\n            self.fail(message, param, ctx)\n\n\nclass UnprocessedParamType(ParamType[t.Any]):\n    name = \"text\"\n\n    def convert(\n        self, value: _ValueT, param: Parameter | None, ctx: Context | None\n    ) -> _ValueT:\n        return value\n\n    def __repr__(self) -> str:\n        return \"UNPROCESSED\"\n\n\nclass StringParamType(ParamType[str]):\n    name = \"text\"\n\n    def convert(\n        self, value: t.Any, param: Parameter | None, ctx: Context | None\n    ) -> str:\n        if isinstance(value, bytes):\n            enc = _get_argv_encoding()\n            try:\n                return value.decode(enc)\n            except UnicodeError:\n                fs_enc = sys.getfilesystemencoding()\n                if fs_enc != enc:\n                    try:\n                        return value.decode(fs_enc)\n                    except UnicodeError:\n                        return value.decode(\"utf-8\", \"replace\")\n                else:\n                    return value.decode(\"utf-8\", \"replace\")\n        return str(value)\n\n    def __repr__(self) -> str:\n        return \"STRING\"\n\n\nif t.TYPE_CHECKING:\n    # on Python 3.10 this will raise a TypeError\n\n    class ChoiceInfoDict(ParamTypeInfoDict, t.Generic[_ValueT_co]):\n        choices: tuple[_ValueT_co, ...]\n        case_sensitive: bool\nelse:\n\n    class ChoiceInfoDict(ParamTypeInfoDict):\n        choices: tuple[t.Any, ...]\n        case_sensitive: bool\n\n\nclass Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):\n    \"\"\"The choice type allows a value to be checked against a fixed set\n    of supported values.\n\n    You may pass any iterable value which will be converted to a tuple\n    and thus will only be iterated once.\n\n    The resulting value will always be one of the originally passed choices.\n    See :meth:`normalize_choice` for more info on the mapping of strings\n    to choices. See :ref:`choice-opts` for an example.\n\n    :param case_sensitive: Set to false to make choices case\n        insensitive. Defaults to true.\n\n    .. versionchanged:: 8.4.0\n        Now generic in the choice value type. Parameterize with the type of\n        the choice values (``Choice[HashType]`` for an enum, ``Choice[str]``\n        for plain strings) to enable type-checked consumers.\n\n    .. versionchanged:: 8.2.0\n        Non-``str`` ``choices`` are now supported. It can additionally be any\n        iterable. Before you were not recommended to pass anything but a list or\n        tuple.\n\n    .. versionadded:: 8.2.0\n        Choice normalization can be overridden via :meth:`normalize_choice`.\n    \"\"\"\n\n    name: str = \"choice\"\n\n    choices: tuple[_ValueT_co, ...]\n    case_sensitive: bool\n\n    def __init__(\n        self, choices: cabc.Iterable[_ValueT_co], case_sensitive: bool = True\n    ) -> None:\n        self.choices = tuple(choices)\n        self.case_sensitive = case_sensitive\n\n    def to_info_dict(self) -> ChoiceInfoDict[_ValueT_co]:\n        return {\n            \"choices\": self.choices,\n            \"case_sensitive\": self.case_sensitive,\n            **super().to_info_dict(),\n        }\n\n    def _normalized_mapping(\n        self, ctx: Context | None = None\n    ) -> cabc.Mapping[_ValueT_co, str]:\n        \"\"\"\n        Returns mapping where keys are the original choices and the values are\n        the normalized values that are accepted via the command line.\n\n        This is a simple wrapper around :meth:`normalize_choice`, use that\n        instead which is supported.\n        \"\"\"\n        return {\n            choice: self.normalize_choice(\n                choice=choice,\n                ctx=ctx,\n            )\n            for choice in self.choices\n        }\n\n    def normalize_choice(self, choice: object, ctx: Context | None) -> str:\n        \"\"\"\n        Normalize a choice value, used to map a passed string to a choice.\n        Each choice must have a unique normalized value.\n\n        By default uses :meth:`Context.token_normalize_func` and if not case\n        sensitive, convert it to a casefolded value.\n\n        .. versionadded:: 8.2.0\n        \"\"\"\n        normed_value = choice.name if isinstance(choice, enum.Enum) else str(choice)\n\n        if ctx is not None and ctx.token_normalize_func is not None:\n            normed_value = ctx.token_normalize_func(normed_value)\n\n        if not self.case_sensitive:\n            normed_value = normed_value.casefold()\n\n        return normed_value\n\n    def get_metavar(self, param: Parameter, ctx: Context) -> str | None:\n        if param.param_type_name == \"option\" and not param.show_choices:  # type: ignore[attr-defined]\n            choice_metavars = [\n                convert_type(type(choice)).name.upper() for choice in self.choices\n            ]\n            choices_str = \"|\".join([*dict.fromkeys(choice_metavars)])\n        else:\n            choices_str = \"|\".join(\n                [str(i) for i in self._normalized_mapping(ctx=ctx).values()]\n            )\n\n        # Use curly braces to indicate a required argument.\n        if param.required and param.param_type_name == \"argument\":\n            return f\"{{{choices_str}}}\"\n\n        # Use square braces to indicate an option or optional argument.\n        return f\"[{choices_str}]\"\n\n    def get_missing_message(self, param: Parameter, ctx: Context | None) -> str:\n        \"\"\"\n        Message shown when no choice is passed.\n\n        .. versionchanged:: 8.2.0 Added ``ctx`` argument.\n        \"\"\"\n        return _(\"Choose from:\\n\\t{choices}\").format(\n            choices=\",\\n\\t\".join(self._normalized_mapping(ctx=ctx).values())\n        )\n\n    def convert(\n        self, value: t.Any, param: Parameter | None, ctx: Context | None\n    ) -> _ValueT_co:\n        \"\"\"\n        For a given value from the parser, normalize it and find its\n        matching normalized value in the list of choices. Then return the\n        matched \"original\" choice.\n        \"\"\"\n        normed_value = self.normalize_choice(choice=value, ctx=ctx)\n        normalized_mapping = self._normalized_mapping(ctx=ctx)\n\n        try:\n            return next(\n                original\n                for original, normalized in normalized_mapping.items()\n                if normalized == normed_value\n            )\n        except StopIteration:\n            self.fail(\n                self.get_invalid_choice_message(value=value, ctx=ctx),\n                param=param,\n                ctx=ctx,\n            )\n\n    def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str:\n        \"\"\"Get the error message when the given choice is invalid.\n\n        :param value: The invalid value.\n\n        .. versionadded:: 8.2\n        \"\"\"\n        choices_str = \", \".join(map(repr, self._normalized_mapping(ctx=ctx).values()))\n        return ngettext(\n            \"{value!r} is not {choice}.\",\n            \"{value!r} is not one of {choices}.\",\n            len(self.choices),\n        ).format(value=value, choice=choices_str, choices=choices_str)\n\n    def __repr__(self) -> str:\n        return _(\"Choice({choices})\").format(choices=list(self.choices))\n\n    def shell_complete(\n        self, ctx: Context, param: Parameter, incomplete: str\n    ) -> list[CompletionItem]:\n        \"\"\"Complete choices that start with the incomplete value.\n\n        :param ctx: Invocation context for this command.\n        :param param: The parameter that is requesting completion.\n        :param incomplete: Value being completed. May be empty.\n\n        .. versionadded:: 8.0\n        \"\"\"\n        from click.shell_completion import CompletionItem\n\n        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]\n        if self.case_sensitive:\n            matched = (c for c in str_choices if c.startswith(incomplete))\n        else:\n            incomplete = incomplete.lower()\n            matched = (c for c in str_choices if c.lower().startswith(incomplete))\n\n        return [CompletionItem(c) for c in matched]\n\n\nclass DateTimeInfoDict(ParamTypeInfoDict):\n    formats: cabc.Sequence[str]\n\n\nclass DateTime(ParamType[datetime]):\n    \"\"\"The DateTime type converts date strings into `datetime` objects.\n\n    The format strings which are checked are configurable, but default to some\n    common (non-timezone aware) ISO 8601 formats.\n\n    When specifying *DateTime* formats, you should only pass a list or a tuple.\n    Other iterables, like generators, may lead to surprising results.\n\n    The format strings are processed using ``datetime.strptime``, and this\n    consequently defines the format strings which are allowed.\n\n    Parsing is tried using each format, in order, and the first format which\n    parses successfully is used.\n\n    :param formats: A list or tuple of date format strings, in the order in\n                    which they should be tried. Defaults to\n                    ``'%Y-%m-%d'``, ``'%Y-%m-%dT%H:%M:%S'``,\n                    ``'%Y-%m-%d %H:%M:%S'``.\n    \"\"\"\n\n    name = \"datetime\"\n\n    formats: cabc.Sequence[str]\n\n    def __init__(self, formats: cabc.Sequence[str] | None = None):\n        self.formats = formats or [\n            \"%Y-%m-%d\",\n            \"%Y-%m-%dT%H:%M:%S\",\n            \"%Y-%m-%d %H:%M:%S\",\n        ]\n\n    def to_info_dict(self) -> DateTimeInfoDict:\n        return {\"formats\": self.formats, **super().to_info_dict()}\n\n    def get_metavar(self, param: Parameter, ctx: Context) -> str:\n        return f\"[{'|'.join(self.formats)}]\"\n\n    def _try_to_convert_date(self, value: t.Any, format: str) -> datetime | None:\n        try:\n            return datetime.strptime(value, format)\n        except ValueError:\n            return None\n\n    def convert(\n        self, value: t.Any, param: Parameter | None, ctx: Context | None\n    ) -> datetime:\n        if isinstance(value, datetime):\n            return value\n\n        for format in self.formats:\n            converted = self._try_to_convert_date(value, format)\n\n            if converted is not None:\n                return converted\n\n        formats_str = \", \".join(map(repr, self.formats))\n        self.fail(\n            ngettext(\n                \"{value!r} does not match the format {format}.\",\n                \"{value!r} does not match the formats {formats}.\",\n                len(self.formats),\n            ).format(value=value, format=formats_str, formats=formats_str),\n            param,\n            ctx,\n        )\n\n    def __repr__(self) -> str:\n        return \"DateTime\"\n\n\nclass _NumberParamTypeBase(\n    ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]\n):\n    _number_class: t.Callable[[_ValueT_contra], _ValueT_co]\n\n    def convert(\n        self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _ValueT_co:\n        try:\n            return self._number_class(value)\n        except ValueError:\n            self.fail(\n                _(\"{value!r} is not a valid {number_type}.\").format(\n                    value=value, number_type=self.name\n                ),\n                param,\n                ctx,\n            )\n\n\nif t.TYPE_CHECKING:\n    # on Python 3.10 this will raise a TypeError\n\n    class NumberRangeInfoDict(ParamTypeInfoDict, t.Generic[_FloatValueT_co]):\n        min: _FloatValueT_co | None\n        max: _FloatValueT_co | None\n        min_open: bool\n        max_open: bool\n        clamp: bool\nelse:\n\n    class NumberRangeInfoDict(ParamTypeInfoDict):\n        min: t.Any | None\n        max: t.Any | None\n        min_open: bool\n        max_open: bool\n        clamp: bool\n\n\nclass _NumberRangeBase(\n    _NumberParamTypeBase[_ValueT_contra, _FloatValueT_co],\n    t.Generic[_ValueT_contra, _FloatValueT_co],\n):\n    min: _FloatValueT_co | None\n    max: _FloatValueT_co | None\n    min_open: bool\n    max_open: bool\n    clamp: bool\n\n    def __init__(\n        self,\n        min: _FloatValueT_co | None = None,\n        max: _FloatValueT_co | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n    ) -> None:\n        self.min = min\n        self.max = max\n        self.min_open = min_open\n        self.max_open = max_open\n        self.clamp = clamp\n\n    def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]:\n        return {\n            \"min\": self.min,\n            \"max\": self.max,\n            \"min_open\": self.min_open,\n            \"max_open\": self.max_open,\n            \"clamp\": self.clamp,\n            **super().to_info_dict(),\n        }\n\n    def convert(\n        self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _FloatValueT_co:\n        import operator\n\n        rv = super().convert(value, param, ctx)\n        min = self.min\n        max = self.max\n        lt_min: bool = min is not None and (\n            operator.le if self.min_open else operator.lt\n        )(rv, min)\n        gt_max: bool = max is not None and (\n            operator.ge if self.max_open else operator.gt\n        )(rv, max)\n\n        if self.clamp:\n            if min is not None and lt_min:\n                return self._clamp(min, 1, self.min_open)\n\n            if max is not None and gt_max:\n                return self._clamp(max, -1, self.max_open)\n\n        if lt_min or gt_max:\n            self.fail(\n                _(\"{value} is not in the range {range}.\").format(\n                    value=rv, range=self._describe_range()\n                ),\n                param,\n                ctx,\n            )\n\n        return rv\n\n    @abc.abstractmethod\n    def _clamp(\n        # Covariant type variables cannot be used in input positions, so we use a\n        # separate method-scoped type variable instead.\n        self: _NumberRangeBase[t.Any, _FloatValueT],\n        bound: _FloatValueT,\n        dir: t.Literal[1, -1],\n        open: bool,\n    ) -> _FloatValueT:\n        \"\"\"Find the valid value to clamp to bound in the given\n        direction.\n\n        :param bound: The boundary value.\n        :param dir: 1 or -1 indicating the direction to move.\n        :param open: If true, the range does not include the bound.\n        \"\"\"\n        ...\n\n    def _describe_range(self) -> str:\n        \"\"\"Describe the range for use in help text.\"\"\"\n        if self.min is None:\n            op = \"<\" if self.max_open else \"<=\"\n            return f\"x{op}{self.max}\"\n\n        if self.max is None:\n            op = \">\" if self.min_open else \">=\"\n            return f\"x{op}{self.min}\"\n\n        lop = \"<\" if self.min_open else \"<=\"\n        rop = \"<\" if self.max_open else \"<=\"\n        return f\"{self.min}{lop}x{rop}{self.max}\"\n\n    def __repr__(self) -> str:\n        clamp = \" clamped\" if self.clamp else \"\"\n        return f\"<{type(self).__name__} {self._describe_range()}{clamp}>\"\n\n\nclass IntParamType(_NumberParamTypeBase[t.SupportsInt | t.SupportsIndex, int]):\n    name = \"integer\"\n    _number_class = int\n\n    def __repr__(self) -> str:\n        return \"INT\"\n\n\nclass IntRange(_NumberRangeBase[int, int], IntParamType):\n    \"\"\"Restrict an :data:`click.INT` value to a range of accepted\n    values. See :ref:`ranges`.\n\n    If ``min`` or ``max`` are not passed, any value is accepted in that\n    direction. If ``min_open`` or ``max_open`` are enabled, the\n    corresponding boundary is not included in the range.\n\n    If ``clamp`` is enabled, a value outside the range is clamped to the\n    boundary instead of failing.\n\n    .. versionchanged:: 8.0\n        Added the ``min_open`` and ``max_open`` parameters.\n    \"\"\"\n\n    name = \"integer range\"\n\n    def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:\n        if not open:\n            return bound\n\n        return bound + dir\n\n\nclass FloatParamType(_NumberParamTypeBase[t.SupportsFloat | t.SupportsIndex, float]):\n    name = \"float\"\n    _number_class = float\n\n    def __repr__(self) -> str:\n        return \"FLOAT\"\n\n\nclass FloatRange(_NumberRangeBase[float, float], FloatParamType):\n    \"\"\"Restrict a :data:`click.FLOAT` value to a range of accepted\n    values. See :ref:`ranges`.\n\n    If ``min`` or ``max`` are not passed, any value is accepted in that\n    direction. If ``min_open`` or ``max_open`` are enabled, the\n    corresponding boundary is not included in the range.\n\n    If ``clamp`` is enabled, a value outside the range is clamped to the\n    boundary instead of failing. This is not supported if either\n    boundary is marked ``open``.\n\n    .. versionchanged:: 8.0\n        Added the ``min_open`` and ``max_open`` parameters.\n    \"\"\"\n\n    name = \"float range\"\n\n    def __init__(\n        self,\n        min: float | None = None,\n        max: float | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n    ) -> None:\n        super().__init__(\n            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp\n        )\n\n        if (min_open or max_open) and clamp:\n            raise TypeError(\"Clamping is not supported for open bounds.\")\n\n    def _clamp(self, bound: float, dir: t.Literal[1, -1], open: bool) -> float:\n        if not open:\n            return bound\n\n        # Could use math.nextafter here, but clamping an\n        # open float range doesn't seem to be particularly useful. It's\n        # left up to the user to write a callback to do it if needed.\n        raise RuntimeError(\"Clamping is not supported for open bounds.\")\n\n\nclass BoolParamType(ParamType[bool]):\n    name = \"boolean\"\n\n    bool_states: dict[str, bool] = {\n        \"1\": True,\n        \"0\": False,\n        \"yes\": True,\n        \"no\": False,\n        \"true\": True,\n        \"false\": False,\n        \"on\": True,\n        \"off\": False,\n        \"t\": True,\n        \"f\": False,\n        \"y\": True,\n        \"n\": False,\n        # Absence of value is considered False.\n        \"\": False,\n    }\n    \"\"\"A mapping of string values to boolean states.\n\n    Mapping is inspired by :py:attr:`configparser.ConfigParser.BOOLEAN_STATES`\n    and extends it.\n\n    .. caution::\n        String values are lower-cased, as the ``str_to_bool`` comparison function\n        below is case-insensitive.\n\n    .. warning::\n        The mapping is not exhaustive, and does not cover all possible boolean strings\n        representations. It will remains as it is to avoid endless bikeshedding.\n\n        Future work my be considered to make this mapping user-configurable from public\n        API.\n    \"\"\"\n\n    @staticmethod\n    def str_to_bool(value: str | bool) -> bool | None:\n        \"\"\"Convert a string to a boolean value.\n\n        If the value is already a boolean, it is returned as-is. If the value is a\n        string, it is stripped of whitespaces and lower-cased, then checked against\n        the known boolean states pre-defined in the `BoolParamType.bool_states` mapping\n        above.\n\n        Returns `None` if the value does not match any known boolean state.\n        \"\"\"\n        if isinstance(value, bool):\n            return value\n        return BoolParamType.bool_states.get(value.strip().lower())\n\n    def convert(\n        self, value: t.Any, param: Parameter | None, ctx: Context | None\n    ) -> bool:\n        normalized = self.str_to_bool(value)\n        if normalized is None:\n            self.fail(\n                _(\n                    \"{value!r} is not a valid boolean. Recognized values: {states}\"\n                ).format(value=value, states=\", \".join(sorted(self.bool_states))),\n                param,\n                ctx,\n            )\n        return normalized\n\n    def __repr__(self) -> str:\n        return \"BOOL\"\n\n\nclass UUIDParameterType(ParamType[uuid.UUID]):\n    name = \"uuid\"\n\n    def convert(\n        self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None\n    ) -> uuid.UUID:\n        if isinstance(value, uuid.UUID):\n            return value\n\n        value = value.strip()\n\n        try:\n            return uuid.UUID(value)\n        except ValueError:\n            self.fail(\n                _(\"{value!r} is not a valid UUID.\").format(value=value), param, ctx\n            )\n\n    def __repr__(self) -> str:\n        return \"UUID\"\n\n\nclass FileInfoDict(ParamTypeInfoDict):\n    mode: str\n    encoding: str | None\n\n\nclass File(ParamType[t.IO[t.Any]]):\n    \"\"\"Declares a parameter to be a file for reading or writing.  The file\n    is automatically closed once the context tears down (after the command\n    finished working).\n\n    Files can be opened for reading or writing.  The special value ``-``\n    indicates stdin or stdout depending on the mode.\n\n    By default, the file is opened for reading text data, but it can also be\n    opened in binary mode or for writing.  The encoding parameter can be used\n    to force a specific encoding.\n\n    The `lazy` flag controls if the file should be opened immediately or upon\n    first IO. The default is to be non-lazy for standard input and output\n    streams as well as files opened for reading, `lazy` otherwise. When opening a\n    file lazily for reading, it is still opened temporarily for validation, but\n    will not be held open until first IO. lazy is mainly useful when opening\n    for writing to avoid creating the file until it is needed.\n\n    Files can also be opened atomically in which case all writes go into a\n    separate file in the same folder and upon completion the file will\n    be moved over to the original location.  This is useful if a file\n    regularly read by other users is modified.\n\n    See :ref:`file-args` for more information.\n\n    .. versionchanged:: 2.0\n        Added the ``atomic`` parameter.\n    \"\"\"\n\n    name = \"filename\"\n    envvar_list_splitter: t.ClassVar[str] = os.path.pathsep\n\n    mode: str\n    encoding: str | None\n    errors: str | None\n    lazy: bool | None\n    atomic: bool\n\n    def __init__(\n        self,\n        mode: str = \"r\",\n        encoding: str | None = None,\n        errors: str | None = \"strict\",\n        lazy: bool | None = None,\n        atomic: bool = False,\n    ) -> None:\n        self.mode = mode\n        self.encoding = encoding\n        self.errors = errors\n        self.lazy = lazy\n        self.atomic = atomic\n\n    def to_info_dict(self) -> FileInfoDict:\n        return {\n            \"mode\": self.mode,\n            \"encoding\": self.encoding,\n            **super().to_info_dict(),\n        }\n\n    def resolve_lazy_flag(self, value: str | os.PathLike[str]) -> bool:\n        if self.lazy is not None:\n            return self.lazy\n        if os.fspath(value) == \"-\":\n            return False\n        elif \"w\" in self.mode:\n            return True\n        return False\n\n    def convert(\n        self,\n        value: str | os.PathLike[str] | t.IO[t.Any],\n        param: Parameter | None,\n        ctx: Context | None,\n    ) -> t.IO[t.Any]:\n        if _is_file_like(value):\n            return value\n\n        try:\n            lazy = self.resolve_lazy_flag(value)\n\n            if lazy:\n                lf = _LazyFile(\n                    value, self.mode, self.encoding, self.errors, atomic=self.atomic\n                )\n\n                if ctx is not None:\n                    ctx.call_on_close(lf.close_intelligently)\n\n                return t.cast(\"t.IO[t.Any]\", lf)\n\n            f, should_close = open_stream(\n                value, self.mode, self.encoding, self.errors, atomic=self.atomic\n            )\n\n            # If a context is provided, we automatically close the file\n            # at the end of the context execution (or flush out).  If a\n            # context does not exist, it's the caller's responsibility to\n            # properly close the file.  This for instance happens when the\n            # type is used with prompts.\n            if ctx is not None:\n                if should_close:\n                    ctx.call_on_close(_safecall(f.close))\n                else:\n                    ctx.call_on_close(_safecall(f.flush))\n\n            return f\n        except OSError as e:\n            self.fail(\n                f\"'{format_filename(value)}': {e.strerror}\",\n                param,\n                ctx,\n            )\n\n    def shell_complete(\n        self, ctx: Context, param: Parameter, incomplete: str\n    ) -> list[CompletionItem]:\n        \"\"\"Return a special completion marker that tells the completion\n        system to use the shell to provide file path completions.\n\n        :param ctx: Invocation context for this command.\n        :param param: The parameter that is requesting completion.\n        :param incomplete: Value being completed. May be empty.\n\n        .. versionadded:: 8.0\n        \"\"\"\n        from click.shell_completion import CompletionItem\n\n        return [CompletionItem(incomplete, type=\"file\")]\n\n\ndef _is_file_like(value: t.Any) -> te.TypeIs[t.IO[t.Any]]:\n    return hasattr(value, \"read\") or hasattr(value, \"write\")\n\n\nclass PathInfoDict(ParamTypeInfoDict):\n    exists: bool\n    file_okay: bool\n    dir_okay: bool\n    writable: bool\n    readable: bool\n    allow_dash: bool\n\n\nclass Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n    \"\"\"The ``Path`` type is similar to the :class:`File` type, but\n    returns the filename instead of an open file. Various checks can be\n    enabled to validate the type of file and permissions.\n\n    :param exists: The file or directory needs to exist for the value to\n        be valid. If this is not set to ``True``, and the file does not\n        exist, then all further checks are silently skipped.\n    :param file_okay: Allow a file as a value.\n    :param dir_okay: Allow a directory as a value.\n    :param readable: if true, a readable check is performed.\n    :param writable: if true, a writable check is performed.\n    :param executable: if true, an executable check is performed.\n    :param resolve_path: Make the value absolute and resolve any\n        symlinks. A ``~`` is not expanded, as this is supposed to be\n        done by the shell only.\n    :param allow_dash: Allow a single dash as a value, which indicates\n        a standard stream (but does not open it). Use\n        :func:`~click.open_file` to handle opening this value.\n    :param path_type: Convert the incoming path value to this type. If\n        ``None``, keep Python's default, which is ``str``. Useful to\n        convert to :class:`pathlib.Path`.\n\n    .. versionchanged:: 8.5.1\n        Reveal the actual type of the value as converted from raw input.\n\n    .. versionchanged:: 8.1\n        Added the ``executable`` parameter.\n\n    .. versionchanged:: 8.0\n        Allow passing ``path_type=pathlib.Path``.\n\n    .. versionchanged:: 6.0\n        Added the ``allow_dash`` parameter.\n    \"\"\"\n\n    envvar_list_splitter: t.ClassVar[str] = os.path.pathsep\n\n    exists: bool\n    file_okay: bool\n    dir_okay: bool\n    readable: bool\n    writable: bool\n    executable: bool\n    resolve_path: bool\n    allow_dash: bool\n    name: str\n\n    def __init__(\n        self,\n        exists: bool = False,\n        file_okay: bool = True,\n        dir_okay: bool = True,\n        writable: bool = False,\n        readable: bool = True,\n        resolve_path: bool = False,\n        allow_dash: bool = False,\n        path_type: type[_PathT_co] | None = None,\n        executable: bool = False,\n    ) -> None:\n        self.exists = exists\n        self.file_okay = file_okay\n        self.dir_okay = dir_okay\n        self.readable = readable\n        self.writable = writable\n        self.executable = executable\n        self.resolve_path = resolve_path\n        self.allow_dash = allow_dash\n        self.type: type[_PathT_co] | None = path_type\n\n        if self.file_okay and not self.dir_okay:\n            self.name = _(\"file\")\n        elif self.dir_okay and not self.file_okay:\n            self.name = _(\"directory\")\n        else:\n            self.name = _(\"path\")\n\n    def to_info_dict(self) -> PathInfoDict:\n        return {\n            \"exists\": self.exists,\n            \"file_okay\": self.file_okay,\n            \"dir_okay\": self.dir_okay,\n            \"writable\": self.writable,\n            \"readable\": self.readable,\n            \"allow_dash\": self.allow_dash,\n            **super().to_info_dict(),\n        }\n\n    def coerce_path_result(self, value: str | os.PathLike[str]) -> _PathT_co:\n        path_type: type[t.Any] | None = self.type\n        rv: t.Any = value\n\n        if path_type is not None and not isinstance(value, path_type):\n            if path_type is str:\n                rv = os.fsdecode(value)\n            elif path_type is bytes:\n                rv = os.fsencode(value)\n            else:\n                rv = path_type(value)\n\n        return t.cast(\"_PathT_co\", rv)\n\n    def convert(\n        self,\n        value: str | os.PathLike[str],\n        param: Parameter | None,\n        ctx: Context | None,\n    ) -> _PathT_co:\n        rv = value\n\n        dash = b\"-\" if isinstance(rv, bytes) else \"-\"\n        is_dash = self.file_okay and self.allow_dash and rv == dash\n\n        if not is_dash:\n            if self.resolve_path:\n                rv = os.path.realpath(rv)\n\n            try:\n                st = os.stat(rv)\n            except OSError:\n                if not self.exists:\n                    return self.coerce_path_result(rv)\n                self.fail(\n                    _(\"{name} {filename!r} does not exist.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if not self.file_okay and stat.S_ISREG(st.st_mode):\n                self.fail(\n                    _(\"{name} {filename!r} is a file.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n            if not self.dir_okay and stat.S_ISDIR(st.st_mode):\n                self.fail(\n                    _(\"{name} {filename!r} is a directory.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if self.readable and not os.access(rv, os.R_OK):\n                self.fail(\n                    _(\"{name} {filename!r} is not readable.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if self.writable and not os.access(rv, os.W_OK):\n                self.fail(\n                    _(\"{name} {filename!r} is not writable.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if self.executable and not os.access(value, os.X_OK):\n                self.fail(\n                    _(\"{name} {filename!r} is not executable.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n        return self.coerce_path_result(rv)\n\n    def shell_complete(\n        self, ctx: Context, param: Parameter, incomplete: str\n    ) -> list[CompletionItem]:\n        \"\"\"Return a special completion marker that tells the completion\n        system to use the shell to provide path completions for only\n        directories or any paths.\n\n        :param ctx: Invocation context for this command.\n        :param param: The parameter that is requesting completion.\n        :param incomplete: Value being completed. May be empty.\n\n        .. versionadded:: 8.0\n        \"\"\"\n        from click.shell_completion import CompletionItem\n\n        type = \"dir\" if self.dir_okay and not self.file_okay else \"file\"\n        return [CompletionItem(incomplete, type=type)]\n\n\nclass TupleInfoDict(ParamTypeInfoDict):\n    types: cabc.Sequence[ParamTypeInfoDict]\n\n\nclass Tuple(CompositeParamType[tuple[t.Any, ...]]):\n    \"\"\"The default behavior of Click is to apply a type on a value directly.\n    This works well in most cases, except for when `nargs` is set to a fixed\n    count and different types should be used for different items.  In this\n    case the :class:`Tuple` type can be used.  This type can only be used\n    if `nargs` is set to a fixed number.\n\n    For more information see :ref:`tuple-type`.\n\n    This can be selected by using a Python tuple literal as a type.\n\n    :param types: a list of types that should be used for the tuple items.\n    \"\"\"\n\n    def __init__(self, types: cabc.Sequence[type[t.Any] | ParamType[t.Any]]) -> None:\n        self.types: cabc.Sequence[ParamType[t.Any]] = [convert_type(ty) for ty in types]\n\n    def to_info_dict(self) -> TupleInfoDict:\n        return {\n            \"types\": [ty.to_info_dict() for ty in self.types],\n            **super().to_info_dict(),\n        }\n\n    @property\n    def name(self) -> str:  # type: ignore[override]\n        return f\"<{' '.join(ty.name for ty in self.types)}>\"\n\n    @property\n    def arity(self) -> int:  # type: ignore[override]\n        return len(self.types)\n\n    def convert(\n        self, value: t.Any, param: Parameter | None, ctx: Context | None\n    ) -> tuple[t.Any, ...]:\n        len_type = len(self.types)\n        len_value = len(value)\n\n        if len_value != len_type:\n            self.fail(\n                ngettext(\n                    \"{len_type} values are required, but {len_value} was given.\",\n                    \"{len_type} values are required, but {len_value} were given.\",\n                    len_value,\n                ).format(len_type=len_type, len_value=len_value),\n                param=param,\n                ctx=ctx,\n            )\n\n        return tuple(\n            ty(x, param, ctx) for ty, x in zip(self.types, value, strict=False)\n        )\n\n\ndef _guess_type(\n    ty: type[t.Any] | ParamType[t.Any] | None,\n    default: t.Any | None,\n) -> type[t.Any] | tuple[type[t.Any], ...] | ParamType[t.Any] | None:\n    \"\"\"Infer a type from *ty* or *default*.\n\n    Returns *ty* unchanged when it is not ``None``.  Otherwise inspects\n    *default* to produce a ``type``, a ``tuple`` of types (for tuple\n    defaults), or ``None``.\n    \"\"\"\n    if ty is not None:\n        return ty\n\n    if default is None:\n        return None\n\n    if not isinstance(default, (tuple, list)):\n        return type(default)\n\n    # If the default is empty, return None so convert_type falls\n    # through to STRING.\n    if not default:\n        return None\n\n    item = default[0]\n\n    # A sequence of iterables needs to detect the inner types.\n    # Can't call convert_type recursively because that would\n    # incorrectly unwind the tuple to a single type.\n    if isinstance(item, (tuple, list)):\n        return tuple(map(type, item))\n\n    return type(item)\n\n\n@t.overload\ndef convert_type(ty: None, default: None = None) -> StringParamType: ...\n@t.overload\ndef convert_type(\n    ty: type | ParamType[t.Any], default: t.Any | None = None\n) -> ParamType[t.Any]: ...\n@t.overload\ndef convert_type(\n    ty: t.Any | None, default: t.Any | None = None\n) -> ParamType[t.Any]: ...\ndef convert_type(\n    ty: t.Any | None = None, default: t.Any | None = None\n) -> ParamType[t.Any]:\n    \"\"\"Find the most appropriate :class:`ParamType` for the given Python\n    type. If the type isn't provided, it can be inferred from a default\n    value.\n    \"\"\"\n    guessed = _guess_type(ty, default)\n    is_guessed = guessed is not ty\n\n    if isinstance(guessed, tuple):\n        return Tuple(guessed)\n\n    if isinstance(guessed, ParamType):\n        return guessed\n\n    if guessed is str or guessed is None:\n        return STRING\n\n    if guessed is int:\n        return INT\n\n    if guessed is float:\n        return FLOAT\n\n    if guessed is bool:\n        return BOOL\n\n    if is_guessed:\n        return STRING\n\n    if __debug__:\n        try:\n            if issubclass(guessed, ParamType):\n                raise AssertionError(\n                    f\"Attempted to use an uninstantiated parameter type ({guessed}).\"\n                )\n        except TypeError:\n            # guessed is an instance (correct), so issubclass fails.\n            pass\n\n    return FuncParamType(guessed)\n\n\n#: A dummy parameter type that just does nothing.  From a user's\n#: perspective this appears to just be the same as `STRING` but\n#: internally no string conversion takes place if the input was bytes.\n#: This is usually useful when working with file paths as they can\n#: appear in bytes and unicode.\n#:\n#: For path related uses the :class:`Path` type is a better choice but\n#: there are situations where an unprocessed type is useful which is why\n#: it is provided.\n#:\n#: .. versionadded:: 4.0\nUNPROCESSED: t.Final[UnprocessedParamType] = UnprocessedParamType()\n\n#: A unicode string parameter type which is the implicit default.  This\n#: can also be selected by using ``str`` as type.\nSTRING: t.Final[StringParamType] = StringParamType()\n\n#: An integer parameter.  This can also be selected by using ``int`` as\n#: type.\nINT: t.Final[IntParamType] = IntParamType()\n\n#: A floating point value parameter.  This can also be selected by using\n#: ``float`` as type.\nFLOAT: t.Final[FloatParamType] = FloatParamType()\n\n#: A boolean parameter.  This is the default for boolean flags.  This can\n#: also be selected by using ``bool`` as a type.\nBOOL: t.Final[BoolParamType] = BoolParamType()\n\n#: A UUID parameter.\nUUID: t.Final[UUIDParameterType] = UUIDParameterType()\n\n\nclass OptionHelpExtra(t.TypedDict, total=False):\n    envvars: tuple[str, ...]\n    default: str\n    range: str\n    required: str\n"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 13295,
+        "completion_tokens": 43,
+        "cached_tokens": 10167,
+        "extra": {
+          "thoughts_tokens": 19,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-12-03T09:38:48.311Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-12-03T09:38:53.330Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "reasoning_content": "Analyzing Type System: I've been examining `src/click/types.py`. The current plan focuses on `_NumberRangeBase`. I intend to add a `step` parameter to `__init__` and store it. However, I need to make a note to ensure that I do not modify the output of `to_info_dict()`, as the requirements state this output must be unchanged.\nImplementing Step Validation: I'm working on implementing the step validation logic within the `convert` method. The goal is to ensure that parsed values align with the `step` interval, especially concerning min and floating-point precision tolerances. Specifically, I'm now modifying `IntRange`, updating its `__init__` to accept a `step` parameter, and correctly passing it on to `_NumberRangeBase`. I'm verifying the inheritance structure, too.\nRefining Inheritance Structure: I'm now focusing on refining the inheritance structure. I'm starting by adding the `step` parameter to `_NumberRangeBase`'s `__init__`, and I will now check the `_NumberRangeBase.convert` method to determine the best place to add the step validation logic. I'm also ensuring the correct parameter definitions are maintained for both `IntRange` and `FloatRange`, as specified in the requirements.\nAdding Step to FloatRange: I'm currently working to add the `step` parameter to the `_NumberRangeBase` and `FloatRange` classes. My focus is now on the `convert` method. I've located the appropriate place within `_NumberRangeBase`'s `convert` method to include the step validation. I am ensuring that I do not break the tests during this phase. I plan to refine the exception messages to provide clear guidance to the user, as the current message will be too generic after this change.\nClarifying Step Validation: I've clarified the step validation logic. The calculation is `offset = rv - (min if min is not None else 0)`, and then `is_valid = offset % step == 0`, with float precision handling. I also now understand that when `step` is specified and `clamp` is enabled, values violating the step constraint must fail, even if they're within bounds, so the validation should occur after clamping. I need to make sure this is accurate.",
+      "tool_calls": [
+        {
+          "tool_call_id": "update_topic__call_8340571032298592957",
+          "function_name": "update_topic",
+          "arguments": {
+            "summary": "I have analyzed the `src/click/types.py` file and identified the necessary modifications to `_NumberRangeBase`, `IntRange`, and `FloatRange`. I am ready to implement the `step` parameter, add the validation logic in `_NumberRangeBase.convert`, and handle the clamping behavior as required. I will start by updating the constructor and then implement the validation logic.",
+            "title": "Implementing Step Validation in Number Ranges",
+            "strategic_intent": "I am now transitioning to the implementation phase. I will modify `_NumberRangeBase`, `IntRange`, and `FloatRange` in `src/click/types.py` to include the `step` parameter and implement the necessary validation logic."
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "update_topic__call_8340571032298592957",
+            "content": "Current topic: \"Implementing Step Validation in Number Ranges\"\nTopic summary: I have analyzed the `src/click/types.py` file and identified the necessary modifications to `_NumberRangeBase`, `IntRange`, and `FloatRange`. I am ready to implement the `step` parameter, add the validation logic in `_NumberRangeBase.convert`, and handle the clamping behavior as required. I will start by updating the constructor and then implement the validation logic.\n\nStrategic Intent: I am now transitioning to the implementation phase. I will modify `_NumberRangeBase`, `IntRange`, and `FloatRange` in `src/click/types.py` to include the `step` parameter and implement the necessary validation logic."
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 26152,
+        "completion_tokens": 1496,
+        "cached_tokens": 12238,
+        "extra": {
+          "thoughts_tokens": 1331,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-12-03T09:38:53.337Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-12-03T09:38:58.507Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "reasoning_content": "Refining The Constructor: I'm currently working on modifying the `_NumberRangeBase` constructor. My focus is on adding a `step` parameter. I'm taking into account the current constructor definition, specifically the parameters `min` and `max`. It seems straightforward, but I'll make sure to handle any potential interactions carefully.\nAdjusting Type Parameters: I've been reviewing the type hints. Introducing the `step` parameter to the constructor means I need to adjust the type parameters as well. I'm considering how `IntRange` and `FloatRange` interact with the base class now. The current `_FloatValueT_co` is covariant and bounded to float, which poses a conflict with IntRange inheriting from `_NumberRangeBase` with int type. I must address this for proper type safety.",
+      "tool_calls": [
+        {
+          "tool_call_id": "replace__call_8655935093973353194",
+          "function_name": "replace",
+          "arguments": {
+            "new_string": "    def __init__(\n        self,\n        min: _FloatValueT_co | None = None,\n        max: _FloatValueT_co | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n        step: _FloatValueT_co | None = None,\n    ) -> None:\n        self.min = min\n        self.max = max\n        self.min_open = min_open\n        self.max_open = max_open\n        self.clamp = clamp\n        self.step = step",
+            "old_string": "    def __init__(\n        self,\n        min: _FloatValueT_co | None = None,\n        max: _FloatValueT_co | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n    ) -> None:\n        self.min = min\n        self.max = max\n        self.min_open = min_open\n        self.max_open = max_open\n        self.clamp = clamp",
+            "file_path": "src/click/types.py",
+            "instruction": "Update `_NumberRangeBase.__init__` to include the `step` parameter and store it in `self.step`."
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "replace__call_8655935093973353194",
+            "content": "Successfully modified file: /app/src/click/types.py (1 replacements). Here is the updated code:\n...\n        min: _FloatValueT_co | None = None,\n        max: _FloatValueT_co | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n        step: _FloatValueT_co | None = None,\n    ) -> None:\n        self.min = min\n        self.max = max\n        self.min_open = min_open\n        self.max_open = max_open\n        self.clamp = clamp\n        self.step = step\n\n    def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]:\n        return {\n            \"min\": self.min,\n            \"max\": self.max,\n..."
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 27812,
+        "completion_tokens": 944,
+        "cached_tokens": 24474,
+        "extra": {
+          "thoughts_tokens": 623,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-12-03T09:38:58.530Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 10,
+      "timestamp": "2026-12-03T09:39:00.306Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "replace__call_9489839945337676021",
+          "function_name": "replace",
+          "arguments": {
+            "new_string": "    min: _FloatValueT_co | None\n    max: _FloatValueT_co | None\n    min_open: bool\n    max_open: bool\n    clamp: bool\n    step: _FloatValueT_co | None",
+            "old_string": "    min: _FloatValueT_co | None\n    max: _FloatValueT_co | None\n    min_open: bool\n    max_open: bool\n    clamp: bool",
+            "file_path": "src/click/types.py",
+            "instruction": "Add `step: _FloatValueT_co | None` to the class attributes of `_NumberRangeBase`."
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "replace__call_9489839945337676021",
+            "content": "Successfully modified file: /app/src/click/types.py (1 replacements). Here is the updated code:\n...\n    min: _FloatValueT_co | None\n    max: _FloatValueT_co | None\n    min_open: bool\n    max_open: bool\n    clamp: bool\n    step: _FloatValueT_co | None\n\n    def __init__(\n        self,\n        min: _FloatValueT_co | None = None,\n        max: _FloatValueT_co | None = None,\n..."
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 28969,
+        "completion_tokens": 342,
+        "cached_tokens": 26509,
+        "extra": {
+          "thoughts_tokens": 181,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 11,
+      "timestamp": "2026-12-03T09:39:00.329Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 12,
+      "timestamp": "2026-12-03T09:39:10.827Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "reasoning_content": "Refining Value Clamping: I've just refined the value clamping logic within the `_NumberRangeBase.convert` method. My current focus centers on integrating `step` validation into this clamping mechanism. The goal is to ensure that values are properly adjusted and validated against both the minimum/maximum bounds and the specified step size, maintaining numerical integrity.\nRevisiting Step Validation: I'm now reconsidering the sequence of operations within my value conversion process. I was initially unsure whether to perform step validation before or after clamping. The specification has clarified the correct approach: clamping must occur first, followed by a step constraint check. This ensures values within bounds are rejected if they violate the step. I'm now developing the alignment calculation logic and will determine how to use the `min` as a base value in the calculation, or zero if no `min` is specified.\nAnalyzing Step Alignment: I'm now investigating step alignment logic for both integer and floating-point ranges. My focus is on achieving this with accuracy and robustness. The core requirement is that values must align with the specified `step` relative to `min` (or zero if `min` is absent). I'm considering using the modulo operator to check this. For floats, I must consider floating-point precision tolerances and will utilize epsilon or similar methods to implement my comparison. I'm focusing on the implementation details, like offset calculations.\nImplementing Step Constraints: I'm now implementing the step constraint logic. My latest focus involves floating-point number comparisons within the alignment checks, which is complex due to precision limits. I'm experimenting with a comparison strategy using `math.isclose` for the `FloatRange` case, but will need to handle integer ranges using an alternate approach. I am now rethinking the integration of the `IntRange` and `FloatRange` into the generic approach.\nConsolidating Number Ranges: I'm now consolidating the step validation logic within the base `_NumberRangeBase` class. My plan is to handle step alignment for both integer and floating-point ranges directly in the base class, since `_NumberRangeBase` is a base class of both `IntRange` and `FloatRange`. The challenge is ensuring it handles both data types, and my initial idea to override the `convert` method in `FloatRange` is wrong.\nFinalizing Range Logic: I've just refined the step alignment calculations. I've focused on `base` value calculations, considering `self.min`, or zero if `min` is absent. For precise validation, I've implemented a comparison strategy that utilizes `math.isclose` for handling potential floating-point precision issues with an appropriate tolerance, as well as an exact method for integers. Now I've finalized the `_NumberRangeBase` refinements. My logic handles the integer and float scenarios, including potential zero steps.",
+      "tool_calls": [
+        {
+          "tool_call_id": "replace__call_14492803584416103431",
+          "function_name": "replace",
+          "arguments": {
+            "instruction": "Implement `step` validation in `_NumberRangeBase.convert` to ensure values align with the step increment, handling both integer and floating-point types with appropriate tolerance for floats.",
+            "new_string": "    def convert(\n        self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _FloatValueT_co:\n        import math\n        import operator\n\n        rv = super().convert(value, param, ctx)\n        min = self.min\n        max = self.max\n        lt_min: bool = min is not None and (\n            operator.le if self.min_open else operator.lt\n        )(rv, min)\n        gt_max: bool = max is not None and (\n            operator.ge if self.max_open else operator.gt\n        )(rv, max)\n\n        if self.clamp:\n            if min is not None and lt_min:\n                rv = self._clamp(min, 1, self.min_open)\n                lt_min = False\n\n            if max is not None and gt_max:\n                rv = self._clamp(max, -1, self.max_open)\n                gt_max = False\n\n        if self.step is not None:\n            base = self.min if self.min is not None else 0\n            diff = (rv - base) / self.step\n\n            if not math.isclose(diff, round(diff), rel_tol=1e-9, abs_tol=1e-9):\n                self.fail(\n                    _(\"{value} is not a multiple of {step} relative to {base}.\").format(\n                        value=rv, step=self.step, base=base\n                    ),\n                    param,\n                    ctx,\n                )\n\n        if lt_min or gt_max:\n            self.fail(\n                _(\"{value} is not in the range {range}.\").format(\n                    value=rv, range=self._describe_range()\n                ),\n                param,\n                ctx,\n            )\n\n        return rv",
+            "old_string": "    def convert(\n        self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _FloatValueT_co:\n        import operator\n\n        rv = super().convert(value, param, ctx)\n        min = self.min\n        max = self.max\n        lt_min: bool = min is not None and (\n            operator.le if self.min_open else operator.lt\n        )(rv, min)\n        gt_max: bool = max is not None and (\n            operator.ge if self.max_open else operator.gt\n        )(rv, max)\n\n        if self.clamp:\n            if min is not None and lt_min:\n                return self._clamp(min, 1, self.min_open)\n\n            if max is not None and gt_max:\n                return self._clamp(max, -1, self.max_open)\n\n        if lt_min or gt_max:\n            self.fail(\n                _(\"{value} is not in the range {range}.\").format(\n                    value=rv, range=self._describe_range()\n                ),\n                param,\n                ctx,\n            )\n\n        return rv",
+            "file_path": "src/click/types.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "replace__call_14492803584416103431",
+            "content": "Successfully modified file: /app/src/click/types.py (1 replacements). Here is the updated code:\n...\n        }\n\n    def convert(\n        self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _FloatValueT_co:\n        import math\n        import operator\n\n        rv = super().convert(value, param, ctx)\n        min = self.min\n        max = self.max\n...\n            operator.ge if self.max_open else operator.gt\n        )(rv, max)\n\n        if self.clamp:\n            if min is not None and lt_min:\n                rv = self._clamp(min, 1, self.min_open)\n                lt_min = False\n\n            if max is not None and gt_max:\n                rv = self._clamp(max, -1, self.max_open)\n                gt_max = False\n\n        if self.step is not None:\n            base = self.min if self.min is not None else 0\n            diff = (rv - base) / self.step\n\n            if not math.isclose(diff, round(diff), rel_tol=1e-9, abs_tol=1e-9):\n                self.fail(\n                    _(\"{value} is not a multiple of {step} relative to {base}.\").format(\n                        value=rv, step=self.step, base=base\n                    ),\n                    param,\n                    ctx,\n                )\n\n        if lt_min or gt_max:\n            self.fail(\n                _(\"{value} is not in the range {range}.\").format(\n                    value=rv, range=self._describe_range()\n                ),\n..."
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 29445,
+        "completion_tokens": 2262,
+        "cached_tokens": 26502,
+        "extra": {
+          "thoughts_tokens": 1484,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 13,
+      "timestamp": "2026-12-03T09:39:10.842Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 14,
+      "timestamp": "2026-12-03T09:39:23.767Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "reasoning_content": "Refining Edge Case Handling: I've zeroed in on an edge case involving how `lt_min` and `gt_max` are handled after clamping the returned value (`rv`). The current implementation initializes these flags before clamping, but that changes the validity of those flags. My revision flags them as `False` after clamping; I think this is consistent with the subsequent logic.\nRevisiting Clamp Logic: I'm confident in how the clamping now works. If `_clamp` returns the clamped value, the flags are reset as expected. Now, I need to update `IntRange.__init__` and `FloatRange.__init__` to pass `step` to the superclass initializer. I see that `IntRange` didn't have an `__init__` before, so I'm adding it.",
+      "tool_calls": [
+        {
+          "tool_call_id": "replace__call_10161071555129106216",
+          "function_name": "replace",
+          "arguments": {
+            "file_path": "src/click/types.py",
+            "instruction": "Add `__init__` to `IntRange` and update `FloatRange.__init__` to include the `step` parameter and pass it to the `super().__init__` call.",
+            "old_string": "class IntRange(_NumberRangeBase[int, int], IntParamType):\n    \"\"\"Restrict an :data:`click.INT` value to a range of accepted\n    values. See :ref:`ranges`.\n\n    If ``min`` or ``max`` are not passed, any value is accepted in that\n    direction. If ``min_open`` or ``max_open`` are enabled, the\n    corresponding boundary is not included in the range.\n\n    If ``clamp`` is enabled, a value outside the range is clamped to the\n    boundary instead of failing.\n\n    .. versionchanged:: 8.0\n        Added the ``min_open`` and ``max_open`` parameters.\n    \"\"\"\n\n    name = \"integer range\"\n\n    def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:\n        if not open:\n            return bound\n\n        return bound + dir\n\n\nclass FloatParamType(_NumberParamTypeBase[t.SupportsFloat | t.SupportsIndex, float]):\n    name = \"float\"\n    _number_class = float\n\n    def __repr__(self) -> str:\n        return \"FLOAT\"\n\n\nclass FloatRange(_NumberRangeBase[float, float], FloatParamType):\n    \"\"\"Restrict a :data:`click.FLOAT` value to a range of accepted\n    values. See :ref:`ranges`.\n\n    If ``min`` or ``max`` are not passed, any value is accepted in that\n    direction. If ``min_open`` or ``max_open`` are enabled, the\n    corresponding boundary is not included in the range.\n\n    If ``clamp`` is enabled, a value outside the range is clamped to the\n    boundary instead of failing. This is not supported if either\n    boundary is marked ``open``.\n\n    .. versionchanged:: 8.0\n        Added the ``min_open`` and ``max_open`` parameters.\n    \"\"\"\n\n    name = \"float range\"\n\n    def __init__(\n        self,\n        min: float | None = None,\n        max: float | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n    ) -> None:\n        super().__init__(\n            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp\n        )\n\n        if (min_open or max_open) and clamp:\n            raise TypeError(\"Clamping is not supported for open bounds.\")",
+            "new_string": "class IntRange(_NumberRangeBase[int, int], IntParamType):\n    \"\"\"Restrict an :data:`click.INT` value to a range of accepted\n    values. See :ref:`ranges`.\n\n    If ``min`` or ``max`` are not passed, any value is accepted in that\n    direction. If ``min_open`` or ``max_open`` are enabled, the\n    corresponding boundary is not included in the range.\n\n    If ``clamp`` is enabled, a value outside the range is clamped to the\n    boundary instead of failing.\n\n    .. versionchanged:: 8.0\n        Added the ``min_open`` and ``max_open`` parameters.\n    \"\"\"\n\n    name = \"integer range\"\n\n    def __init__(\n        self,\n        min: int | None = None,\n        max: int | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n        step: int | None = None,\n    ) -> None:\n        super().__init__(\n            min=min,\n            max=max,\n            min_open=min_open,\n            max_open=max_open,\n            clamp=clamp,\n            step=step,\n        )\n\n    def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:\n        if not open:\n            return bound\n\n        return bound + dir\n\n\nclass FloatParamType(_NumberParamTypeBase[t.SupportsFloat | t.SupportsIndex, float]):\n    name = \"float\"\n    _number_class = float\n\n    def __repr__(self) -> str:\n        return \"FLOAT\"\n\n\nclass FloatRange(_NumberRangeBase[float, float], FloatParamType):\n    \"\"\"Restrict a :data:`click.FLOAT` value to a range of accepted\n    values. See :ref:`ranges`.\n\n    If ``min`` or ``max`` are not passed, any value is accepted in that\n    direction. If ``min_open`` or ``max_open`` are enabled, the\n    corresponding boundary is not included in the range.\n\n    If ``clamp`` is enabled, a value outside the range is clamped to the\n    boundary instead of failing. This is not supported if either\n    boundary is marked ``open``.\n\n    .. versionchanged:: 8.0\n        Added the ``min_open`` and ``max_open`` parameters.\n    \"\"\"\n\n    name = \"float range\"\n\n    def __init__(\n        self,\n        min: float | None = None,\n        max: float | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n        step: float | None = None,\n    ) -> None:\n        super().__init__(\n            min=min,\n            max=max,\n            min_open=min_open,\n            max_open=max_open,\n            clamp=clamp,\n            step=step,\n        )\n\n        if (min_open or max_open) and clamp:\n            raise TypeError(\"Clamping is not supported for open bounds.\")"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "replace__call_10161071555129106216",
+            "content": "Successfully modified file: /app/src/click/types.py (1 replacements). Here is the updated code:\n...\n        Added the ``min_open`` and ``max_open`` parameters.\n    \"\"\"\n\n    name = \"integer range\"\n\n    def __init__(\n        self,\n        min: int | None = None,\n        max: int | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n        step: int | None = None,\n    ) -> None:\n        super().__init__(\n            min=min,\n            max=max,\n            min_open=min_open,\n            max_open=max_open,\n            clamp=clamp,\n            step=step,\n        )\n\n    def _clamp(self, bound: int, dir: t.Literal[1, -1], open: bool) -> int:\n        if not open:\n            return bound\n\n        return bound + dir\n...\n        min: float | None = None,\n        max: float | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n        step: float | None = None,\n    ) -> None:\n        super().__init__(\n            min=min,\n            max=max,\n            min_open=min_open,\n            max_open=max_open,\n            clamp=clamp,\n            step=step,\n        )\n\n        if (min_open or max_open) and clamp:\n            raise TypeError(\"Clamping is not supported for open bounds.\")\n\n..."
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 32112,
+        "completion_tokens": 1977,
+        "cached_tokens": 28543,
+        "extra": {
+          "thoughts_tokens": 618,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 15,
+      "timestamp": "2026-12-03T09:39:23.778Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 16,
+      "timestamp": "2026-12-03T09:39:31.292Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "list_directory__call_7462043101846439414",
+          "function_name": "list_directory",
+          "arguments": {
+            "dir_path": "tests/test_types/"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "list_directory__call_7462043101846439414",
+            "content": "Directory listing for /app/tests/test_types:\n__init__.py (0 bytes)\ntest_Choice.py (224 bytes)\ntest_convert_type.py (3151 bytes)\ntest_File.py (994 bytes)\ntest_FloatRange.py (1168 bytes)\ntest_FuncParamType.py (539 bytes)\ntest_IntRange.py (1219 bytes)\ntest_ParamType.py (746 bytes)\ntest_Path.py (5637 bytes)"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 34477,
+        "completion_tokens": 71,
+        "cached_tokens": 30582,
+        "extra": {
+          "thoughts_tokens": 48,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 17,
+      "timestamp": "2026-12-03T09:39:31.299Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 18,
+      "timestamp": "2026-12-03T09:39:32.232Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "read_file__call_5304449519862416912",
+          "function_name": "read_file",
+          "arguments": {
+            "file_path": "tests/test_types/test_IntRange.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "read_file__call_5304449519862416912",
+            "content": "import pytest\n\nimport click\n\n\n@pytest.mark.parametrize(\n    (\"type\", \"value\", \"expect\"),\n    [\n        (click.IntRange(0, 5), \"3\", 3),\n        (click.IntRange(5), \"5\", 5),\n        (click.IntRange(5), \"100\", 100),\n        (click.IntRange(max=5), \"5\", 5),\n        (click.IntRange(max=5), \"-100\", -100),\n        (click.IntRange(0, clamp=True), \"-1\", 0),\n        (click.IntRange(max=5, clamp=True), \"6\", 5),\n        (click.IntRange(0, min_open=True, clamp=True), \"0\", 1),\n        (click.IntRange(max=5, max_open=True, clamp=True), \"5\", 4),\n    ],\n)\ndef test_range(type, value, expect):\n    assert type.convert(value, None, None) == expect\n\n\n@pytest.mark.parametrize(\n    (\"type\", \"value\", \"expect\"),\n    [\n        (click.IntRange(0, 5), \"6\", \"6 is not in the range 0<=x<=5.\"),\n        (click.IntRange(5), \"4\", \"4 is not in the range x>=5.\"),\n        (click.IntRange(max=5), \"6\", \"6 is not in the range x<=5.\"),\n        (click.IntRange(0, 5, min_open=True), 0, \"0<x<=5\"),\n        (click.IntRange(0, 5, max_open=True), 5, \"0<=x<5\"),\n    ],\n)\ndef test_range_fail(type, value, expect):\n    with pytest.raises(click.BadParameter) as exc_info:\n        type.convert(value, None, None)\n\n    assert expect in exc_info.value.message\n"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 34689,
+        "completion_tokens": 95,
+        "cached_tokens": 32612,
+        "extra": {
+          "thoughts_tokens": 66,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 19,
+      "timestamp": "2026-12-03T09:39:32.236Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 20,
+      "timestamp": "2026-12-03T09:39:35.299Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "read_file__call_14869306516721499967",
+          "function_name": "read_file",
+          "arguments": {
+            "file_path": "tests/test_types/test_FloatRange.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "read_file__call_14869306516721499967",
+            "content": "import pytest\n\nimport click\n\n\n@pytest.mark.parametrize(\n    (\"type\", \"value\", \"expect\"),\n    [\n        (click.FloatRange(0.5, 1.5), \"1.2\", 1.2),\n        (click.FloatRange(0.5, min_open=True), \"0.51\", 0.51),\n        (click.FloatRange(max=1.5, max_open=True), \"1.49\", 1.49),\n        (click.FloatRange(0.5, clamp=True), \"-0.0\", 0.5),\n        (click.FloatRange(max=1.5, clamp=True), \"inf\", 1.5),\n    ],\n)\ndef test_range(type, value, expect):\n    assert type.convert(value, None, None) == expect\n\n\n@pytest.mark.parametrize(\n    (\"type\", \"value\", \"expect\"),\n    [\n        (click.FloatRange(0.5, min_open=True), 0.5, \"x>0.5\"),\n        (click.FloatRange(max=1.5, max_open=True), 1.5, \"x<1.5\"),\n    ],\n)\ndef test_range_fail(type, value, expect):\n    with pytest.raises(click.BadParameter) as exc_info:\n        type.convert(value, None, None)\n\n    assert expect in exc_info.value.message\n\n\ndef test_float_range_no_clamp_open():\n    with pytest.raises(TypeError):\n        click.FloatRange(0, 1, max_open=True, clamp=True)\n\n    sneaky = click.FloatRange(0, 1, max_open=True)\n    sneaky.clamp = True\n\n    with pytest.raises(RuntimeError):\n        sneaky.convert(\"1.5\", None, None)\n"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 35268,
+        "completion_tokens": 156,
+        "cached_tokens": 32606,
+        "extra": {
+          "thoughts_tokens": 127,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 21,
+      "timestamp": "2026-12-03T09:39:35.309Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 22,
+      "timestamp": "2026-12-03T09:39:40.288Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "reasoning_content": "Constructing Tests Now: I'm creating a new test file, `tests/test_types/test_RangeStep.py`, to house new tests for `IntRange` and `FloatRange`. The goal is focused testing of the constructors and to make sure to avoid modifying the current tests in the library. This should create sufficient coverage for the new feature.\nRefining Conversion Logic: I'm now integrating step validation logic into `IntRange` and `FloatRange`. The current focus is on handling the `step` parameter and ensuring values align with it, particularly during conversions. I'm writing tests that cover scenarios with and without a minimum value. I will test cases with `clamp` enabled as well to make sure step-violating values are not silently accepted.\nClarifying Clamping Behavior: I'm now clarifying the clamping behavior for ranges with specified steps. The key is to ensure that even clamped values adhere to the step constraint. I'm focusing on the interaction between out-of-bounds values, clamping, and step validation. I will verify that clamped values respect the step and that non-step-compliant clamped values are rejected. I'm now drafting tests for this specific scenario.\nValidating Clamped Values: I'm now focusing on clamped value validation with the `step` constraint. My current focus is verifying that when a value is clamped (due to being out of bounds), it's still checked against the step. If the clamped value violates the step constraint, the conversion should fail. I'm writing specific tests to confirm that this behavior is enforced, and that out-of-bounds inputs that would otherwise be within bounds *after* clamping and validation are correctly handled.",
+      "tool_calls": [
+        {
+          "tool_call_id": "write_file__call_6328182758500317109",
+          "function_name": "write_file",
+          "arguments": {
+            "content": "import pytest\nimport click\n\ndef test_int_range_step():\n    rng = click.IntRange(min=0, max=10, step=2)\n    assert rng.convert(\"4\", None, None) == 4\n    assert rng.convert(\"0\", None, None) == 0\n    assert rng.convert(\"10\", None, None) == 10\n    with pytest.raises(click.BadParameter):\n        rng.convert(\"3\", None, None)\n\ndef test_int_range_step_with_min():\n    rng = click.IntRange(min=1, max=10, step=2)\n    # base is 1, steps: 1, 3, 5, 7, 9\n    assert rng.convert(\"3\", None, None) == 3\n    assert rng.convert(\"1\", None, None) == 1\n    with pytest.raises(click.BadParameter):\n        rng.convert(\"2\", None, None)\n\ndef test_float_range_step():\n    rng = click.FloatRange(min=0.0, max=1.0, step=0.25)\n    assert rng.convert(\"0.5\", None, None) == 0.5\n    assert rng.convert(\"0.75\", None, None) == 0.75\n    assert rng.convert(\"1.0\", None, None) == 1.0\n    with pytest.raises(click.BadParameter):\n        rng.convert(\"0.3\", None, None)\n\ndef test_float_range_precision():\n    # Test with floating point precision\n    # 0.1 + 0.2 = 0.30000000000000004\n    # 0.3 should be aligned with 0.1 step\n    rng = click.FloatRange(min=0.0, max=1.0, step=0.1)\n    # Using the value 0.3 as a float\n    assert rng.convert(0.3, None, None) == 0.3\n\ndef test_range_step_clamp():\n    # Boundary is aligned.\n    rng = click.IntRange(min=0, max=10, step=2, clamp=True)\n    assert rng.convert(\"11\", None, None) == 10\n    \n    # Boundary is not aligned?\n    # Actually, the base is `min` or `0`.\n    # If base=0, step=3. Boundary=10 (not multiple of 3).\n    # If clamped to 10, (10-0)%3 = 1 != 0. Should fail.\n    \n    rng2 = click.IntRange(min=0, max=10, step=3, clamp=True)\n    with pytest.raises(click.BadParameter):\n        # 11 -> clamps to 10. 10 is not multiple of 3 relative to 0.\n        rng2.convert(\"11\", None, None)\n",
+            "file_path": "tests/test_types/test_RangeStep.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "write_file__call_6328182758500317109",
+            "content": "Successfully created and wrote to new file: /app/tests/test_types/test_RangeStep.py. Here is the updated code:\nimport pytest\nimport click\n\ndef test_int_range_step():\n    rng = click.IntRange(min=0, max=10, step=2)\n    assert rng.convert(\"4\", None, None) == 4\n    assert rng.convert(\"0\", None, None) == 0\n    assert rng.convert(\"10\", None, None) == 10\n    with pytest.raises(click.BadParameter):\n        rng.convert(\"3\", None, None)\n\ndef test_int_range_step_with_min():\n    rng = click.IntRange(min=1, max=10, step=2)\n    # base is 1, steps: 1, 3, 5, 7, 9\n    assert rng.convert(\"3\", None, None) == 3\n    assert rng.convert(\"1\", None, None) == 1\n    with pytest.raises(click.BadParameter):\n        rng.convert(\"2\", None, None)\n\ndef test_float_range_step():\n    rng = click.FloatRange(min=0.0, max=1.0, step=0.25)\n    assert rng.convert(\"0.5\", None, None) == 0.5\n    assert rng.convert(\"0.75\", None, None) == 0.75\n    assert rng.convert(\"1.0\", None, None) == 1.0\n    with pytest.raises(click.BadParameter):\n        rng.convert(\"0.3\", None, None)\n\ndef test_float_range_precision():\n    # Test with floating point precision\n    # 0.1 + 0.2 = 0.30000000000000004\n    # 0.3 should be aligned with 0.1 step\n    rng = click.FloatRange(min=0.0, max=1.0, step=0.1)\n    # Using the value 0.3 as a float\n    assert rng.convert(0.3, None, None) == 0.3\n\ndef test_range_step_clamp():\n    # Boundary is aligned.\n    rng = click.IntRange(min=0, max=10, step=2, clamp=True)\n    assert rng.convert(\"11\", None, None) == 10\n    \n    # Boundary is not aligned?\n    # Actually, the base is `min` or `0`.\n    # If base=0, step=3. Boundary=10 (not multiple of 3).\n    # If clamped to 10, (10-0)%3 = 1 != 0. Should fail.\n    \n    rng2 = click.IntRange(min=0, max=10, step=3, clamp=True)\n    with pytest.raises(click.BadParameter):\n        # 11 -> clamps to 10. 10 is not multiple of 3 relative to 0.\n        rng2.convert(\"11\", None, None)\n"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 35881,
+        "completion_tokens": 1774,
+        "cached_tokens": 32599,
+        "extra": {
+          "thoughts_tokens": 1041,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 23,
+      "timestamp": "2026-12-03T09:39:40.295Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 24,
+      "timestamp": "2026-12-03T09:39:41.095Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "run_shell_command__call_4426403831640093836",
+          "function_name": "run_shell_command",
+          "arguments": {
+            "description": "Run the new tests to verify the `step` parameter functionality.",
+            "command": "pytest tests/test_types/test_RangeStep.py"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "run_shell_command__call_4426403831640093836",
+            "content": "Output: ============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.6.0\nrootdir: /app\nconfigfile: pyproject.toml\ncollected 5 items\n\ntests/test_types/test_RangeStep.py .....                                 [100%]\n\n============================== 5 passed in 0.03s ===============================\nProcess Group PGID: 1395"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 38398,
+        "completion_tokens": 63,
+        "cached_tokens": 34640,
+        "extra": {
+          "thoughts_tokens": 15,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 25,
+      "timestamp": "2026-12-03T09:39:41.743Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 26,
+      "timestamp": "2026-12-03T09:39:42.849Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "run_shell_command__call_11253287207074719571",
+          "function_name": "run_shell_command",
+          "arguments": {
+            "command": "pytest tests/test_types/",
+            "description": "Run all tests in `tests/test_types/` to ensure no regressions were introduced."
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "run_shell_command__call_11253287207074719571",
+            "content": "Output: ============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.6.0\nrootdir: /app\nconfigfile: pyproject.toml\ncollected 73 items\n\ntests/test_types/test_Choice.py .                                        [  1%]\ntests/test_types/test_File.py ..                                         [  4%]\ntests/test_types/test_FloatRange.py ........                             [ 15%]\ntests/test_types/test_FuncParamType.py ..                                [ 17%]\ntests/test_types/test_IntRange.py ..............                         [ 36%]\ntests/test_types/test_ParamType.py ..                                    [ 39%]\ntests/test_types/test_Path.py .........                                  [ 52%]\ntests/test_types/test_RangeStep.py .....                                 [ 58%]\ntests/test_types/test_convert_type.py ..............................     [100%]\n\n============================== 73 passed in 0.28s ==============================\nProcess Group PGID: 1398"
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 38584,
+        "completion_tokens": 78,
+        "cached_tokens": 34631,
+        "extra": {
+          "thoughts_tokens": 30,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 27,
+      "timestamp": "2026-12-03T09:39:43.737Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 28,
+      "timestamp": "2026-12-03T09:41:09.043Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "",
+      "tool_calls": [
+        {
+          "tool_call_id": "update_topic__call_6411194828518468679",
+          "function_name": "update_topic",
+          "arguments": {
+            "strategic_intent": "I am now completing the task by verifying the implementation with tests and confirming that no regressions have been introduced. I have finished the implementation and testing, and everything is working as expected.",
+            "summary": "I have successfully implemented the `step` parameter for `IntRange` and `FloatRange` in `src/click/types.py`, added the necessary validation logic to `_NumberRangeBase.convert`, and updated the constructors. I have also added a new test file `tests/test_types/test_RangeStep.py` which passes, and verified that all existing tests pass, confirming no regressions.",
+            "title": "Completing Step Validation Implementation"
+          }
+        }
+      ],
+      "observation": {
+        "results": [
+          {
+            "source_call_id": "update_topic__call_6411194828518468679",
+            "content": "Current topic: \"Completing Step Validation Implementation\"\nTopic summary: I have successfully implemented the `step` parameter for `IntRange` and `FloatRange` in `src/click/types.py`, added the necessary validation logic to `_NumberRangeBase.convert`, and updated the constructors. I have also added a new test file `tests/test_types/test_RangeStep.py` which passes, and verified that all existing tests pass, confirming no regressions.\n\nStrategic Intent: I am now completing the task by verifying the implementation with tests and confirming that no regressions have been introduced. I have finished the implementation and testing, and everything is working as expected."
+          }
+        ]
+      },
+      "metrics": {
+        "prompt_tokens": 38950,
+        "completion_tokens": 170,
+        "cached_tokens": 36661,
+        "extra": {
+          "thoughts_tokens": 17,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    },
+    {
+      "step_id": 29,
+      "timestamp": "2026-12-03T09:41:09.048Z",
+      "source": "user",
+      "message": ""
+    },
+    {
+      "step_id": 30,
+      "timestamp": "2026-12-03T09:41:10.390Z",
+      "source": "agent",
+      "model_name": "gemini-3.1-flash-lite",
+      "message": "I have successfully implemented the requested `step` validation for `IntRange` and `FloatRange`.\n\n### Changes Made:\n\n1.  **Modified `_NumberRangeBase`:**\n    *   Updated `__init__` to accept an optional `step` parameter.\n    *   Added `step` as a class attribute.\n    *   Updated `convert` to validate that parsed values align with the step interval relative to `min` (if specified) or `0`.\n    *   Ensured that when `clamp` is enabled, values are clamped first and then validated against the `step` constraint.\n\n2.  **Modified `IntRange` and `FloatRange`:**\n    *   Updated their constructors to accept the `step` parameter and pass it to the `_NumberRangeBase` constructor.\n\n3.  **Verification:**\n    *   Created `tests/test_types/test_RangeStep.py` with comprehensive tests covering integer ranges, float ranges, floating-point precision, and clamping behavior when `step` is enforced.\n    *   Verified that all existing tests in `tests/test_types/` pass, ensuring no regressions.",
+      "metrics": {
+        "prompt_tokens": 39272,
+        "completion_tokens": 251,
+        "cached_tokens": 36654,
+        "extra": {
+          "thoughts_tokens": 4,
+          "tool_tokens": 0
+        }
+      },
+      "llm_call_count": 1
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 465978,
+    "total_completion_tokens": 10189,
+    "total_cached_tokens": 409589,
+    "total_steps": 30
+  }
+}

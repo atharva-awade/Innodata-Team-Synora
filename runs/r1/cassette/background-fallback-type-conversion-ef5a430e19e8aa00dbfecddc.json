@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-fallback-type-conversion",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Fallback type conversion for parameters when primary conversion fails\n\nAdd support for fallback type conversion on parameter types, allowing parameters to attempt secondary conversion when primary conversion fails.\n\nMotivation: CLI developers often need to accept flexible input formats (such as an integer or a specific special string token). Previously, this required writing custom wrapper callables. This feature introduces a built-in fallback conversion mechanism on parameter types.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI that needs to accept both specific integer IDs and special string tokens for the same parameter. Right now, I have to write custom wrapper callables to handle this logic, which makes my code feel unnecessarily verbose and repetitive. It would be much cleaner if the library supported a fallback conversion mechanism that automatically tries a secondary type when the primary conversion fails.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 136,
+  "output_tokens": 74,
+  "thinking_tokens": 0,
+  "seconds": 0.48
+ }
+}

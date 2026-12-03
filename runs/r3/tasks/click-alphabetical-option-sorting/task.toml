@@ -1,0 +1,62 @@
+schema_version = "1.4"
+artifacts = [
+    "/app/src",
+]
+
+[task]
+name = "synora/click-alphabetical-option-sorting"
+version = "1.0.0"
+description = "Configurable alphabetical option sorting in command help"
+authors = [
+    { name = "Team Synora" },
+]
+keywords = [
+    "click",
+    "python",
+    "feature",
+    "help-output",
+]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+category = "software_engineering"
+task_type = "feature"
+behaviour_axis = "help-output"
+clauses = 5
+feature_tests = 5
+regression_tests = 2410
+generator = "synora 0.1.0"
+guard_tests = 3
+repair_rounds = 2
+patch_files = 1
+patch_lines_added = 6
+patch_coverage = 1.0
+mutants = 5
+mutants_killed = 5
+mutants_equivalent = 0
+mutation_score = 1.0
+mutation_score_raw = 1.0
+decoys = 5
+decoys_killed = 4
+decoys_caught_by_own_clause = 4
+shuffle_seeds = 2
+review_realism = 5
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 1800.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

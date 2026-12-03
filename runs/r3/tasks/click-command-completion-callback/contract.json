@@ -1,0 +1,54 @@
+{
+  "slug": "command-completion-callback",
+  "title": "Add completion callback hook to Command for custom post-processing of completion items",
+  "axis": "shell-completion",
+  "summary": "Add a completion_callback parameter to Command.__init__ accepting a callable that post-processes completion items in shell_complete().",
+  "motivation": "Click currently allows custom completion per parameter via autocompletion, but lacks a command-wide post-processing or filtering hook for all completion items generated in a completion request.",
+  "interface": [
+    "Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \"[OPTIONS]\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, completion_callback: t.Callable[[Context, list[str], str, list[CompletionItem]], list[CompletionItem]] | None = None) -> None",
+    "Command.shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "Command.__init__ must accept a completion_callback parameter defaulting to None and store it on the command instance."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When Command.shell_complete() is invoked, it must collect completion items from parameters and subcommands, and then invoke completion_callback with (ctx, ctx.args, incomplete, items) if configured."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "Command.shell_complete() must return the list of CompletionItem objects returned by completion_callback."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When completion_callback is None, Command.shell_complete() must return the collected completion items unmodified."
+    },
+    {
+      "id": "C5",
+      "kind": "must_not",
+      "text": "Command.shell_complete() must not invoke completion_callback if completion_callback is None."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Using completion_callback to filter completions",
+      "language": "python",
+      "code": "@click.command(completion_callback=lambda ctx, args, incomplete, items: [item for item in items if not item.value.startswith(\"hidden\")])\ndef cli(): pass"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Parameter-specific shell completion functions keep working as before.",
+    "Unchanged: Existing command completion behavior without callback remains byte for byte identical.",
+    "No modification to to_info_dict() output keys."
+  ],
+  "touched_symbols": [
+    "Command.__init__",
+    "Command.shell_complete"
+  ]
+}

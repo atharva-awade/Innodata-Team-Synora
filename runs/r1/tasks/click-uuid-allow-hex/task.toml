@@ -1,0 +1,61 @@
+schema_version = "1.4"
+artifacts = [
+    "/app/src",
+]
+
+[task]
+name = "synora/click-uuid-allow-hex"
+version = "1.0.0"
+description = "Configurable hex string support in UUID parameter conversion"
+authors = [
+    { name = "Team Synora" },
+]
+keywords = [
+    "click",
+    "python",
+    "feature",
+    "value-conversion",
+]
+
+[metadata]
+repo = "pallets/click"
+repo_url = "https://github.com/pallets/click.git"
+base_tag = "8.5.1"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+category = "software_engineering"
+task_type = "feature"
+behaviour_axis = "value-conversion"
+clauses = 5
+feature_tests = 5
+regression_tests = 2410
+generator = "synora 0.1.0"
+guard_tests = 3
+repair_rounds = 2
+patch_files = 2
+patch_lines_added = 18
+patch_coverage = 0.917
+mutants = 10
+mutants_killed = 8
+mutants_equivalent = 1
+mutation_score = 0.889
+mutation_score_raw = 0.8
+decoys = 5
+decoys_killed = 3
+decoys_caught_by_own_clause = 2
+shuffle_seeds = 2
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 1800.0
+user = "agent"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

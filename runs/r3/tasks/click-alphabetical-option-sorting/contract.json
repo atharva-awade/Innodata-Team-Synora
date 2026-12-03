@@ -1,0 +1,55 @@
+{
+  "slug": "alphabetical-option-sorting",
+  "title": "Configurable alphabetical option sorting in command help",
+  "axis": "help-output",
+  "summary": "Add a sort_options parameter to Command to optionally sort options alphabetically in help output.",
+  "motivation": "When building large CLI applications with many options, users want to find flags more easily regardless of their declaration order. Providing a sort_options constructor flag allows opt-in alphabetical sorting of options in command help.",
+  "interface": [
+    "click.core.Command.__init__(self, name: str | None = None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \"[OPTIONS]\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, sort_options: bool = False) -> None",
+    "click.core.Command.format_options(self, ctx: Context, formatter: HelpFormatter) -> None"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "Command must accept a sort_options boolean parameter in its constructor, defaulting to False."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When sort_options is True, Command.format_options must sort the collected option records alphabetically by their primary help spec or name."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "When sort_options is False, Command.format_options must render option records in their original declaration order."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "The automatically added help option must be included in the alphabetical sorting when sort_options is True."
+    },
+    {
+      "id": "C5",
+      "kind": "must_not",
+      "text": "Command.to_info_dict must not add or change any keys or values related to sort_options."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Sorting options alphabetically",
+      "language": "python",
+      "code": "import click\n\n@click.command(sort_options=True)\n@click.option('--zebra')\n@click.option('--apple')\ndef cli(zebra, apple):\n    pass\n\nwith click.Context(cli) as ctx:\n    print(cli.get_help(ctx))"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Argument ordering in positional arguments section remains governed by declaration order.",
+    "Automatic option sorting across subcommand listings or groups is out of scope.",
+    "Custom sorting order functions or comparator callbacks are not supported."
+  ],
+  "touched_symbols": [
+    "click.core.Command",
+    "click.core.Command.__init__",
+    "click.core.Command.format_options"
+  ]
+}

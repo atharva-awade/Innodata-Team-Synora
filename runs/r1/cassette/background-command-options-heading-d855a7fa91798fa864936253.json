@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-command-options-heading",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable options section heading in command help\n\nAllow customizing the options section heading in command help output via an options_heading parameter on Command.\n\nMotivation: Developers building localized or branded command-line tools need to customize the options section heading to adapt terminology to their users.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a localized command-line tool, but the default \"OPTIONS\" heading in the help output is hardcoded and cannot be adjusted to match my project's specific terminology. It would be very helpful if I could customize this section title to better suit my users' language or branding. Please add an `options_heading` parameter to the `Command` class so I can override this label.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 111,
+  "output_tokens": 82,
+  "thinking_tokens": 0,
+  "seconds": 0.65
+ }
+}

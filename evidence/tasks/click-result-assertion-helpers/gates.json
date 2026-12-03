@@ -1,0 +1,676 @@
+{
+ "axis": "testing-utilities",
+ "slug": "result-assertion-helpers",
+ "title": "Add assertion helper methods to Result",
+ "status": "accepted",
+ "reason": "",
+ "gate": "",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "strength: 6 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [],
+   "actions": [
+    "accepted"
+   ]
+  }
+ ],
+ "trace": {
+  "clause_tests": {
+   "C1": [
+    "test_c1_assert_exit_code_mismatch"
+   ],
+   "C2": [
+    "test_c2_assert_exit_code_success_and_chaining"
+   ],
+   "C3": [
+    "test_c3_assert_output_missing"
+   ],
+   "C4": [
+    "test_c4_assert_success_nonzero"
+   ],
+   "C5": [
+    "test_c5_assert_exception_details"
+   ],
+   "C6": [
+    "test_c6_assert_no_mutation"
+   ]
+  },
+  "untested": [],
+  "untagged": [],
+  "unknown": {},
+  "ungrounded_names": {},
+  "ungrounded_literals": {}
+ },
+ "strength": {
+  "coverage": {
+   "executable": 25,
+   "covered": 23,
+   "missed": {
+    "src/click/testing.py": [
+     319,
+     335
+    ]
+   }
+  },
+  "variants": [
+   {
+    "id": "m001",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 313,
+    "operator": "condition-negated",
+    "original": "self.exception is None",
+    "mutated": "(not self.exception is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.66,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m002",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 313,
+    "operator": "relational",
+    "original": "self.exception is None",
+    "mutated": "(self.exception is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.59,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m003",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 314,
+    "operator": "return-value",
+    "original": "return \"\"",
+    "mutated": "return None",
+    "clause": null,
+    "status": "survived",
+    "how": "",
+    "killed_by": [],
+    "seconds": 0.63,
+    "triage": "equivalent",
+    "aligned": null
+   },
+   {
+    "id": "m004",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 315,
+    "operator": "condition-negated",
+    "original": "self.exc_info is not None",
+    "mutated": "(not self.exc_info is not None)",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Invoke a command that raises an exception with exc_info populated, trigger an assertion failure, and verify that the failure message includes the traceback from exc_info.",
+    "killed_by": [],
+    "seconds": 0.67,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m005",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 315,
+    "operator": "relational",
+    "original": "self.exc_info is not None",
+    "mutated": "(self.exc_info is None)",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Invoke a command that raises an exception with exc_info populated, trigger an assertion failure, and verify that the failure message includes the traceback from exc_info.",
+    "killed_by": [],
+    "seconds": 0.61,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m006",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 318,
+    "operator": "return-value",
+    "original": "return \"\".join(traceback.format_exception(*self.exc_info))",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.59,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m007",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 319,
+    "operator": "return-value",
+    "original": "return f\"{type(self.exception).__name__}: {self.exception} ({self.exception!r})\"",
+    "mutated": "return None",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Construct a Result where an exception is captured with exc_info as None, trigger an assertion failure via assert_exit_code, and verify that the exception details are included in the message.",
+    "killed_by": [],
+    "seconds": 0.58,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m008",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 322,
+    "operator": "condition-negated",
+    "original": "self.exit_code != code",
+    "mutated": "(not self.exit_code != code)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c1_assert_exit_code_mismatch",
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details",
+     "tests/test_feature_result_assertion_helpers.py::test_c6_assert_no_mutation"
+    ],
+    "seconds": 0.67,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m009",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 322,
+    "operator": "relational",
+    "original": "self.exit_code != code",
+    "mutated": "(self.exit_code == code)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c1_assert_exit_code_mismatch",
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details",
+     "tests/test_feature_result_assertion_helpers.py::test_c6_assert_no_mutation"
+    ],
+    "seconds": 0.84,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m010",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 323,
+    "operator": "statement-deleted",
+    "original": "msg = f\"Exit code mismatch: expected {code}, got {self.exit_code}.\"",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c1_assert_exit_code_mismatch",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.85,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m011",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 324,
+    "operator": "statement-deleted",
+    "original": "exc_details = self._get_exception_details()",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c1_assert_exit_code_mismatch",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.75,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m012",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 325,
+    "operator": "condition-negated",
+    "original": "exc_details",
+    "mutated": "(not exc_details)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.85,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m013",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 326,
+    "operator": "statement-deleted",
+    "original": "msg = f\"{msg}\\n{exc_details}\"",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.72,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m014",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 327,
+    "operator": "statement-deleted",
+    "original": "raise AssertionError(msg)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c1_assert_exit_code_mismatch",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.88,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m015",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 328,
+    "operator": "return-value",
+    "original": "return self",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining"
+    ],
+    "seconds": 0.74,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m016",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 331,
+    "operator": "condition-negated",
+    "original": "text not in self.output",
+    "mutated": "(not text not in self.output)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+     "tests/test_feature_result_assertion_helpers.py::test_c3_assert_output_missing",
+     "tests/test_feature_result_assertion_helpers.py::test_c6_assert_no_mutation"
+    ],
+    "seconds": 0.87,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m017",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 331,
+    "operator": "relational",
+    "original": "text not in self.output",
+    "mutated": "(text in self.output)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+     "tests/test_feature_result_assertion_helpers.py::test_c3_assert_output_missing",
+     "tests/test_feature_result_assertion_helpers.py::test_c6_assert_no_mutation"
+    ],
+    "seconds": 0.59,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m018",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 332,
+    "operator": "statement-deleted",
+    "original": "msg = f\"Output did not contain expected text {text!r}.\\nActual output:\\n{self.output}\"",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c3_assert_output_missing"
+    ],
+    "seconds": 0.6,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m019",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 333,
+    "operator": "statement-deleted",
+    "original": "exc_details = self._get_exception_details()",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c3_assert_output_missing"
+    ],
+    "seconds": 0.77,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m020",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 334,
+    "operator": "condition-negated",
+    "original": "exc_details",
+    "mutated": "(not exc_details)",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Invoke a command that raises an exception and fails assert_output, and verify that the exception details are included in the assertion error message.",
+    "killed_by": [],
+    "seconds": 0.61,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m021",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 335,
+    "operator": "statement-deleted",
+    "original": "msg = f\"{msg}\\n{exc_details}\"",
+    "mutated": "pass",
+    "clause": "C5",
+    "status": "survived",
+    "how": "Invoke a command that raises an exception and fails assert_output, and verify that the exception details are included in the assertion error message.",
+    "killed_by": [],
+    "seconds": 0.59,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "m022",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 336,
+    "operator": "statement-deleted",
+    "original": "raise AssertionError(msg)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c3_assert_output_missing"
+    ],
+    "seconds": 0.68,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m023",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 337,
+    "operator": "return-value",
+    "original": "return self",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining"
+    ],
+    "seconds": 0.59,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m024",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 340,
+    "operator": "constant",
+    "original": "0",
+    "mutated": "1",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details",
+     "tests/test_feature_result_assertion_helpers.py::test_c6_assert_no_mutation"
+    ],
+    "seconds": 0.66,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m025",
+    "kind": "mutant",
+    "file": "src/click/testing.py",
+    "line": 340,
+    "operator": "return-value",
+    "original": "return self.assert_exit_code(0)",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.59,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "d-c1",
+    "kind": "decoy",
+    "file": "src/click/testing.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation of assert_exit_code omits the expected and actual exit codes from the AssertionError message, violating the requirement to include them.",
+    "mutated": "",
+    "clause": "C1",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c1_assert_exit_code_mismatch"
+    ],
+    "seconds": 0.6,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c2",
+    "kind": "decoy",
+    "file": "src/click/testing.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The assert_exit_code method now returns None instead of self, violating the requirement that it must return the Result instance.",
+    "mutated": "",
+    "clause": "C2",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining"
+    ],
+    "seconds": 0.58,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c3",
+    "kind": "decoy",
+    "file": "src/click/testing.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation of assert_output omits the required actual output content from the AssertionError message.",
+    "mutated": "",
+    "clause": "C3",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c3_assert_output_missing"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c4",
+    "kind": "decoy",
+    "file": "src/click/testing.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation of assert_success incorrectly expects an exit code of 1 instead of 0, violating the requirement that success means exit code zero.",
+    "mutated": "",
+    "clause": "C4",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c2_assert_exit_code_success_and_chaining",
+     "tests/test_feature_result_assertion_helpers.py::test_c4_assert_success_nonzero",
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details",
+     "tests/test_feature_result_assertion_helpers.py::test_c6_assert_no_mutation"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c5",
+    "kind": "decoy",
+    "file": "src/click/testing.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation of assert_exit_code omits the required inclusion of exception details in the AssertionError message.",
+    "mutated": "",
+    "clause": "C5",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_result_assertion_helpers.py::test_c5_assert_exception_details"
+    ],
+    "seconds": 0.67,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c6",
+    "kind": "decoy",
+    "file": "src/click/testing.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation modifies the Result.exit_code attribute to match the expected code when an assertion failure occurs, violating the clause that assertion helpers must not mutate existing attributes.",
+    "mutated": "",
+    "clause": "C6",
+    "status": "survived",
+    "how": "",
+    "killed_by": [],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": false
+   }
+  ],
+  "error": ""
+ },
+ "upstream": {
+  "ok": true,
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "passing_upstream": [],
+  "checked": 6,
+  "note": ""
+ },
+ "metrics": {
+  "clauses": 6,
+  "feature_tests": 6,
+  "guard_tests": 3,
+  "regression_tests": 2410,
+  "repair_rounds": 2,
+  "patch_files": 1,
+  "patch_lines_added": 30,
+  "patch_coverage": 0.92,
+  "mutants": 25,
+  "mutants_killed": 19,
+  "mutants_equivalent": 1,
+  "mutation_score": 0.792,
+  "mutation_score_raw": 0.76,
+  "decoys": 6,
+  "decoys_killed": 5,
+  "decoys_caught_by_own_clause": 5,
+  "shuffle_seeds": 2
+ },
+ "review": {
+  "task": "result-assertion-helpers",
+  "run_id": "r1",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": true,
+   "realism": 3,
+   "notes": ""
+  },
+  "error": ""
+ }
+}

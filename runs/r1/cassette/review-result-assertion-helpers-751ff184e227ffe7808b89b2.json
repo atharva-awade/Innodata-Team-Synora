@@ -1,0 +1,55 @@
+{
+ "request": {
+  "role": "review-result-assertion-helpers",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You are a maintainer of pallets/click. A task is proposed for a benchmark of realistic\nfeature work on the library at release 8.5.1. You see the task instruction exactly as\na developer receives it, the current source of the code it touches, and the reference\npatch that solves it. Judge it the way you would judge a feature request together\nwith its pull request. Be strict and concrete.\n\n- premise_true: everything the instruction says or implies about how the library\n  behaves TODAY matches the source shown. False if it asks for something that already\n  works, or if its story misdescribes current behaviour.\n- default_preserved: code that does not use the new interface behaves exactly as\n  before. False if previously accepted input is now rejected, default output\n  changes, or existing calls return something different.\n- design_sound: you would merge the reference patch: no leaked threads, processes or\n  global state, no swallowed errors, consistent with the library's conventions.\n- realism: 1 to 5, how likely real users of the library are to ask for this.\n\nIn `notes`, give the specific behaviour behind any false answer, in one or two\nsentences.\n",
+  "prompt": "Task instruction:\n# Add assertion helper methods to Result\n\nI frequently use the `Result` object to verify the output and exit codes of my CLI commands. Currently, I have to write repetitive conditional checks to inspect these fields, which makes my test code feel unnecessarily verbose. It would be much more convenient if the `Result` class provided built-in assertion helper methods to handle these common verification tasks directly.\n\n## What to build\n\nIntroduce fluent assertion helper methods on the Result class for verifying exit codes and output content.\n\n## Interface\n\n- `click.testing.Result.assert_exit_code(self, code: int) -> Result`\n- `click.testing.Result.assert_output(self, text: str) -> Result`\n- `click.testing.Result.assert_success(self) -> Result`\n\n## Requirements\n\n1. assert_exit_code(code) must raise an AssertionError if self.exit_code does not equal the expected code, and the exception message must include both the expected and actual exit code.\n2. assert_exit_code(code) must return self when the assertion passes.\n3. assert_output(text) must raise an AssertionError if the expected text is not contained within self.output, and the exception message must display the actual output.\n4. assert_success() must raise an AssertionError if self.exit_code is not equal to zero.\n5. When an exception was captured during command invocation, assertion failure messages must include the exception details.\n6. Assertion helper methods must not mutate any existing attributes of Result or alter existing behavior when assertions pass.\n\n## Examples\n\nTesting exit code and output\n\n```python\nrunner = CliRunner(); result = runner.invoke(cli, ['--help']); result.assert_exit_code(0); result.assert_output('Usage:')\n```\n\n## Out of scope\n\n- Unchanged: Manual assertions and existing properties of Result remain fully supported and unmodified.\n- Complex regular expression or pattern matching for output assertions is out of scope.\n- Custom assertion error subclasses other than standard AssertionError are out of scope.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n\n\nCurrent source of the code the patch touches:\n# src/click/testing.py, click.testing.Result.stderr (lines 302-310)\n    def stderr(self) -> str:\n        \"\"\"The standard error as unicode string.\n\n        .. versionchanged:: 8.2\n            No longer raise an exception, always returns the `<stderr>` string.\n        \"\"\"\n        return self.stderr_bytes.decode(self.runner.charset, \"replace\").replace(\n            \"\\r\\n\", \"\\n\"\n        )\n\n# src/click/testing.py, click.testing.Result.__repr__ (lines 312-314)\n    def __repr__(self) -> str:\n        exc_str = repr(self.exception) if self.exception else \"okay\"\n        return f\"<{type(self).__name__} {exc_str}>\"\n\nReference patch:\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..18a362f 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -309,6 +309,36 @@ class Result:\n             \"\\r\\n\", \"\\n\"\n         )\n \n+    def _get_exception_details(self) -> str:\n+        if self.exception is None:\n+            return \"\"\n+        if self.exc_info is not None:\n+            import traceback\n+\n+            return \"\".join(traceback.format_exception(*self.exc_info))\n+        return f\"{type(self.exception).__name__}: {self.exception} ({self.exception!r})\"\n+\n+    def assert_exit_code(self, code: int) -> Result:\n+        if self.exit_code != code:\n+            msg = f\"Exit code mismatch: expected {code}, got {self.exit_code}.\"\n+            exc_details = self._get_exception_details()\n+            if exc_details:\n+                msg = f\"{msg}\\n{exc_details}\"\n+            raise AssertionError(msg)\n+        return self\n+\n+    def assert_output(self, text: str) -> Result:\n+        if text not in self.output:\n+            msg = f\"Output did not contain expected text {text!r}.\\nActual output:\\n{self.output}\"\n+            exc_details = self._get_exception_details()\n+            if exc_details:\n+                msg = f\"{msg}\\n{exc_details}\"\n+            raise AssertionError(msg)\n+        return self\n+\n+    def assert_success(self) -> Result:\n+        return self.assert_exit_code(0)\n+\n     def __repr__(self) -> str:\n         exc_str = repr(self.exception) if self.exception else \"okay\"\n         return f\"<{type(self).__name__} {exc_str}>\"\n",
+  "temperature": 0.0,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "premise_true": {
+     "title": "Premise True",
+     "type": "boolean"
+    },
+    "default_preserved": {
+     "title": "Default Preserved",
+     "type": "boolean"
+    },
+    "design_sound": {
+     "title": "Design Sound",
+     "type": "boolean"
+    },
+    "realism": {
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Realism",
+     "type": "integer"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    }
+   },
+   "required": [
+    "premise_true",
+    "default_preserved",
+    "design_sound",
+    "realism"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"premise_true\": true,\n  \"default_preserved\": true,\n  \"design_sound\": true,\n  \"realism\": 3,\n  \"notes\": \"\"\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1446,
+  "output_tokens": 46,
+  "thinking_tokens": 948,
+  "seconds": 3.12
+ }
+}

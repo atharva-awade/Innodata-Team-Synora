@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-runner-execution-timeout",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add execution timeout support to CliRunner.invoke\n\nAdd a timeout parameter to CliRunner.invoke() to interrupt hanging or long-running command tests.\n\nMotivation: As a developer testing interactive or long-running commands, I want to specify a timeout when invoking a command so that hanging tests fail gracefully instead of blocking the test suite indefinitely.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `CliRunner.invoke` to test various command-line tools, but some of these commands occasionally hang during execution. When this happens, my entire test suite stalls indefinitely because there is no built-in way to interrupt the process. It would be very helpful to add a timeout parameter to `invoke` so that I can force these hanging commands to fail gracefully after a set duration.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 125,
+  "output_tokens": 81,
+  "thinking_tokens": 0,
+  "seconds": 1.23
+ }
+}

@@ -1,0 +1,46 @@
+{
+  "slug": "command-custom-help-sections",
+  "title": "Custom help section hook for commands",
+  "axis": "help-output",
+  "summary": "Add Command.format_extra_sections hook to allow subclasses and mixins to inject custom help sections between options/arguments and epilog.",
+  "motivation": "Click currently has fixed structural sections in command help (usage, description, arguments, options, epilog) with no clean hook to insert intermediate custom sections such as environment variables or plugin documentation.",
+  "interface": [
+    "def format_extra_sections(self, ctx: Context, formatter: HelpFormatter) -> None:"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "Command must define a public format_extra_sections(self, ctx: Context, formatter: HelpFormatter) -> None method that acts as a no-op by default."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "Command.format_help must call self.format_extra_sections(ctx, formatter) exactly once after formatting options and arguments and before formatting the epilog."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "When a subclass overrides format_extra_sections to write content via the formatter, Command.get_help() must render that content strictly positioned between the options section and the epilog."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Injecting a custom environment variables section in command help",
+      "language": "python",
+      "code": "import click\n\nclass CustomCommand(click.Command):\n    def format_extra_sections(self, ctx, formatter):\n        with formatter.section(\"Environment Variables\"):\n            formatter.write_dl([(\"MY_VAR\", \"Controls custom behavior.\")])\n\n@click.command(cls=CustomCommand)\n@click.option(\"--foo\")\ndef cli(foo):\n    \"\"\"A command with custom help sections.\"\"\"\n    pass\n\nif __name__ == \"__main__\":\n    cli()"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Standard help sections (usage, description, arguments, options, epilog) keep their existing rendering order and formatting when format_extra_sections is a no-op.",
+    "Unchanged: `to_info_dict()` output schema and keys remain unmodified.",
+    "Out of scope: Automatic discovery and rendering of environment variables or plugin documentation without explicit custom subclassing or hook implementation.",
+    "Unchanged: Command.to_info_dict() must not add, remove, or modify any keys when format_extra_sections is present or overridden.",
+    "Unchanged: When format_extra_sections performs no write operations, Command.get_help() output must remain byte-for-byte identical to existing output."
+  ],
+  "touched_symbols": [
+    "click.core.Command",
+    "click.core.Command.format_help",
+    "click.core.Command.format_extra_sections"
+  ]
+}

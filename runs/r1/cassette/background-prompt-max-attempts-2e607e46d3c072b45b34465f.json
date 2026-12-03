@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-prompt-max-attempts",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add a max_attempts parameter to prompt() to limit invalid input retries\n\nAdd max_attempts: int | None = None to click.termui.prompt() to limit invalid input retries and raise Abort when exceeded.\n\nMotivation: As a CLI author, I want to restrict how many times a user can enter invalid input during a prompt before raising an Abort exception, preventing infinite loops in automated or unattended scenarios.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `click.prompt()` to collect user input in automated environments where infinite retry loops are problematic. Right now, the function forces me to manually wrap the call in complex logic to handle repeated invalid entries. I would like to see a `max_attempts` parameter added to `prompt()` that automatically raises an `Abort` exception once the limit is reached.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 144,
+  "output_tokens": 75,
+  "thinking_tokens": 0,
+  "seconds": 0.71
+ }
+}

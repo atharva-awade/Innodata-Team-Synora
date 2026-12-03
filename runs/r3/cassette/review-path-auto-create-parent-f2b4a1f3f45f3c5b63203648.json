@@ -1,0 +1,55 @@
+{
+ "request": {
+  "role": "review-path-auto-create-parent",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You are a maintainer of pallets/click. A task is proposed for a benchmark of realistic\nfeature work on the library at release 8.5.1. You see the task instruction exactly as\na developer receives it, the current source of the code it touches, and the reference\npatch that solves it. Judge it the way you would judge a feature request together\nwith its pull request. Be strict and concrete.\n\n- premise_true: everything the instruction says or implies about how the library\n  behaves TODAY matches the source shown. False if it asks for something that already\n  works, or if its story misdescribes current behaviour.\n- default_preserved: code that does not use the new interface behaves exactly as\n  before. False if previously accepted input is now rejected, default output\n  changes, or existing calls return something different.\n- design_sound: you would merge the reference patch: no leaked threads, processes or\n  global state, no swallowed errors, consistent with the library's conventions.\n- realism: 1 to 5, how likely real users of the library are to ask for this.\n\nIn `notes`, give the specific behaviour behind any false answer, in one or two\nsentences.\n",
+  "prompt": "Task instruction:\n# Add create_parent option to Path parameter type\n\nI frequently use `click.Path` to handle file outputs, but I currently have to write manual boilerplate code to ensure the target directory exists before my command logic runs. It would be much more convenient if `click.Path` could handle this automatically. Please add a `create_parent` option to the parameter type that creates any missing parent directories when `writable` is set to `True`.\n\n## What to build\n\nAdd a create_parent boolean parameter to click.Path to automatically create missing parent directories during conversion when writable is enabled.\n\n## Interface\n\n- `click.Path(exists: bool = False, file_okay: bool = True, dir_okay: bool = True, writable: bool = False, readable: bool = True, resolve_path: bool = False, allow_dash: bool = False, path_type: type[_PathT_co] | None = None, executable: bool = False, create_parent: bool = False) -> None`\n\n## Requirements\n\n1. click.Path must accept create_parent: bool = False as a parameter in its __init__ method.\n2. When create_parent is True and writable is True, Path.convert must create any missing parent directories of the target path using os.makedirs before checking file system conditions.\n3. When create_parent is True and writable is False, Path.convert must not create missing parent directories.\n4. When create_parent is True and writable is True, if parent directory creation raises an OSError, Path.convert must fail and raise BadParameter.\n5. When create_parent is False, Path.convert must not create any missing parent directories.\n6. Path.to_info_dict must not include create_parent or modify existing keys in its returned dictionary.\n\n## Examples\n\nUsing create_parent with Path parameter\n\n```python\nimport click\n@click.command()\n@click.option('--output', type=click.Path(writable=True, create_parent=True))\ndef cli(output):\n    click.echo(output)\n```\n\nCommand line usage with nested missing directory\n\n```console\n$ python cli.py --output nested/dir/file.txt\nnested/dir/file.txt\n```\n\n## Out of scope\n\n- Unchanged: to_info_dict() output keys and structure remain identical across all existing types.\n- Automatic parent creation when writable is False is out of scope.\n- Modifying File parameter type behavior is out of scope.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n\n\nCurrent source of the code the patch touches:\n# src/click/types.py, click.types.Path.__init__ (lines 1107-1134)\n    def __init__(\n        self,\n        exists: bool = False,\n        file_okay: bool = True,\n        dir_okay: bool = True,\n        writable: bool = False,\n        readable: bool = True,\n        resolve_path: bool = False,\n        allow_dash: bool = False,\n        path_type: type[_PathT_co] | None = None,\n        executable: bool = False,\n    ) -> None:\n        self.exists = exists\n        self.file_okay = file_okay\n        self.dir_okay = dir_okay\n        self.readable = readable\n        self.writable = writable\n        self.executable = executable\n        self.resolve_path = resolve_path\n        self.allow_dash = allow_dash\n        self.type: type[_PathT_co] | None = path_type\n\n        if self.file_okay and not self.dir_okay:\n            self.name = _(\"file\")\n        elif self.dir_okay and not self.file_okay:\n            self.name = _(\"directory\")\n        else:\n            self.name = _(\"path\")\n\n# src/click/types.py, click.types.Path.convert (lines 1161-1233)\n    def convert(\n        self,\n        value: str | os.PathLike[str],\n        param: Parameter | None,\n        ctx: Context | None,\n    ) -> _PathT_co:\n        rv = value\n\n        dash = b\"-\" if isinstance(rv, bytes) else \"-\"\n        is_dash = self.file_okay and self.allow_dash and rv == dash\n\n        if not is_dash:\n            if self.resolve_path:\n                rv = os.path.realpath(rv)\n\n            try:\n                st = os.stat(rv)\n            except OSError:\n                if not self.exists:\n                    return self.coerce_path_result(rv)\n                self.fail(\n                    _(\"{name} {filename!r} does not exist.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if not self.file_okay and stat.S_ISREG(st.st_mode):\n                self.fail(\n                    _(\"{name} {filename!r} is a file.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n            if not self.dir_okay and stat.S_ISDIR(st.st_mode):\n                self.fail(\n                    _(\"{name} {filename!r} is a directory.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if self.readable and not os.access(rv, os.R_OK):\n                self.fail(\n                    _(\"{name} {filename!r} is not readable.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if self.writable and not os.access(rv, os.W_OK):\n                self.fail(\n                    _(\"{name} {filename!r} is not writable.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n            if self.executable and not os.access(value, os.X_OK):\n                self.fail(\n                    _(\"{name} {filename!r} is not executable.\").format(\n                        name=self.name.title(), filename=format_filename(value)\n                    ),\n                    param,\n                    ctx,\n                )\n\n        return self.coerce_path_result(rv)\n\nReference patch:\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..1469df7 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -1102,6 +1102,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n     executable: bool\n     resolve_path: bool\n     allow_dash: bool\n+    create_parent: bool\n     name: str\n \n     def __init__(\n@@ -1115,6 +1116,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         allow_dash: bool = False,\n         path_type: type[_PathT_co] | None = None,\n         executable: bool = False,\n+        create_parent: bool = False,\n     ) -> None:\n         self.exists = exists\n         self.file_okay = file_okay\n@@ -1124,6 +1126,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         self.executable = executable\n         self.resolve_path = resolve_path\n         self.allow_dash = allow_dash\n+        self.create_parent = create_parent\n         self.type: type[_PathT_co] | None = path_type\n \n         if self.file_okay and not self.dir_okay:\n@@ -1170,6 +1173,18 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         is_dash = self.file_okay and self.allow_dash and rv == dash\n \n         if not is_dash:\n+            if self.create_parent and self.writable:\n+                parent = os.path.dirname(rv)\n+                if parent:\n+                    try:\n+                        os.makedirs(parent, exist_ok=True)\n+                    except OSError as e:\n+                        self.fail(\n+                            f\"'{format_filename(value)}': {e.strerror}\",\n+                            param,\n+                            ctx,\n+                        )\n+\n             if self.resolve_path:\n                 rv = os.path.realpath(rv)\n \n",
+  "temperature": 0.0,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "premise_true": {
+     "title": "Premise True",
+     "type": "boolean"
+    },
+    "default_preserved": {
+     "title": "Default Preserved",
+     "type": "boolean"
+    },
+    "design_sound": {
+     "title": "Design Sound",
+     "type": "boolean"
+    },
+    "realism": {
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Realism",
+     "type": "integer"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    }
+   },
+   "required": [
+    "premise_true",
+    "default_preserved",
+    "design_sound",
+    "realism"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"premise_true\": true,\n  \"default_preserved\": true,\n  \"design_sound\": true,\n  \"realism\": 5,\n  \"notes\": \"\"\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2382,
+  "output_tokens": 46,
+  "thinking_tokens": 2879,
+  "seconds": 9.28
+ }
+}

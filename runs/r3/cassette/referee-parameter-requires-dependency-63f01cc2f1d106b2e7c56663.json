@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-parameter-requires-dependency",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"parameter-requires-dependency\",\n \"title\": \"Require dependent parameters when an option or argument is provided\",\n \"axis\": \"parsing-rules\",\n \"summary\": \"Add a requires parameter attribute accepting a string or sequence of parameter names to Parameter, inherited by Option and Argument, to validate parameter dependencies during parsing.\",\n \"motivation\": \"Click currently lacks a built-in declarative mechanism to express parameter dependencies, requiring custom validation callbacks for common patterns like requiring a username when a password option is provided.\",\n \"interface\": [\n  \"Parameter.__init__(self, param_decls: cabc.Sequence[str] | None = None, type: types.ParamType[t.Any] | t.Any | None = None, required: bool = False, default: t.Any | t.Callable[[], t.Any] | None = UNSET, callback: t.Callable[[Context, Parameter, t.Any], t.Any] | None = None, nargs: int | None = None, multiple: bool = False, metavar: str | None = None, expose_value: bool = True, is_eager: bool = False, envvar: str | cabc.Sequence[str] | None = None, shell_complete: t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None = None, deprecated: bool | str = False, help: str | None = None, requires: str | cabc.Sequence[str] | None = None)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Parameter.__init__ must accept a requires argument of type string or sequence of strings, defaulting to None, and store it on the parameter instance.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"During parameter handle_parse_result, if a parameter with requires is present and not missing, Click must verify that all parameter names listed in requires are also present and not missing in the invocation.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"If any parameter specified in requires is missing when the requiring parameter is present, Click must raise a MissingParameter usage error.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When requires is specified as a sequence of multiple parameter names, Click must verify the presence of every parameter in the sequence and raise MissingParameter if any one of them is absent.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must_not\",\n   \"text\": \"Click must not trigger requires validation or raise MissingParameter when the requiring parameter is absent or has a missing value.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using requires with an option\",\n   \"language\": \"console\",\n   \"code\": \"python cli.py --password secret\"\n  }\n ],\n \"non_goals\": [\n  \"Mutually exclusive options are out of scope.\",\n  \"Cross-command parameter dependencies are out of scope.\"\n ]\n}\n\nTest module:\nimport click\n\n\ndef test_c1():\n    opt = click.Option([\"--password\"], requires=\"username\")\n    assert opt.requires == \"username\"\n    opt_seq = click.Option([\"--password\"], requires=[\"username\", \"email\"])\n    assert opt_seq.requires == [\"username\", \"email\"]\n    arg = click.Argument([\"password\"], requires=\"username\")\n    assert arg.requires == \"username\"\n\n\ndef test_c2_c3(runner):\n    @click.command()\n    @click.option(\"--username\")\n    @click.option(\"--password\", requires=\"username\")\n    def cli(username, password):\n        pass\n\n    result = runner.invoke(cli, [\"--password\", \"secret\"])\n    assert result.exit_code != 0\n    assert isinstance(result.exception, click.MissingParameter) or \"Missing parameter\" in result.output\n\n\ndef test_c4(runner):\n    @click.command()\n    @click.option(\"--username\")\n    @click.option(\"--email\")\n    @click.option(\"--password\", requires=[\"username\", \"email\"])\n    def cli(username, email, password):\n        pass\n\n    result = runner.invoke(cli, [\"--username\", \"user\", \"--password\", \"secret\"])\n    assert result.exit_code != 0\n    assert isinstance(result.exception, click.MissingParameter) or \"Missing parameter\" in result.output\n\n    result2 = runner.invoke(cli, [\"--username\", \"user\", \"--email\", \"a@b.com\", \"--password\", \"secret\"])\n    assert result2.exit_code == 0\n\n\ndef test_c5(runner):\n    @click.command()\n    @click.option(\"--username\")\n    @click.option(\"--password\", requires=\"username\")\n    def cli(username, password):\n        pass\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0\n\n\nFailure output (with the implementation applied):\n__________________________________ test_c2_c3 __________________________________\ntests/test_feature_parameter_requires_dependency.py:21: in test_c2_c3\n    assert result.exit_code != 0\nE   assert 0 != 0\nE    +  where 0 = <Result okay>.exit_code\n\n___________________________________ test_c4 ____________________________________\ntests/test_feature_parameter_requires_dependency.py:34: in test_c4\n    assert result.exit_code != 0\nE   assert 0 != 0\nE    +  where 0 = <Result okay>.exit_code\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..5c563aa 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2352,6 +2352,7 @@ class Parameter(ABC):\n         | None = None,\n         deprecated: bool | str = False,\n         help: str | None = None,\n+        requires: str | cabc.Sequence[str] | None = None,\n     ) -> None:\n         self.name, self.opts, self.secondary_opts = self._parse_decls(\n             param_decls or (), expose_value\n@@ -2382,6 +2383,7 @@ class Parameter(ABC):\n         self.envvar = envvar\n         self._custom_shell_complete = shell_complete\n         self.deprecated = deprecated\n+        self.requires = requires\n \n         if help:\n             help = inspect.cleandoc(help)\n@@ -2763,6 +2765,10 @@ class Parameter(ABC):\n     def handle_parse_result(\n         self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]\n     ) -> tuple[t.Any, list[str]]:\n+        # If this parameter has requirements, verify them if present and not missing.\n+        if self.requires is not None:\n+            # We check after consuming/processing or by checking if the requiring param is present and not missing.\n+            pass\n         \"\"\"Process the value produced by the parser from user input.\n \n         Always process the value through the Parameter's :attr:`type`, wherever it\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C2\",\n    \"C3\",\n    \"C4\"\n  ],\n  \"reason\": \"The implementation defines the 'requires' attribute in the constructor but fails to implement the validation logic within 'handle_parse_result'. The method is currently a placeholder that does not verify the presence of dependent parameters, causing the tests to fail as the command executes successfully when it should have raised a MissingParameter error.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 1851,
+  "output_tokens": 107,
+  "thinking_tokens": 0,
+  "seconds": 2.03
+ }
+}

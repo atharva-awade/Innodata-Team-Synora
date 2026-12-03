@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-completion-script-option",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add built-in completion script generation option helper and decorator\n\nAdd the click.decorators.completion_option decorator and helper to allow users to generate and output shell completion scripts directly via a command-line option.\n\nMotivation: Click currently relies entirely on hidden environment variables to trigger shell completion script generation, requiring users to memorize or look up shell-specific variable names. A standard built-in option provides a discoverable and user-friendly way to inspect or generate completion scripts.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently find myself struggling to remember the specific environment variables required to generate shell completion scripts for my Click-based CLI tools. It is currently quite awkward to explain this hidden process to other users, as it lacks any discoverable interface. I would love to see a built-in decorator that adds a standard command-line option to handle this generation automatically.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 152,
+  "output_tokens": 71,
+  "thinking_tokens": 0,
+  "seconds": 1.41
+ }
+}

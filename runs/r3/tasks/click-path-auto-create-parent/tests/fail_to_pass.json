@@ -1,0 +1,8 @@
+[
+ "tests/test_feature_path_auto_create_parent.py::test_c1_path_accepts_create_parent",
+ "tests/test_feature_path_auto_create_parent.py::test_c2_create_parent_writable_true",
+ "tests/test_feature_path_auto_create_parent.py::test_c3_create_parent_true_writable_false",
+ "tests/test_feature_path_auto_create_parent.py::test_c4_create_parent_os_error_raises_bad_parameter",
+ "tests/test_feature_path_auto_create_parent.py::test_c5_create_parent_false_does_not_create",
+ "tests/test_feature_path_auto_create_parent.py::test_c6_to_info_dict"
+]

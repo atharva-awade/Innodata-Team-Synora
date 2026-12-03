@@ -1,0 +1,108 @@
+{
+ "axis": "errors-and-exit",
+ "slug": "command-error-handler-hook",
+ "title": "Add a custom exception handler hook on Command",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_options.py::test_custom_type_flag_value_standalone_option[opt_params10-args10-Error:\\\\ Option\\\\ '\\\\-\\\\-pro'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args1-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-EnumSentinel.FALSY_SENTINEL]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args1-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-sentinel0]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args2-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-EnumSentinel.FALSY_SENTINEL]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args2-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-sentinel0]"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "no feature tests were collected with the patch applied",
+    "regression with the patch: tests/test_commands.py::test_abort_exceptions_with_disabled_standalone_mode[EOFError]",
+    "regression with the patch: tests/test_commands.py::test_abort_exceptions_with_disabled_standalone_mode[KeyboardInterrupt]",
+    "regression with the patch: tests/test_commands.py::test_suggest_possible_commands[decline-(Did you mean one of: 'declare', 'refine'?)]",
+    "regression with the patch: tests/test_commands.py::test_suggest_possible_commands[pause-Did you mean 'push'?]",
+    "regression with the patch: tests/test_commands.py::test_unknown_command",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[0 q]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[0m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1;1H]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1;24r]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1;38:2::255:0:0m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[2 q]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[200~]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[22m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[24m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[29m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[2J]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[30m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[37m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[38:2:255:0:0m]",
+    "... and 2034 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "no feature tests were collected with the patch applied",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_commands.py::test_abort_exceptions_with_disabled_standalone_mode[EOFError]",
+    "regression with the patch: tests/test_commands.py::test_abort_exceptions_with_disabled_standalone_mode[KeyboardInterrupt]",
+    "regression with the patch: tests/test_commands.py::test_suggest_possible_commands[decline-(Did you mean one of: 'declare', 'refine'?)]",
+    "regression with the patch: tests/test_commands.py::test_suggest_possible_commands[pause-Did you mean 'push'?]",
+    "regression with the patch: tests/test_commands.py::test_unknown_command",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[0 q]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[0m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1;1H]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1;24r]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1;38:2::255:0:0m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[1m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[2 q]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[200~]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[22m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[24m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[29m]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[2J]",
+    "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[30m]",
+    "... and 2036 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_context.py::test_exit_not_standalone"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

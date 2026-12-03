@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-dynamic-envvar-name-hook",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"dynamic-envvar-name-hook\",\n \"title\": \"Dynamic environment variable name resolution via parameter hook\",\n \"axis\": \"context-defaults\",\n \"summary\": \"Add an envvar_resolver parameter hook to dynamically determine environment variable names during parameter value resolution.\",\n \"motivation\": \"Click currently supports static explicit envvar strings and global auto_envvar_prefix rules, but lacks a per-parameter custom naming resolver hook to implement dynamic naming conventions across large codebases.\",\n \"interface\": [\n  \"click.Parameter.__init__(param_decls: cabc.Sequence[str] | None = None, type: types.ParamType[t.Any] | t.Any | None = None, required: bool = False, default: t.Any | t.Callable[[], t.Any] | None = UNSET, callback: t.Callable[[Context, Parameter, t.Any], t.Any] | None = None, nargs: int | None = None, multiple: bool = False, metavar: str | None = None, expose_value: bool = True, is_eager: bool = False, envvar: str | cabc.Sequence[str] | None = None, shell_complete: t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None = None, deprecated: bool | str = False, help: str | None = None, envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None)\",\n  \"click.Option.__init__(param_decls: cabc.Sequence[str] | None = None, show_default: bool | str | None = None, prompt: bool | str = False, confirmation_prompt: bool | str = False, prompt_required: bool = True, hide_input: bool = False, is_flag: bool | None = None, flag_value: t.Any = UNSET, multiple: bool = False, count: bool = False, allow_from_autoenv: bool = True, type: types.ParamType[t.Any] | t.Any | None = None, help: str | None = None, hidden: bool = False, show_choices: bool = True, show_envvar: bool = False, deprecated: bool | str = False, envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None, **attrs: t.Any)\",\n  \"click.Argument.__init__(param_decls: cabc.Sequence[str], required: bool | None = None, help: str | None = None, envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None, **attrs: t.Any)\",\n  \"click.Parameter.resolve_envvar_value(ctx: Context) -> str | None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"When checking environment variables for a parameter configured with an envvar_resolver, Click must invoke the callable as envvar_resolver(ctx, self) passing the current Context and Parameter instances.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"If envvar_resolver returns a non-empty string, Parameter.resolve_envvar_value must treat that string as the target environment variable name and return its value from os.environ if present and non-empty.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"If envvar_resolver returns a sequence of strings, Parameter.resolve_envvar_value must check each environment variable name in the sequence in order and return the value of the first one found in os.environ that is non-empty.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"If envvar_resolver returns None or an empty collection, Parameter.resolve_envvar_value must fall back to evaluating static envvar declarations and auto_envvar_prefix rules.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"If envvar_resolver is not provided or set to None, Parameter.resolve_envvar_value must execute standard environment variable resolution without invoking any resolver.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using envvar_resolver to dynamically resolve environment variables\",\n   \"language\": \"python\",\n   \"code\": \"import click\\nimport os\\n\\n@click.command()\\n@click.option('--port', envvar_resolver=lambda ctx, param: f'APP_{param.name.upper()}')\\ndef cli(port):\\n    click.echo(f'port: {port}')\\n\\nos.environ['APP_PORT'] = '8080'\\ncli(['--port'], standalone_mode=False)\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: to_info_dict() output structure and keys remain completely unchanged.\",\n  \"Unchanged: Static envvar and auto_envvar_prefix behavior remain unchanged when envvar_resolver is not used or returns None.\",\n  \"Out of scope: Modifying context-level environment variable resolution or global environment variable hooks.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..5872234 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2319,6 +2319,7 @@ class Parameter(ABC):\n     is_eager: bool\n     metavar: str | None\n     envvar: str | cabc.Sequence[str] | None\n+    envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None\n     _custom_shell_complete: (\n         t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None\n     )\n@@ -2352,6 +2353,7 @@ class Parameter(ABC):\n         | None = None,\n         deprecated: bool | str = False,\n         help: str | None = None,\n+        envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None,\n     ) -> None:\n         self.name, self.opts, self.secondary_opts = self._parse_decls(\n             param_decls or (), expose_value\n@@ -2380,6 +2382,7 @@ class Parameter(ABC):\n         self.is_eager = is_eager\n         self.metavar = metavar\n         self.envvar = envvar\n+        self.envvar_resolver = envvar_resolver\n         self._custom_shell_complete = shell_complete\n         self.deprecated = deprecated\n \n@@ -2724,6 +2727,27 @@ class Parameter(ABC):\n \n         :meta private:\n         \"\"\"\n+        if self.envvar_resolver is not None:\n+            resolved = self.envvar_resolver(ctx, self)\n+            if resolved is not None:\n+                if isinstance(resolved, str):\n+                    if resolved:\n+                        rv = os.environ.get(resolved)\n+                        if rv:\n+                            return rv\n+                else:\n+                    try:\n+                        iterator = iter(resolved)\n+                    except TypeError:\n+                        iterator = None\n+\n+                    if iterator is not None:\n+                        for envvar in iterator:\n+                            if envvar:\n+                                rv = os.environ.get(envvar)\n+                                if rv:\n+                                    return rv\n+\n         if not self.envvar:\n             return None\n \n@@ -2999,6 +3023,7 @@ class Option(Parameter):\n         show_choices: bool = True,\n         show_envvar: bool = False,\n         deprecated: bool | str = False,\n+        envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         super().__init__(\n@@ -3007,6 +3032,7 @@ class Option(Parameter):\n             multiple=multiple,\n             deprecated=deprecated,\n             help=help,\n+            envvar_resolver=envvar_resolver,\n             **attrs,\n         )\n \n@@ -3715,6 +3741,7 @@ class Argument(Parameter):\n         param_decls: cabc.Sequence[str],\n         required: bool | None = None,\n         help: str | None = None,\n+        envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         # Auto-detect the requirement status of the argument if not explicitly set.\n@@ -3730,7 +3757,7 @@ class Argument(Parameter):\n         if \"multiple\" in attrs:\n             raise TypeError(\"__init__() got an unexpected keyword argument 'multiple'.\")\n \n-        super().__init__(param_decls, required=required, help=help, **attrs)\n+        super().__init__(param_decls, required=required, help=help, envvar_resolver=envvar_resolver, **attrs)\n \n     @property\n     def human_readable_name(self) -> str:\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m013\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 2742,\n  \"from\": \"iterator = None\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m020\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 3760,\n  \"from\": \"super().__init__(param_decls, required=required, help=help, envvar_resolver=envvar_resolver, **attrs)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m013\",\"verdict\":\"equivalent\"},{\"id\":\"m020\",\"verdict\":\"missing-test\",\"clause\":\"C1\",\"hint\":\"Instantiate a click.Argument with an envvar_resolver parameter and provide a corresponding environment variable, then invoke command execution. The argument should successfully resolve its value via the resolver.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2587,
+  "output_tokens": 74,
+  "thinking_tokens": 2559,
+  "seconds": 7.08
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-command-completion-callback",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"command-completion-callback\",\n \"title\": \"Add completion callback hook to Command for custom post-processing of completion items\",\n \"axis\": \"shell-completion\",\n \"summary\": \"Add a completion_callback parameter to Command.__init__ accepting a callable that post-processes completion items in shell_complete().\",\n \"motivation\": \"Click currently allows custom completion per parameter via autocompletion, but lacks a command-wide post-processing or filtering hook for all completion items generated in a completion request.\",\n \"interface\": [\n  \"Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \\\"[OPTIONS]\\\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, completion_callback: t.Callable[[Context, list[str], str, list[CompletionItem]], list[CompletionItem]] | None = None) -> None\",\n  \"Command.shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Command.__init__ must accept a completion_callback parameter defaulting to None and store it on the command instance.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When Command.shell_complete() is invoked, it must collect completion items from parameters and subcommands, and then invoke completion_callback with (ctx, ctx.args, incomplete, items) if configured.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"Command.shell_complete() must return the list of CompletionItem objects returned by completion_callback.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When completion_callback is None, Command.shell_complete() must return the collected completion items unmodified.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must_not\",\n   \"text\": \"Command.shell_complete() must not invoke completion_callback if completion_callback is None.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using completion_callback to filter completions\",\n   \"language\": \"python\",\n   \"code\": \"@click.command(completion_callback=lambda ctx, args, incomplete, items: [item for item in items if not item.value.startswith(\\\"hidden\\\")])\\ndef cli(): pass\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Parameter-specific shell completion functions keep working as before.\",\n  \"Unchanged: Existing command completion behavior without callback remains byte for byte identical.\",\n  \"No modification to to_info_dict() output keys.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..32b58d3 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1032,6 +1032,9 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    completion_callback: t.Callable[\n+        [Context, list[str], str, list[CompletionItem]], list[CompletionItem]\n+    ] | None\n \n     def __init__(\n         self,\n@@ -1047,6 +1050,10 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        completion_callback: t.Callable[\n+            [Context, list[str], str, list[CompletionItem]], list[CompletionItem]\n+        ]\n+        | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name\n@@ -1076,6 +1083,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.completion_callback = completion_callback\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n@@ -1413,18 +1421,9 @@ class Command:\n         if self.callback is not None:\n             return ctx.invoke(self.callback, **ctx.params)\n \n-    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:\n-        \"\"\"Return a list of completions for the incomplete value. Looks\n-        at the names of options and chained multi-commands.\n-\n-        Any command could be part of a chained multi-command, so sibling\n-        commands are valid at any point during command completion.\n-\n-        :param ctx: Invocation context for this command.\n-        :param incomplete: Value being completed. May be empty.\n-\n-        .. versionadded:: 8.0\n-        \"\"\"\n+    def _gather_completion_items(\n+        self, ctx: Context, incomplete: str\n+    ) -> list[CompletionItem]:\n         from click.shell_completion import CompletionItem\n \n         results: list[CompletionItem] = []\n@@ -1460,6 +1459,25 @@ class Command:\n \n         return results\n \n+    def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:\n+        \"\"\"Return a list of completions for the incomplete value. Looks\n+        at the names of options and chained multi-commands.\n+\n+        Any command could be part of a chained multi-command, so sibling\n+        commands are valid at any point during command completion.\n+\n+        :param ctx: Invocation context for this command.\n+        :param incomplete: Value being completed. May be empty.\n+\n+        .. versionadded:: 8.0\n+        \"\"\"\n+        results = self._gather_completion_items(ctx, incomplete)\n+\n+        if self.completion_callback is not None:\n+            results = self.completion_callback(ctx, ctx.args, incomplete, results)\n+\n+        return results\n+\n     @t.overload\n     def main(\n         self,\n@@ -2127,7 +2145,11 @@ class Group(Command):\n             CompletionItem(name, help=command.get_short_help_str())\n             for name, command in _complete_visible_commands(ctx, incomplete)\n         ]\n-        results.extend(super().shell_complete(ctx, incomplete))\n+        results.extend(super()._gather_completion_items(ctx, incomplete))\n+\n+        if self.completion_callback is not None:\n+            results = self.completion_callback(ctx, ctx.args, incomplete, results)\n+\n         return results\n \n \n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m007\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 2148,\n  \"from\": \"results.extend(super()._gather_completion_items(ctx, incomplete))\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m010\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 2151,\n  \"from\": \"results = self.completion_callback(ctx, ctx.args, incomplete, results)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"rulings\": [\n    {\n      \"id\": \"m007\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Request shell completion for a Group command that defines options or parameters, and verify that the returned completion items include those options or parameters.\"\n    },\n    {\n      \"id\": \"m010\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Request shell completion for a Group command configured with a completion callback, and verify that the callback is invoked and its returned items are used as the final result.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2096,
+  "output_tokens": 156,
+  "thinking_tokens": 1981,
+  "seconds": 5.8
+ }
+}

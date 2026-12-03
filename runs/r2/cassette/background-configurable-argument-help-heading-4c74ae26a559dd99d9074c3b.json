@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-configurable-argument-help-heading",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable positional arguments help section heading\n\nAdd argument_help_heading parameter to Command.__init__ to customize the positional arguments section heading in command help.\n\nMotivation: Click introduced the positional arguments help section with a hardcoded heading, and no way to override it exists in this version, preventing developers from customizing or localizing the heading.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently working on localizing my CLI tool, but I have run into an issue where the \"Positional Arguments\" section heading in the help output is hardcoded and cannot be modified. This makes it impossible to translate the header or adjust the terminology to better fit my application's specific domain. I would like to request a new parameter, `argument_help_heading`, in the `Command` constructor to allow for full customization of this section title.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 125,
+  "output_tokens": 93,
+  "thinking_tokens": 0,
+  "seconds": 4.64
+ }
+}

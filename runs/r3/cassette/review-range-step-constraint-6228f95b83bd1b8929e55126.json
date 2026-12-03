@@ -1,0 +1,55 @@
+{
+ "request": {
+  "role": "review-range-step-constraint",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You are a maintainer of pallets/click. A task is proposed for a benchmark of realistic\nfeature work on the library at release 8.5.1. You see the task instruction exactly as\na developer receives it, the current source of the code it touches, and the reference\npatch that solves it. Judge it the way you would judge a feature request together\nwith its pull request. Be strict and concrete.\n\n- premise_true: everything the instruction says or implies about how the library\n  behaves TODAY matches the source shown. False if it asks for something that already\n  works, or if its story misdescribes current behaviour.\n- default_preserved: code that does not use the new interface behaves exactly as\n  before. False if previously accepted input is now rejected, default output\n  changes, or existing calls return something different.\n- design_sound: you would merge the reference patch: no leaked threads, processes or\n  global state, no swallowed errors, consistent with the library's conventions.\n- realism: 1 to 5, how likely real users of the library are to ask for this.\n\nIn `notes`, give the specific behaviour behind any false answer, in one or two\nsentences.\n",
+  "prompt": "Task instruction:\n# Add step increment validation to IntRange and FloatRange\n\nI am currently using `IntRange` and `FloatRange` to validate numeric inputs for my CLI tool, but I am finding it difficult to enforce specific step increments for these values. Right now, I have to write custom validation logic outside of these classes to ensure that inputs align with a required grid. It would be much more convenient if I could pass an optional step parameter directly to these range objects to handle this alignment automatically.\n\n## What to build\n\nAdd an optional step parameter to IntRange and FloatRange to enforce step interval alignment during numeric range validation.\n\n## Interface\n\n- `IntRange(min: int | None = None, max: int | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: int | None = None)`\n- `FloatRange(min: float | None = None, max: float | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: float | None = None)`\n- `_NumberRangeBase.__init__(self, min: _FloatValueT_co | None = None, max: _FloatValueT_co | None = None, min_open: bool = False, max_open: bool = False, clamp: bool = False, step: _FloatValueT_co | None = None)`\n\n## Requirements\n\n1. IntRange and FloatRange constructors must accept an optional step parameter defaulting to None.\n2. During conversion, when step is specified, the type must validate that the parsed numeric value aligns with the specified step interval relative to min if min is not None, or relative to 0 if min is None.\n3. If a parsed numeric value violates the step constraint during conversion, the type must fail with a BadParameter exception.\n4. When step is specified and clamp is enabled, values that fall within bounds but violate the step constraint must fail conversion rather than being accepted or clamped.\n5. FloatRange must account for floating-point precision tolerances when validating step alignment.\n\n## Examples\n\nUsing IntRange with a step increment\n\n```python\nimport click\nrng = click.IntRange(min=0, max=10, step=2)\nassert rng(4) == 4\ntry:\n    rng(3)\nexcept click.BadParameter:\n    pass\n```\n\nUsing FloatRange with a step increment\n\n```python\nimport click\ntype_ = click.FloatRange(min=0.0, max=1.0, step=0.25)\nassert type_(0.5) == 0.5\ntry:\n    type_(0.3)\nexcept click.BadParameter:\n    pass\n```\n\n## Out of scope\n\n- Unchanged: to_info_dict() output structure remains identical without adding a step key.\n- Clamping open bounds remains unsupported.\n- Automatic step inference from bounds is not implemented.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n\n\nCurrent source of the code the patch touches:\n# src/click/types.py, click.types._NumberRangeBase.__init__ (lines 642-654)\n    def __init__(\n        self,\n        min: _FloatValueT_co | None = None,\n        max: _FloatValueT_co | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n    ) -> None:\n        self.min = min\n        self.max = max\n        self.min_open = min_open\n        self.max_open = max_open\n        self.clamp = clamp\n\n# src/click/types.py, click.types._NumberRangeBase.to_info_dict (lines 656-664)\n    def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]:\n        return {\n            \"min\": self.min,\n            \"max\": self.max,\n            \"min_open\": self.min_open,\n            \"max_open\": self.max_open,\n            \"clamp\": self.clamp,\n            **super().to_info_dict(),\n        }\n\n# src/click/types.py, click.types._NumberRangeBase.convert (lines 666-697)\n    def convert(\n        self, value: _ValueT_contra, param: Parameter | None, ctx: Context | None\n    ) -> _FloatValueT_co:\n        import operator\n\n        rv = super().convert(value, param, ctx)\n        min = self.min\n        max = self.max\n        lt_min: bool = min is not None and (\n            operator.le if self.min_open else operator.lt\n        )(rv, min)\n        gt_max: bool = max is not None and (\n            operator.ge if self.max_open else operator.gt\n        )(rv, max)\n\n        if self.clamp:\n            if min is not None and lt_min:\n                return self._clamp(min, 1, self.min_open)\n\n            if max is not None and gt_max:\n                return self._clamp(max, -1, self.max_open)\n\n        if lt_min or gt_max:\n            self.fail(\n                _(\"{value} is not in the range {range}.\").format(\n                    value=rv, range=self._describe_range()\n                ),\n                param,\n                ctx,\n            )\n\n        return rv\n\n# src/click/types.py, click.types.FloatRange.__init__ (lines 794-807)\n    def __init__(\n        self,\n        min: float | None = None,\n        max: float | None = None,\n        min_open: bool = False,\n        max_open: bool = False,\n        clamp: bool = False,\n    ) -> None:\n        super().__init__(\n            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp\n        )\n\n        if (min_open or max_open) and clamp:\n            raise TypeError(\"Clamping is not supported for open bounds.\")\n\nReference patch:\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..1c4eb2c 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -638,6 +638,7 @@ class _NumberRangeBase(\n     min_open: bool\n     max_open: bool\n     clamp: bool\n+    step: _FloatValueT_co | None\n \n     def __init__(\n         self,\n@@ -646,12 +647,14 @@ class _NumberRangeBase(\n         min_open: bool = False,\n         max_open: bool = False,\n         clamp: bool = False,\n+        step: _FloatValueT_co | None = None,\n     ) -> None:\n         self.min = min\n         self.max = max\n         self.min_open = min_open\n         self.max_open = max_open\n         self.clamp = clamp\n+        self.step = step\n \n     def to_info_dict(self) -> NumberRangeInfoDict[_FloatValueT_co]:\n         return {\n@@ -694,6 +697,33 @@ class _NumberRangeBase(\n                 ctx,\n             )\n \n+        if self.step is not None:\n+            if isinstance(self, IntRange):\n+                base = min if min is not None else 0\n+                if (rv - base) % self.step != 0:\n+                    self.fail(\n+                        _(\"{value} is not a valid step of {step}.\").format(\n+                            value=rv, step=self.step\n+                        ),\n+                        param,\n+                        ctx,\n+                    )\n+            else:\n+                import math\n+\n+                base = min if min is not None else 0.0\n+                diff = rv - base\n+                ratio = diff / self.step\n+                nearest = round(ratio)\n+                if not math.isclose(ratio, nearest, rel_tol=1e-9, abs_tol=1e-9):\n+                    self.fail(\n+                        _(\"{value} is not a valid step of {step}.\").format(\n+                            value=rv, step=self.step\n+                        ),\n+                        param,\n+                        ctx,\n+                    )\n+\n         return rv\n \n     @abc.abstractmethod\n@@ -798,9 +828,15 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):\n         min_open: bool = False,\n         max_open: bool = False,\n         clamp: bool = False,\n+        step: float | None = None,\n     ) -> None:\n         super().__init__(\n-            min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp\n+            min=min,\n+            max=max,\n+            min_open=min_open,\n+            max_open=max_open,\n+            clamp=clamp,\n+            step=step,\n         )\n \n         if (min_open or max_open) and clamp:\n",
+  "temperature": 0.0,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "premise_true": {
+     "title": "Premise True",
+     "type": "boolean"
+    },
+    "default_preserved": {
+     "title": "Default Preserved",
+     "type": "boolean"
+    },
+    "design_sound": {
+     "title": "Design Sound",
+     "type": "boolean"
+    },
+    "realism": {
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Realism",
+     "type": "integer"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    }
+   },
+   "required": [
+    "premise_true",
+    "default_preserved",
+    "design_sound",
+    "realism"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"premise_true\": true, \"default_preserved\": true, \"design_sound\": true, \"realism\": 4, \"notes\": \"The feature cleanly extends range validation with an optional step parameter without breaking existing behavior or conventions.\"}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2467,
+  "output_tokens": 52,
+  "thinking_tokens": 767,
+  "seconds": 2.98
+ }
+}

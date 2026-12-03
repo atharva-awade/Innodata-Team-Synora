@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-command-custom-help-sections",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Custom help section hook for commands\n\nAdd Command.format_extra_sections hook to allow subclasses and mixins to inject custom help sections between options/arguments and epilog.\n\nMotivation: Click currently has fixed structural sections in command help (usage, description, arguments, options, epilog) with no clean hook to insert intermediate custom sections such as environment variables or plugin documentation.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to document environment variables and plugin-specific configurations within my command help output. Right now, there is no clean way to inject these sections, forcing me to either clutter the description or awkwardly append everything to the epilog. It would be incredibly helpful to have a `format_extra_sections` hook that allows me to insert custom content between the options and the epilog.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 133,
+  "output_tokens": 79,
+  "thinking_tokens": 0,
+  "seconds": 0.67
+ }
+}

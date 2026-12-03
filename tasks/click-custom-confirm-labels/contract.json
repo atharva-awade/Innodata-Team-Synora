@@ -1,0 +1,57 @@
+{
+  "slug": "custom-confirm-labels",
+  "title": "Allow custom confirmation labels in confirm()",
+  "axis": "terminal-ui",
+  "summary": "Add optional yes_text and no_text parameters to click.confirm to customize confirmation prompt validation and default hints.",
+  "motivation": "Developers building localized CLI tools need to customize confirmation prompt labels and input validation to match non-English languages and specific terminology.",
+  "interface": [
+    "click.confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = \": \", show_default: bool = True, err: bool = False, yes_text: str | None = None, no_text: str | None = None) -> bool"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "When yes_text and no_text are not provided or set to None, click.confirm must accept standard English affirmative values ('y', 'yes') and negative values ('n', 'no') with exact backwards compatibility."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When yes_text and no_text are provided as strings, click.confirm must validate user input against those custom strings case-insensitively."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "When show_default is True and custom yes_text and no_text are provided, click.confirm must format the prompt default hint using the provided yes_text and no_text values."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When default is None and custom yes_text and no_text are provided, click.confirm must render the default hint preview combining yes_text and no_text."
+    },
+    {
+      "id": "C5",
+      "kind": "must",
+      "text": "When default is True and custom yes_text and no_text are provided, click.confirm must capitalize the affirmative custom label in the default hint preview."
+    },
+    {
+      "id": "C6",
+      "kind": "must",
+      "text": "When default is False and custom yes_text and no_text are provided, click.confirm must capitalize the negative custom label in the default hint preview."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Custom Spanish confirmation prompt",
+      "language": "python",
+      "code": "import click; click.confirm('Continuar?', yes_text='s', no_text='n')"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Default confirmation behavior and prompt formatting without custom labels remain byte-for-byte identical.",
+    "Automatic translation of confirmation labels via gettext translation catalogues is out of scope."
+  ],
+  "touched_symbols": [
+    "click.termui.confirm",
+    "click.confirm"
+  ]
+}

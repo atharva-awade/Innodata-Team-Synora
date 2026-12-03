@@ -1,0 +1,44 @@
+{
+ "task": "click-custom-confirm-labels",
+ "agent": "gemini-cli 0.45.3",
+ "runs": [
+  {
+   "model": "gemini-3.1-flash-lite",
+   "attempts": [
+    {
+     "reward": 1.0,
+     "failing_features": [],
+     "failing_regressions": 0,
+     "failing_clauses": [],
+     "crash": ""
+    }
+   ],
+   "seconds": 197.4,
+   "jobs_dir": "evidence/solver/click-custom-confirm-labels/gemini-3.1-flash-lite"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "attempts": [
+    {
+     "reward": 1.0,
+     "failing_features": [],
+     "failing_regressions": 0,
+     "failing_clauses": [],
+     "crash": ""
+    }
+   ],
+   "seconds": 92.1,
+   "jobs_dir": "evidence/solver/click-custom-confirm-labels/gemini-3.5-flash-lite"
+  }
+ ],
+ "tier": "easy",
+ "clause_failure": {
+  "C1": 0.0,
+  "C2": 0.0,
+  "C3": 0.0,
+  "C4": 0.0,
+  "C5": 0.0,
+  "C6": 0.0
+ },
+ "review": []
+}

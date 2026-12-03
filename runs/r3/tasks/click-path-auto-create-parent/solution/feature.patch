@@ -1,0 +1,47 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..1469df7 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1102,6 +1102,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+     executable: bool
+     resolve_path: bool
+     allow_dash: bool
++    create_parent: bool
+     name: str
+ 
+     def __init__(
+@@ -1115,6 +1116,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         allow_dash: bool = False,
+         path_type: type[_PathT_co] | None = None,
+         executable: bool = False,
++        create_parent: bool = False,
+     ) -> None:
+         self.exists = exists
+         self.file_okay = file_okay
+@@ -1124,6 +1126,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         self.executable = executable
+         self.resolve_path = resolve_path
+         self.allow_dash = allow_dash
++        self.create_parent = create_parent
+         self.type: type[_PathT_co] | None = path_type
+ 
+         if self.file_okay and not self.dir_okay:
+@@ -1170,6 +1173,18 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         is_dash = self.file_okay and self.allow_dash and rv == dash
+ 
+         if not is_dash:
++            if self.create_parent and self.writable:
++                parent = os.path.dirname(rv)
++                if parent:
++                    try:
++                        os.makedirs(parent, exist_ok=True)
++                    except OSError as e:
++                        self.fail(
++                            f"'{format_filename(value)}': {e.strerror}",
++                            param,
++                            ctx,
++                        )
++
+             if self.resolve_path:
+                 rv = os.path.realpath(rv)
+ 

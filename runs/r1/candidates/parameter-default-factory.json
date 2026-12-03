@@ -1,0 +1,62 @@
+{
+ "axis": "context-defaults",
+ "slug": "parameter-default-factory",
+ "title": "Support context-aware default callables on Parameter",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "edit 4: search text matches 0 times; the closest line in the file is 'raw = super().get_default(ctx, call=False)' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_parameter_default_factory.py::test_c1_get_default_inspects_callable_arguments (failed)",
+    "feature test does not pass with the patch: tests/test_feature_parameter_default_factory.py::test_c2_callable_accepting_arguments_receives_context (failed)",
+    "feature test does not pass with the patch: tests/test_feature_parameter_default_factory.py::test_c3_zero_argument_callable_invoked_without_arguments (failed)",
+    "feature test does not pass with the patch: tests/test_feature_parameter_default_factory.py::test_c4_call_false_returns_callable_as_is (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_parameter_default_factory.py::test_c1_c2_c3_parameter_default_callables (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_parameter_default_factory.py::test_c1_c2_c3_parameter_default_callables (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "regression with the patch: tests/test_info_dict.py::test_context"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

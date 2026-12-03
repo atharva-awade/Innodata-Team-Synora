@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-result-assertion-helpers",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add assertion helper methods to Result\n\nIntroduce fluent assertion helper methods on the Result class for verifying exit codes and output content.\n\nMotivation: Click's Result object currently only holds captured data fields without built-in assertion helpers, forcing developers to write repetitive manual conditional checks in every test.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently use the `Result` object to verify the output and exit codes of my CLI commands. Currently, I have to write repetitive conditional checks to inspect these fields, which makes my test code feel unnecessarily verbose. It would be much more convenient if the `Result` class provided built-in assertion helper methods to handle these common verification tasks directly.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 114,
+  "output_tokens": 70,
+  "thinking_tokens": 0,
+  "seconds": 0.64
+ }
+}

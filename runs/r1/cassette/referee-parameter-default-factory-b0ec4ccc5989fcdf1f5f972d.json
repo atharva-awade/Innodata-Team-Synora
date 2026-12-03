@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-parameter-default-factory",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"parameter-default-factory\",\n \"title\": \"Support context-aware default callables on Parameter\",\n \"axis\": \"context-defaults\",\n \"summary\": \"Allow parameter default callables to optionally accept the active Context instance, enabling dynamic defaults dependent on runtime context state.\",\n \"motivation\": \"Currently parameter default callables are strictly invoked with zero arguments, preventing them from accessing ctx.obj or other context-level resources when computing default values.\",\n \"interface\": [\n  \"click.core.Parameter.__init__(self, param_decls: cabc.Sequence[str] | None = None, type: types.ParamType[t.Any] | t.Any | None = None, required: bool = False, default: t.Any | t.Callable[..., t.Any] | None = UNSET, callback: t.Callable[[Context, Parameter, t.Any], t.Any] | None = None, nargs: int | None = None, multiple: bool = False, metavar: str | None = None, expose_value: bool = True, is_eager: bool = False, envvar: str | cabc.Sequence[str] | None = None, shell_complete: t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None = None, deprecated: bool | str = False, help: str | None = None) -> None\",\n  \"click.core.Parameter.get_default(self, ctx: Context, call: bool = True) -> t.Any | t.Callable[..., t.Any] | None\",\n  \"click.core.Option.__init__(self, param_decls: cabc.Sequence[str] | None = None, show_default: bool | str | None = None, prompt: bool | str = False, confirmation_prompt: bool | str = False, prompt_required: bool = True, hide_input: bool = False, is_flag: bool | None = None, flag_value: t.Any = UNSET, multiple: bool = False, count: bool = False, allow_from_autoenv: bool = True, type: types.ParamType[t.Any] | t.Any | None = None, help: str | None = None, hidden: bool = False, show_choices: bool = True, show_envvar: bool = False, deprecated: bool | str = False, **attrs: t.Any) -> None\",\n  \"click.core.Argument.__init__(self, param_decls: cabc.Sequence[str], required: bool | None = None, help: str | None = None, **attrs: t.Any) -> None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Parameter.get_default must inspect whether a callable default accepts arguments.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When a parameter default is a callable that accepts arguments, Parameter.get_default must pass the active Context instance as an argument when invoking it.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When a parameter default is a zero-argument callable, Parameter.get_default must invoke it without any arguments for backwards compatibility.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When call=False is passed to Parameter.get_default, it must return the callable default as-is without invoking it, regardless of whether the callable accepts arguments.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"Option and Argument must inherit context-aware default callable behavior automatically through Parameter.get_default.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Context-aware default option\",\n   \"language\": \"python\",\n   \"code\": \"import click\\n\\n@click.command()\\n@click.option('--port', default=lambda ctx: ctx.obj.get('default_port', 8080))\\n@click.pass_context\\ndef cli(ctx, port):\\n    click.echo(f'Port: {port}')\\n\\nctx = click.Context(cli)\\nctx.obj = {'default_port': 9000}\\n# port defaults to 9000 using ctx.obj\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Non-callable default values continue to be returned as-is.\",\n  \"Unchanged: Zero-argument callable defaults continue to work exactly as before.\",\n  \"Out of scope: Automatically passing parsed option values or arguments to default callables.\"\n ]\n}\n\nTest module:\nimport click\n\ndef test_c1_c2_c3_parameter_default_callables():\n    ctx = click.Context(click.Command(\"cli\"))\n    opt_ctx = click.Option([\"--foo\"], default=lambda c: f\"opt-{c.info_name}\")\n    assert opt_ctx.get_default(ctx) == \"opt-cli\"\n    opt_zero = click.Option([\"--bar\"], default=lambda: \"zero-bar\")\n    assert opt_zero.get_default(ctx) == \"zero-bar\"\n\ndef test_c4_c5_parameter_default_callables():\n    ctx = click.Context(click.Command(\"cli\"))\n    fn = lambda c: \"context-callable\"\n    opt = click.Option([\"--opt\"], default=fn)\n    arg = click.Argument([\"arg\"], default=fn)\n    assert opt.get_default(ctx, call=False) is fn\n    assert arg.get_default(ctx, call=False) is fn\n    assert opt.get_default(ctx) == \"context-callable\"\n    assert arg.get_default(ctx) == \"context-callable\"\n\n\nFailure output (with the implementation applied):\n__________________ test_c1_c2_c3_parameter_default_callables ___________________\ntests/test_feature_parameter_default_factory.py:6: in test_c1_c2_c3_parameter_default_callables\n    assert opt_ctx.get_default(ctx) == \"opt-cli\"\nE   AssertionError: assert 'opt-None' == 'opt-cli'\nE     \nE     - opt-cli\nE     + opt-None\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..d8ae49d 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -99,6 +99,23 @@ def _check_nested_chain(\n     raise RuntimeError(message)\n \n \n+def _callable_accepts_args(func: t.Callable[..., t.Any]) -> bool:\n+    try:\n+        sig = inspect.signature(func)\n+    except (ValueError, TypeError):\n+        return False\n+\n+    for param in sig.parameters.values():\n+        if param.kind in (\n+            inspect.Parameter.POSITIONAL_ONLY,\n+            inspect.Parameter.POSITIONAL_OR_KEYWORD,\n+            inspect.Parameter.VAR_POSITIONAL,\n+        ):\n+            return True\n+\n+    return False\n+\n+\n def _echo_aborted() -> None:\n     \"\"\"Write the final abort message to standard error.\"\"\"\n     echo(_(\"Aborted!\"), file=sys.stderr)\n@@ -804,6 +821,8 @@ class Context:\n         value = self.default_map[name]\n \n         if call and callable(value):\n+            if _callable_accepts_args(value):\n+                return value(self)\n             return value()\n \n         return value\n@@ -2508,7 +2527,10 @@ class Parameter(ABC):\n             value = self.default\n \n         if call and callable(value):\n-            value = value()\n+            if _callable_accepts_args(value):\n+                value = value(ctx)\n+            else:\n+                value = value()\n \n         return value\n \n@@ -3248,7 +3270,10 @@ class Option(Parameter):\n         # result is the programmer-supplied ``flag_value`` (often a class or enum),\n         # which must NOT be instantiated here.\n         if value is raw and call and callable(value):\n-            value = value()\n+            if _callable_accepts_args(value):\n+                value = value(ctx)\n+            else:\n+                value = value()\n         return value\n \n     def get_error_hint(self, ctx: Context | None) -> str:\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C2\"\n  ],\n  \"reason\": \"The implementation fails to correctly identify the context name when the default callable is invoked. In the test, the context is initialized with a command named 'cli', but the implementation's logic for passing the context results in the context's info_name being None during the default calculation, suggesting the implementation is not correctly associating the context state or the parameter with the context before invocation.\",\n  \"clause_fix\": \"\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2170,
+  "output_tokens": 117,
+  "thinking_tokens": 0,
+  "seconds": 2.51
+ }
+}

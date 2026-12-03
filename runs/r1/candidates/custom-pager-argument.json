@@ -1,0 +1,87 @@
+{
+ "axis": "terminal-ui",
+ "slug": "custom-pager-argument",
+ "title": "Allow specifying a custom pager command in echo_via_pager and get_pager_file",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c1_get_pager_file_accepts_pager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c2_echo_via_pager_accepts_pager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c3_get_pager_file_uses_custom_pager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c4_get_pager_file_uses_env_pager_when_none (failed)",
+    "regression with the patch: tests/test_termui.py::test_echo_via_pager_real_pager_handles_ansi[preserve ansi]",
+    "regression with the patch: tests/test_termui.py::test_echo_via_pager_real_pager_handles_ansi[strip ansi]",
+    "regression with the patch: tests/test_termui.py::test_echo_via_pager_streams_each_write",
+    "regression with the patch: tests/test_termui.py::test_echo_via_pager_tty_pager_missing",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_close_does_not_close_borrowed_stream",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_flushes_stream_on_exception",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_missing_pager_keeps_borrowed_stream_open",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_nullpager_keeps_stringio_stream",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_nullpager_wraps_textio_stream[preserve ansi]",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_nullpager_wraps_textio_stream[strip ansi]",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_pager_missing_binary_falls_back",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_pager_unset_falls_back_when_no_default",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_with_real_pager_binary_stream[empty string]",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_with_real_pager_binary_stream[multiple write sites]",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_with_real_pager_binary_stream[plain text]",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_with_real_pager_binary_stream[preserve ansi]",
+    "regression with the patch: tests/test_termui.py::test_get_pager_file_with_real_pager_binary_stream[strip ansi]",
+    "regression with the patch: tests/test_termui.py::test_pipepager_less_detection_matches_stem[less.exe]",
+    "regression with the patch: tests/test_termui.py::test_pipepager_less_detection_matches_stem[less]",
+    "regression with the patch: tests/test_termui.py::test_pipepager_less_detection_matches_stem[not less]",
+    "... and 45 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c3_get_pager_file_uses_custom_pager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c4_get_pager_file_uses_env_pager_when_none (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c3_get_pager_file_uses_custom_pager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c4_get_pager_file_uses_env_pager_when_none (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c3_get_pager_file_uses_custom_pager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c4_get_pager_file_uses_env_pager_when_none (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c3_get_pager_file_uses_custom_pager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_custom_pager_argument.py::test_c4_get_pager_file_uses_env_pager_when_none (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

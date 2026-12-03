@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-parameter-default-factory",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Support context-aware default callables on Parameter\n\nAllow parameter default callables to optionally accept the active Context instance, enabling dynamic defaults dependent on runtime context state.\n\nMotivation: Currently parameter default callables are strictly invoked with zero arguments, preventing them from accessing ctx.obj or other context-level resources when computing default values.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to set parameter defaults based on values stored in my application's context, such as configuration loaded from a file or user-specific state. The current implementation only supports zero-argument callables, which forces me to work around this limitation by using global variables or complex post-processing logic. I would like the ability for these default callables to optionally accept the active `Context` instance so I can compute dynamic defaults cleanly at runtime.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 122,
+  "output_tokens": 91,
+  "thinking_tokens": 0,
+  "seconds": 1.63
+ }
+}

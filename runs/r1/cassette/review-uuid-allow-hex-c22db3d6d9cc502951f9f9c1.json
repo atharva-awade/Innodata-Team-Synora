@@ -1,0 +1,55 @@
+{
+ "request": {
+  "role": "review-uuid-allow-hex",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You are a maintainer of pallets/click. A task is proposed for a benchmark of realistic\nfeature work on the library at release 8.5.1. You see the task instruction exactly as\na developer receives it, the current source of the code it touches, and the reference\npatch that solves it. Judge it the way you would judge a feature request together\nwith its pull request. Be strict and concrete.\n\n- premise_true: everything the instruction says or implies about how the library\n  behaves TODAY matches the source shown. False if it asks for something that already\n  works, or if its story misdescribes current behaviour.\n- default_preserved: code that does not use the new interface behaves exactly as\n  before. False if previously accepted input is now rejected, default output\n  changes, or existing calls return something different.\n- design_sound: you would merge the reference patch: no leaked threads, processes or\n  global state, no swallowed errors, consistent with the library's conventions.\n- realism: 1 to 5, how likely real users of the library are to ask for this.\n\nIn `notes`, give the specific behaviour behind any false answer, in one or two\nsentences.\n",
+  "prompt": "Task instruction:\n# Configurable hex string support in UUID parameter conversion\n\nI am currently working with external systems that provide UUIDs as compact 32-character hex strings without hyphens. Click’s `UUIDParameterType` currently forces a strict format, which requires me to manually pre-process these IDs before passing them to the command. I would like to see an `allow_hex` parameter added to `UUIDParameterType` so that these unhyphenated strings are accepted automatically.\n\n## What to build\n\nAdd an allow_hex parameter to UUIDParameterType to support 32-character hex strings without hyphens.\n\n## Interface\n\n- `click.types.UUIDParameterType.__init__(self, allow_hex: bool = False) -> None`\n- `click.types.UUIDParameterType.convert(self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None) -> uuid.UUID`\n\n## Requirements\n\n1. UUIDParameterType.__init__ must accept an allow_hex keyword argument defaulting to False.\n2. When allow_hex is False, UUIDParameterType.convert must reject 32-character hex strings without hyphens by calling fail with the exact message \"{value!r} is not a valid UUID.\"\n3. When allow_hex is True, UUIDParameterType.convert must accept 32-character hexadecimal strings without hyphens and return the corresponding uuid.UUID instance.\n4. When allow_hex is True, UUIDParameterType.convert must continue to accept standard hyphenated UUID strings and uuid.UUID objects correctly.\n5. When allow_hex is True, UUIDParameterType.convert must reject invalid strings that are not 32-character hex or valid UUIDs by calling fail with the exact message \"{value!r} is not a valid UUID.\"\n\n## Examples\n\nUsing UUIDParameterType with allow_hex=True\n\n```python\nimport click\nuuid_type = click.UUIDParameterType(allow_hex=True)\nresult = uuid_type.convert(\"12345678123456781234567812345678\", None, None)\nprint(result)\n```\n\nDefault strict validation rejecting non-hyphenated hex\n\n```python\nimport click\nuuid_type = click.UUIDParameterType()\nuuid_type.convert(\"12345678123456781234567812345678\", None, None)\n```\n\n## Out of scope\n\n- Unchanged: Default UUID constant instance continues to use allow_hex=False.\n- Out of scope: Adding automatic hex parsing to other parameter types.\n- Out of scope: Supporting arbitrary length hex strings without hyphens other than standard 32-character UUID hex representation.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n\n\nCurrent source of the code the patch touches:\n# src/click/types.py, click.types.UUIDParameterType.convert (lines 891-904)\n    def convert(\n        self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None\n    ) -> uuid.UUID:\n        if isinstance(value, uuid.UUID):\n            return value\n\n        value = value.strip()\n\n        try:\n            return uuid.UUID(value)\n        except ValueError:\n            self.fail(\n                _(\"{value!r} is not a valid UUID.\").format(value=value), param, ctx\n            )\n\nReference patch:\ndiff --git a/src/click/__init__.py b/src/click/__init__.py\nindex a34ab02..a417d45 100644\n--- a/src/click/__init__.py\n+++ b/src/click/__init__.py\n@@ -67,6 +67,7 @@ from .types import STRING as STRING\n from .types import Tuple as Tuple\n from .types import UNPROCESSED as UNPROCESSED\n from .types import UUID as UUID\n+from .types import UUIDParameterType as UUIDParameterType\n from .utils import echo as echo\n from .utils import format_filename as format_filename\n from .utils import get_app_dir as get_app_dir\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..8f81641 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -887,6 +887,10 @@ class BoolParamType(ParamType[bool]):\n \n class UUIDParameterType(ParamType[uuid.UUID]):\n     name = \"uuid\"\n+    allow_hex: bool\n+\n+    def __init__(self, allow_hex: bool = False) -> None:\n+        self.allow_hex = allow_hex\n \n     def convert(\n         self, value: uuid.UUID | str, param: Parameter | None, ctx: Context | None\n@@ -896,8 +900,20 @@ class UUIDParameterType(ParamType[uuid.UUID]):\n \n         value = value.strip()\n \n+        if not self.allow_hex:\n+            if len(value) == 32:\n+                try:\n+                    int(value, 16)\n+                    self.fail(\n+                        _(\"{value!r} is not a valid UUID.\").format(value=value),\n+                        param,\n+                        ctx,\n+                    )\n+                except ValueError:\n+                    pass\n+\n         try:\n-            return uuid.UUID(value)\n+            return uuid.UUID(hex=value)\n         except ValueError:\n             self.fail(\n                 _(\"{value!r} is not a valid UUID.\").format(value=value), param, ctx\n",
+  "temperature": 0.0,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "premise_true": {
+     "title": "Premise True",
+     "type": "boolean"
+    },
+    "default_preserved": {
+     "title": "Default Preserved",
+     "type": "boolean"
+    },
+    "design_sound": {
+     "title": "Design Sound",
+     "type": "boolean"
+    },
+    "realism": {
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Realism",
+     "type": "integer"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    }
+   },
+   "required": [
+    "premise_true",
+    "default_preserved",
+    "design_sound",
+    "realism"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"premise_true\": false, \"default_preserved\": false, \"design_sound\": false, \"realism\": 2, \"notes\": \"Python's standard library uuid.UUID already accepts 32-character unhyphenated hex strings, so Click's UUIDParameterType does not force a strict format as claimed. Consequently, adding the check when allow_hex is False breaks backward compatibility by rejecting previously accepted inputs.\"}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1615,
+  "output_tokens": 92,
+  "thinking_tokens": 2636,
+  "seconds": 7.36
+ }
+}

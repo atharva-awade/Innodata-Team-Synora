@@ -1,0 +1,14 @@
+{
+    "job_name": "2026-12-03__08-32-19",
+    "jobs_dir": "<repo>/evidence/harbor/click-range-step-constraint/oracle",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-range-step-constraint"
+        }
+    ]
+}

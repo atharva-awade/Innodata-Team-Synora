@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-callable-show-default",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Callable show_default support in option help\n\nSupport passing a callable function to Option.show_default to dynamically compute option default help strings.\n\nMotivation: Click currently restricts show_default to booleans and static strings, lacking support for dynamic computation of default help values via callables such as for sensitive or dynamically generated values.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `show_default` to display configuration values, but I am finding it difficult to handle defaults that are generated dynamically or need to be masked for security reasons. Right now, I am limited to static strings or simple booleans, which forces me to hardcode values that should be computed at runtime. It would be incredibly helpful if I could pass a callable to `show_default` to generate these help strings dynamically based on the current environment.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 122,
+  "output_tokens": 93,
+  "thinking_tokens": 0,
+  "seconds": 1.22
+ }
+}

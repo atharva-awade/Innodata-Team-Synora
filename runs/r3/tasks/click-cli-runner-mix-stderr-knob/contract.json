@@ -1,0 +1,54 @@
+{
+  "slug": "cli-runner-mix-stderr-knob",
+  "title": "Add mix_stderr constructor parameter to CliRunner",
+  "axis": "testing-utilities",
+  "summary": "Add a mix_stderr boolean parameter to CliRunner to optionally merge standard error into standard output during command invocation.",
+  "motivation": "Library developers testing CLI tools that write diagnostic logs or progress bars to stderr often require combined output streams. Providing a persistent mix_stderr configuration parameter on CliRunner eliminates the need to manually combine streams or pass extra flags in every test.",
+  "interface": [
+    "click.testing.CliRunner.__init__(self, charset: str = \"utf-8\", env: cabc.Mapping[str, str | None] | None = None, echo_stdin: bool = False, catch_exceptions: bool = True, capture: CaptureMode = \"sys\", mix_stderr: bool = False) -> None",
+    "click.testing.CliRunner.mix_stderr: bool"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "CliRunner.__init__ must accept a mix_stderr boolean parameter defaulting to False and assign it to the mix_stderr instance attribute."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When CliRunner is initialized with mix_stderr=True, calling CliRunner.invoke must merge standard error writes into standard output, causing Result.stdout to contain both standard output and standard error text."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "When CliRunner is initialized with mix_stderr=False, calling CliRunner.invoke must keep standard output and standard error separate, ensuring Result.stdout does not contain text written to standard error."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When CliRunner is initialized with mix_stderr=True, Result.stderr must still contain the standard error output captured independently."
+    },
+    {
+      "id": "C5",
+      "kind": "must",
+      "text": "When CliRunner is initialized with mix_stderr=True and capture=\"fd\", CliRunner.invoke must correctly mix file-descriptor level standard error output into standard output."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Testing a CLI tool with mix_stderr enabled",
+      "language": "python",
+      "code": "from click.testing import CliRunner\nimport click\n\n@click.command()\ndef cli():\n    click.echo(\"out message\")\n    click.echo(\"err message\", err=True)\n\nrunner = CliRunner(mix_stderr=True)\nresult = runner.invoke(cli)\nassert \"out message\" in result.stdout\nassert \"err message\" in result.stdout"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Default behavior of CliRunner when mix_stderr is False.",
+    "Unchanged: to_info_dict() output and existing error messages or help text.",
+    "Adding mix_stderr as a keyword argument to CliRunner.invoke instead of the constructor."
+  ],
+  "touched_symbols": [
+    "click.testing.CliRunner.__init__",
+    "click.testing.CliRunner.invoke"
+  ]
+}

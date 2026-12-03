@@ -1,0 +1,70 @@
+{
+ "axis": "parsing-rules",
+ "slug": "option-conflicts-with",
+ "title": "Mutually exclusive options via conflicts_with",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c2_command_parsing_raises_bad_option_usage (failed)",
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c3_bad_option_usage_contains_message (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c2_command_parsing_raises_bad_option_usage (failed)",
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c3_bad_option_usage_contains_message (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c2_command_parsing_raises_bad_option_usage (failed)",
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c3_bad_option_usage_contains_message (failed)",
+    "regression with the patch: tests/test_info_dict.py::test_command[Command]",
+    "regression with the patch: tests/test_info_dict.py::test_command[Group]",
+    "regression with the patch: tests/test_info_dict.py::test_command[Nested Group]",
+    "regression with the patch: tests/test_info_dict.py::test_context",
+    "regression with the patch: tests/test_info_dict.py::test_parameter[Flag Option]",
+    "regression with the patch: tests/test_info_dict.py::test_parameter[Option]"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c2_command_parsing_raises_bad_option_usage (failed)",
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c3_bad_option_usage_contains_message (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c2_command_parsing_raises_bad_option_usage (failed)",
+    "feature test does not pass with the patch: tests/test_feature_option_conflicts_with.py::test_c3_bad_option_usage_contains_message (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

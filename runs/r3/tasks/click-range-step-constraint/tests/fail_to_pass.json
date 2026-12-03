@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_range_step_constraint.py::test_c1_constructors_accept_step",
+ "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
+ "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
+ "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails",
+ "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
+]

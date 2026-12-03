@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-configurable-completion-sorting",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable shell completion item sorting\n\nAdd a sort_completions parameter to ShellComplete and Context supporting booleans and custom sorting functions to control shell completion item order.\n\nMotivation: Click currently hardcodes alphabetical sorting for all shell completion items without providing a way to customize or disable it, preventing developers from presenting domain-specific logical orders.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI where the order of completion items is critical for user experience, but I’ve found that Click forces an alphabetical sort that I cannot override. It would be incredibly helpful if the `ShellComplete` and `Context` objects allowed us to configure the sorting behavior. I would like to see a `sort_completions` parameter that accepts a custom function so I can present these suggestions in a more logical, domain-specific order.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 125,
+  "output_tokens": 93,
+  "thinking_tokens": 0,
+  "seconds": 0.8
+ }
+}

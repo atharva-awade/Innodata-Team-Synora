@@ -1,0 +1,73 @@
+{
+ "axis": "shell-completion",
+ "slug": "completion-script-option",
+ "title": "Add built-in completion script generation option helper and decorator",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5, C6",
+    "no feature tests were collected with the patch applied"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c1_completion_option_adds_parameter_and_exits (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c2_completion_option_detects_shell_and_outputs_script (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c3_completion_option_is_eager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c4_completion_option_default_param_decls (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c5_completion_option_not_invoked_unchanged (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c6_completion_option_forwards_kwargs (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is 'def confirmation_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:' in src/click/decorators.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c1_completion_option_adds_parameter_and_exits (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c2_completion_option_detects_shell_and_outputs_script (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c3_completion_option_is_eager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c4_completion_option_default_param_decls (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c6_completion_option_forwards_kwargs (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c1_completion_option_adds_parameter_and_exits (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c2_completion_option_detects_shell_and_outputs_script (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c3_completion_option_is_eager (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c4_completion_option_default_param_decls (failed)",
+    "feature test does not pass with the patch: tests/test_feature_completion_script_option.py::test_c6_completion_option_forwards_kwargs (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

@@ -1,0 +1,60 @@
+{
+ "axis": "help-output",
+ "slug": "command-options-heading",
+ "title": "Configurable options section heading in command help",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_options_heading.py::test_c4_group_inherits_options_heading (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "strength: 2 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_options_heading.py::test_c2_options_heading_custom_string (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_options_heading.py::test_c4_group_options_heading_inheritance (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_options_heading.py::test_c3_options_heading_default_when_none_or_omitted (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_options_heading.py::test_c4_group_subclass_options_heading (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

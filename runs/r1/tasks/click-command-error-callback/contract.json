@@ -1,0 +1,65 @@
+{
+  "slug": "command-error-callback",
+  "title": "Behavioural Contract for Command Error Callback",
+  "axis": "errors-and-exit",
+  "summary": "Add an optional on_error callback parameter to Command.__init__ to intercept ClickException and Abort events in Command.main before exit.",
+  "motivation": "Allows CLI maintainers to perform centralized error telemetry, logging, and auditing when Click commands fail or are aborted, without requiring command subclassing.",
+  "interface": [
+    "Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = \"[OPTIONS]\", add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, on_error: t.Callable[[Context, BaseException], t.Any] | None = None) -> None"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "Command.__init__ must accept an optional on_error callable parameter and store it on the command instance."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When Command.main catches a ClickException in standalone mode, it must invoke on_error(ctx, exception) with the active context and the caught exception instance prior to displaying the exception and exiting."
+    },
+    {
+      "id": "C3",
+      "kind": "must",
+      "text": "When Command.main catches an Abort exception in standalone mode, it must invoke on_error(ctx, exception) with the active context and the caught exception instance prior to reporting the abort and exiting."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When Command.main catches a KeyboardInterrupt or EOFError in standalone mode, it must invoke on_error(ctx, exception) with the active context and the caught exception instance prior to reporting the abort and exiting."
+    },
+    {
+      "id": "C5",
+      "kind": "must",
+      "text": "If on_error is not provided or is None, Command.main must execute standard error handling and exit behavior without invoking any error callback."
+    },
+    {
+      "id": "C6",
+      "kind": "must_not",
+      "text": "Command.main must not invoke on_error when standalone_mode is set to False."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Attaching an error callback to a Command",
+      "language": "python",
+      "code": "import click\n\ndef handle_error(ctx, exc):\n    print(f\"Error caught in command {ctx.info_name}: {exc}\")\n\n@click.command(on_error=handle_error)\ndef cli():\n    raise click.ClickException(\"Something went wrong\")\n\nif __name__ == \"__main__\":\n    cli()"
+    },
+    {
+      "title": "Running the command with error callback",
+      "language": "console",
+      "code": "$ python cli.py\nError caught in command cli: Something went wrong\nError: Something went wrong"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: Subclassing Command to handle exceptions remains supported.",
+    "Unchanged: Non-standalone mode propagates exceptions directly without triggering on_error.",
+    "Out of scope: Adding error callbacks to Context or individual Parameter parsing functions.",
+    "Out of scope: Changing to_info_dict() output or schema."
+  ],
+  "touched_symbols": [
+    "Command.__init__",
+    "Command.main",
+    "Command"
+  ]
+}

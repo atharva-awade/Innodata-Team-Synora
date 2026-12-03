@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-command-custom-help-sections",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"command-custom-help-sections\",\n \"title\": \"Custom help section hook for commands\",\n \"axis\": \"help-output\",\n \"summary\": \"Add Command.format_extra_sections hook to allow subclasses and mixins to inject custom help sections between options/arguments and epilog.\",\n \"motivation\": \"Click currently has fixed structural sections in command help (usage, description, arguments, options, epilog) with no clean hook to insert intermediate custom sections such as environment variables or plugin documentation.\",\n \"interface\": [\n  \"def format_extra_sections(self, ctx: Context, formatter: HelpFormatter) -> None:\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Command must define a public format_extra_sections(self, ctx: Context, formatter: HelpFormatter) -> None method that acts as a no-op by default.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"Command.format_help must call self.format_extra_sections(ctx, formatter) exactly once after formatting options and arguments and before formatting the epilog.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When a subclass overrides format_extra_sections to write content via the formatter, Command.get_help() must render that content strictly positioned between the options section and the epilog.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"Command.to_info_dict() must not add, remove, or modify any keys when format_extra_sections is present or overridden.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When format_extra_sections performs no write operations, Command.get_help() output must remain byte-for-byte identical to existing output.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Injecting a custom environment variables section in command help\",\n   \"language\": \"python\",\n   \"code\": \"import click\\n\\nclass CustomCommand(click.Command):\\n    def format_extra_sections(self, ctx, formatter):\\n        with formatter.section(\\\"Environment Variables\\\"):\\n            formatter.write_dl([(\\\"MY_VAR\\\", \\\"Controls custom behavior.\\\")])\\n\\n@click.command(cls=CustomCommand)\\n@click.option(\\\"--foo\\\")\\ndef cli(foo):\\n    \\\"\\\"\\\"A command with custom help sections.\\\"\\\"\\\"\\n    pass\\n\\nif __name__ == \\\"__main__\\\":\\n    cli()\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Standard help sections (usage, description, arguments, options, epilog) keep their existing rendering order and formatting when format_extra_sections is a no-op.\",\n  \"Unchanged: `to_info_dict()` output schema and keys remain unmodified.\",\n  \"Out of scope: Automatic discovery and rendering of environment variables or plugin documentation without explicit custom subclassing or hook implementation.\"\n ]\n}\n\nTest module:\nimport pytest\nimport click\n\ndef test_c1_format_extra_sections_exists_and_noop():\n    ctx = click.Context(click.Command(\"test\"))\n    formatter = click.HelpFormatter()\n    assert hasattr(click.Command, \"format_extra_sections\")\n    result = click.Command(\"test\").format_extra_sections(ctx, formatter)\n    assert result is None\n\ndef test_c2_format_help_calls_format_extra_sections_once():\n    called = []\n    class CustomCommand(click.Command):\n        def format_extra_sections(self, ctx, formatter):\n            called.append(1)\n            super().format_extra_sections(ctx, formatter)\n            \n    cmd = CustomCommand(\"test\")\n    ctx = click.Context(cmd)\n    formatter = click.HelpFormatter()\n    cmd.format_help(ctx, formatter)\n    assert len(called) == 1\n\ndef test_c3_format_extra_sections_rendering_position(runner):\n    class CustomCommand(click.Command):\n        def format_extra_sections(self, ctx, formatter):\n            with formatter.section(\"Custom Section\"):\n                formatter.write(\"Custom content here.\")\n                \n    @click.command(cls=CustomCommand, epilog=\"My Epilog\")\n    @click.option(\"--foo\")\n    def cli(foo):\n        \"\"\"A command with custom sections.\"\"\"\n        pass\n        \n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0\n    output = result.output\n    assert \"Custom Section\" in output\n    assert \"Custom content here.\" in output\n    \n    pos_options = output.index(\"Options:\")\n    pos_custom = output.index(\"Custom Section\")\n    pos_epilog = output.index(\"My Epilog\")\n    \n    assert pos_options < pos_custom < pos_epilog\n\ndef test_c4_to_info_dict_overridden_format_extra_sections():\n    class CustomCommand(click.Command):\n        def format_extra_sections(self, ctx, formatter):\n            pass\n            \n    cmd = CustomCommand(\"test\")\n    assert hasattr(cmd, \"format_extra_sections\")\n    info = cmd.to_info_dict()\n    base_info = click.Command(\"test\").to_info_dict()\n    assert info == base_info\n    assert \"format_extra_sections\" not in info\n\ndef test_c5_format_extra_sections_no_write_byte_for_byte(runner):\n    called = []\n    class CustomCommand(click.Command):\n        def format_extra_sections(self, ctx, formatter):\n            called.append(True)\n            super().format_extra_sections(ctx, formatter)\n            \n    cmd = CustomCommand(\"test\")\n    base_cmd = click.Command(\"test\")\n    \n    result = runner.invoke(cmd, [\"--help\"])\n    base_result = runner.invoke(base_cmd, [\"--help\"])\n    \n    assert result.exit_code == 0\n    assert len(called) == 1\n    assert result.output == base_result.output\n\n\nFailure output (with the implementation applied):\n____________ test_c4_to_info_dict_overridden_format_extra_sections _____________\ntests/test_feature_command_custom_help_sections.py:55: in test_c4_to_info_dict_overridden_format_extra_sections\n    info = cmd.to_info_dict()\n           ^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.to_info_dict() missing 1 required positional argument: 'ctx'\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..c15f309 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1267,12 +1267,14 @@ class Command:\n         -   :meth:`format_help_text`\n         -   :meth:`format_arguments`\n         -   :meth:`format_options`\n+        -   :meth:`format_extra_sections`\n         -   :meth:`format_epilog`\n         \"\"\"\n         self.format_usage(ctx, formatter)\n         self.format_help_text(ctx, formatter)\n         self.format_arguments(ctx, formatter)\n         self.format_options(ctx, formatter)\n+        self.format_extra_sections(ctx, formatter)\n         self.format_epilog(ctx, formatter)\n \n     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:\n@@ -1318,6 +1320,10 @@ class Command:\n             with formatter.section(_(\"Positional arguments\")):\n                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])\n \n+    def format_extra_sections(self, ctx: Context, formatter: HelpFormatter) -> None:\n+        \"\"\"Writes any extra sections into the formatter if they exist.\"\"\"\n+        pass\n+\n     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:\n         \"\"\"Writes the epilog into the formatter if it exists.\"\"\"\n         if self.epilog:\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"tests\",\n  \"clauses\": [\n    \"C4\"\n  ],\n  \"reason\": \"The test fails because it calls Command.to_info_dict() without the required 'ctx' argument, which is a signature requirement for that method in the Click library. The contract clause C4 specifies that the method must not be modified, but the test incorrectly assumes it can be called without arguments, leading to a TypeError unrelated to the actual implementation of the hook.\",\n  \"clause_fix\": \"Command.to_info_dict(self, ctx: Context) must not add, remove, or modify any keys when format_extra_sections is present or overridden.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2105,
+  "output_tokens": 150,
+  "thinking_tokens": 0,
+  "seconds": 1.95
+ }
+}

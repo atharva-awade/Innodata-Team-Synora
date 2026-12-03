@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-custom-confirm-labels",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"custom-confirm-labels\",\n \"title\": \"Allow custom confirmation labels in confirm()\",\n \"axis\": \"terminal-ui\",\n \"summary\": \"Add optional yes_text and no_text parameters to click.confirm to customize confirmation prompt validation and default hints.\",\n \"motivation\": \"Developers building localized CLI tools need to customize confirmation prompt labels and input validation to match non-English languages and specific terminology.\",\n \"interface\": [\n  \"click.confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = \\\": \\\", show_default: bool = True, err: bool = False, yes_text: str | None = None, no_text: str | None = None) -> bool\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"When yes_text and no_text are not provided or set to None, click.confirm must accept standard English affirmative values ('y', 'yes') and negative values ('n', 'no') with exact backwards compatibility.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When yes_text and no_text are provided as strings, click.confirm must validate user input against those custom strings case-insensitively.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When show_default is True and custom yes_text and no_text are provided, click.confirm must format the prompt default hint using the provided yes_text and no_text values.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When default is None and custom yes_text and no_text are provided, click.confirm must render the default hint preview combining yes_text and no_text.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When default is True and custom yes_text and no_text are provided, click.confirm must capitalize the affirmative custom label in the default hint preview.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must\",\n   \"text\": \"When default is False and custom yes_text and no_text are provided, click.confirm must capitalize the negative custom label in the default hint preview.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Custom Spanish confirmation prompt\",\n   \"language\": \"python\",\n   \"code\": \"import click; click.confirm('Continuar?', yes_text='s', no_text='n')\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Default confirmation behavior and prompt formatting without custom labels remain byte-for-byte identical.\",\n  \"Automatic translation of confirmation labels via gettext translation catalogues is out of scope.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..dc4fe72 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -293,6 +293,8 @@ def confirm(\n     prompt_suffix: str = \": \",\n     show_default: bool = True,\n     err: bool = False,\n+    yes_text: str | None = None,\n+    no_text: str | None = None,\n ) -> bool:\n     \"\"\"Prompts for confirmation (yes/no question).\n \n@@ -308,6 +310,8 @@ def confirm(\n     :param show_default: shows or hides the default value in the prompt.\n     :param err: if set to true the file defaults to ``stderr`` instead of\n                 ``stdout``, the same as with echo.\n+    :param yes_text: custom affirmative text.\n+    :param no_text: custom negative text.\n \n     .. versionchanged:: 8.3.1\n         A space is no longer appended to the prompt.\n@@ -318,11 +322,23 @@ def confirm(\n     .. versionadded:: 4.0\n         Added the ``err`` parameter.\n     \"\"\"\n+    if yes_text is not None or no_text is not None:\n+        yt = (yes_text if yes_text is not None else \"y\").strip()\n+        nt = (no_text if no_text is not None else \"n\").strip()\n+        if default is None:\n+            default_str = f\"{yt}/{nt}\"\n+        elif default:\n+            default_str = f\"{yt.capitalize()}/{nt}\"\n+        else:\n+            default_str = f\"{yt}/{nt.capitalize()}\"\n+    else:\n+        default_str = \"y/n\" if default is None else (\"Y/n\" if default else \"y/N\")\n+\n     prompt = _build_prompt(\n         text,\n         prompt_suffix,\n         show_default,\n-        \"y/n\" if default is None else (\"Y/n\" if default else \"y/N\"),\n+        default_str,\n     )\n \n     while True:\n@@ -330,15 +346,26 @@ def confirm(\n             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n         except (KeyboardInterrupt, EOFError):\n             raise Abort() from None\n-        if value in (\"y\", \"yes\"):\n-            rv = True\n-        elif value in (\"n\", \"no\"):\n-            rv = False\n-        elif default is not None and value == \"\":\n-            rv = default\n+        if yes_text is not None or no_text is not None:\n+            if value == yt.lower():\n+                rv = True\n+            elif value == nt.lower():\n+                rv = False\n+            elif default is not None and value == \"\":\n+                rv = default\n+            else:\n+                echo(_(\"Error: invalid input\"), err=err)\n+                continue\n         else:\n-            echo(_(\"Error: invalid input\"), err=err)\n-            continue\n+            if value in (\"y\", \"yes\"):\n+                rv = True\n+            elif value in (\"n\", \"no\"):\n+                rv = False\n+            elif default is not None and value == \"\":\n+                rv = default\n+            else:\n+                echo(_(\"Error: invalid input\"), err=err)\n+                continue\n         break\n     if abort and not rv:\n         raise Abort()\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m001\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 325,\n  \"from\": \"yes_text is not None or no_text is not None\",\n  \"to\": \"(not yes_text is not None or no_text is not None)\"\n },\n {\n  \"id\": \"m002\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 325,\n  \"from\": \"yes_text is not None or no_text is not None\",\n  \"to\": \"(yes_text is not None and no_text is not None)\"\n },\n {\n  \"id\": \"m003\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 325,\n  \"from\": \"no_text is not None\",\n  \"to\": \"(no_text is None)\"\n },\n {\n  \"id\": \"m004\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 325,\n  \"from\": \"yes_text is not None\",\n  \"to\": \"(yes_text is None)\"\n },\n {\n  \"id\": \"m017\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 335,\n  \"from\": \"default is None\",\n  \"to\": \"(not default is None)\"\n },\n {\n  \"id\": \"m018\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 335,\n  \"from\": \"default\",\n  \"to\": \"(not default)\"\n },\n {\n  \"id\": \"m019\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 335,\n  \"from\": \"default is None\",\n  \"to\": \"(default is not None)\"\n },\n {\n  \"id\": \"m022\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 349,\n  \"from\": \"yes_text is not None or no_text is not None\",\n  \"to\": \"(yes_text is not None and no_text is not None)\"\n },\n {\n  \"id\": \"m052\",\n  \"file\": \"src/click/termui.py\",\n  \"line\": 367,\n  \"from\": \"echo(_(\\\"Error: invalid input\\\"), err=err)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"rulings\": [\n    {\n      \"id\": \"m001\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Call click.confirm with yes_text='s' and no_text=None, enter 's', and verify it returns True.\"\n    },\n    {\n      \"id\": \"m002\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Call click.confirm with yes_text='s', enter 's', and verify it returns True.\"\n    },\n    {\n      \"id\": \"m003\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Call click.confirm with no_text='n', enter 'n', and verify it returns False.\"\n    },\n    {\n      \"id\": \"m004\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Call click.confirm with yes_text='y', enter 'y', and verify it returns True.\"\n    },\n    {\n      \"id\": \"m017\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C4\",\n      \"hint\": \"Call click.confirm with text='Continue?', default=None, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 's/n'.\"\n    },\n    {\n      \"id\": \"m018\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C5\",\n      \"hint\": \"Call click.confirm with text='Continue?', default=True, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 'S/n'.\"\n    },\n    {\n      \"id\": \"m019\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C4\",\n      \"hint\": \"Call click.confirm with text='Continue?', default=None, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 's/n'.\"\n    },\n    {\n      \"id\": \"m022\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C2\",\n      \"hint\": \"Call click.confirm with yes_text='s', enter 's', and verify it returns True.\"\n    },\n    {\n      \"id\": \"m052\",\n      \"verdict\": \"outside-contract\",\n      \"clause\": \"\",\n      \"hint\": \"\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2369,
+  "output_tokens": 638,
+  "thinking_tokens": 6736,
+  "seconds": 17.45
+ }
+}

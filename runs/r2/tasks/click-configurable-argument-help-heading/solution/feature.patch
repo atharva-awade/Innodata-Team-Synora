@@ -1,0 +1,37 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..f372702 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1032,6 +1032,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    argument_help_heading: str
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1048,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        argument_help_heading: str = "Positional arguments",
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1078,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.argument_help_heading = argument_help_heading
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1315,7 +1318,7 @@ class Command:
+         args = [param for param in self.get_params(ctx) if isinstance(param, Argument)]
+ 
+         if any(arg.help is not None for arg in args):
+-            with formatter.section(_("Positional arguments")):
++            with formatter.section(self.argument_help_heading):
+                 formatter.write_dl([arg.get_help_record(ctx) for arg in args])
+ 
+     def format_epilog(self, ctx: Context, formatter: HelpFormatter) -> None:

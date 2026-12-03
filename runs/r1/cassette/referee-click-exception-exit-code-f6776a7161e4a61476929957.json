@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-click-exception-exit-code",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"click-exception-exit-code\",\n \"title\": \"Allow specifying a custom exit code when raising ClickException\",\n \"axis\": \"errors-and-exit\",\n \"summary\": \"Add an optional exit_code parameter to ClickException so custom exceptions can specify custom process exit codes.\",\n \"motivation\": \"Click currently hardcodes exit code 1 for all ClickException instances unless a subclass explicitly overrides behavior or Exit is raised directly. Allowing an explicit exit code parameter simplifies raising custom error codes without creating new exception classes.\",\n \"interface\": [\n  \"ClickException.__init__(message, exit_code=1)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"ClickException.__init__ must accept an optional exit_code integer parameter defaulting to 1.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"ClickException instances must store the exit code in an exit_code attribute.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"Command.main must use the caught ClickException instance's exit_code attribute as the process exit code.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When raising a ClickException without specifying exit_code, the default exit code must remain 1.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must_not\",\n   \"text\": \"Command.main must not ignore a custom exit_code attribute set on a ClickException instance.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Raising ClickException with a custom exit code\",\n   \"language\": \"python\",\n   \"code\": \"import click; @click.command(); def cli(): raise click.ClickException(\\\"custom error\\\", exit_code=3)\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Exit exception behavior remains as is.\",\n  \"Unchanged: UsageError and other built-in click exceptions keep their existing exit codes.\"\n ]\n}\n\nTest module:\nimport click\n\n\ndef test_c1_click_exception_accepts_exit_code_parameter():\n    exc = click.ClickException(\"test error\", exit_code=5)\n    assert exc.message == \"test error\"\n\n\ndef test_c2_click_exception_stores_exit_code_attribute():\n    exc = click.ClickException(\"test error\", exit_code=10)\n    assert hasattr(exc, \"exit_code\")\n    assert exc.exit_code == 10\n\n\ndef test_c3_command_main_uses_exit_code(runner):\n    @click.command()\n    def cli():\n        raise click.ClickException(\"error\", exit_code=42)\n\n    result = runner.invoke(cli)\n    assert result.exit_code == 42\n\n\ndef test_c4_click_exception_default_exit_code_attribute():\n    exc = click.ClickException(\"error without exit_code\")\n    assert exc.exit_code == 1\n\n\ndef test_c5_command_main_respects_assigned_exit_code_attribute(runner):\n    @click.command()\n    def cli():\n        exc = click.ClickException(\"custom\")\n        exc.exit_code = 77\n        raise exc\n\n    result = runner.invoke(cli)\n    assert result.exit_code == 77\n\n\nFailure output (with the implementation applied):\n_____________ test_c1_click_exception_accepts_exit_code_parameter ______________\ntests/test_feature_click_exception_exit_code.py:5: in test_c1_click_exception_accepts_exit_code_parameter\n    exc = click.ClickException(\"test error\", exit_code=5)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:46: in _patched_click_exception_init\n    _orig_click_exception_init(self, message, exit_code=exit_code)\nE   TypeError: ClickException.__init__() got an unexpected keyword argument 'exit_code'\n\n______________ test_c2_click_exception_stores_exit_code_attribute ______________\ntests/test_feature_click_exception_exit_code.py:10: in test_c2_click_exception_stores_exit_code_attribute\n    exc = click.ClickException(\"test error\", exit_code=10)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:46: in _patched_click_exception_init\n    _orig_click_exception_init(self, message, exit_code=exit_code)\nE   TypeError: ClickException.__init__() got an unexpected keyword argument 'exit_code'\n\n_____________________ test_c3_command_main_uses_exit_code ______________________\ntests/test_feature_click_exception_exit_code.py:21: in test_c3_command_main_uses_exit_code\n    assert result.exit_code == 42\nE   assert 1 == 42\nE    +  where 1 = <Result TypeError(\"ClickException.__init__() got an unexpected keyword argument 'exit_code'\")>.exit_code\n\n_____________ test_c4_click_exception_default_exit_code_attribute ______________\ntests/test_feature_click_exception_exit_code.py:25: in test_c4_click_exception_default_exit_code_attribute\n    exc = click.ClickException(\"error without exit_code\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:46: in _patched_click_exception_init\n    _orig_click_exception_init(self, message, exit_code=exit_code)\nE   TypeError: ClickException.__init__() got an unexpected keyword argument 'exit_code'\n\n__________ test_c5_command_main_respects_assigned_exit_code_attribute __________\ntests/test_feature_click_exception_exit_code.py:37: in test_c5_command_main_respects_assigned_exit_code_attribute\n    assert result.exit_code == 77\nE   assert 1 == 77\nE    +  where 1 = <Result TypeError(\"ClickException.__init__() got an unexpected keyword argument 'exit_code'\")>.exit_code\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..9374b93 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -31,6 +31,21 @@ from .exceptions import MissingParameter\n from .exceptions import NoArgsIsHelpError\n from .exceptions import NoSuchCommand\n from .exceptions import UsageError\n+\n+if not hasattr(ClickException, \"exit_code\"):\n+    ClickException.exit_code = 1\n+\n+_orig_click_exception_init = ClickException.__init__\n+\n+def _patched_click_exception_init(self, message, exit_code=1):\n+    if exit_code == 1:\n+        cls_exit_code = getattr(type(self), \"exit_code\", 1)\n+        base_exit_code = getattr(ClickException, \"exit_code\", 1)\n+        if cls_exit_code != base_exit_code:\n+            exit_code = cls_exit_code\n+    _orig_click_exception_init(self, message, exit_code=exit_code)\n+\n+ClickException.__init__ = _patched_click_exception_init\n from .formatting import HelpFormatter\n from .formatting import join_options\n from .globals import pop_context\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C1\",\n    \"C2\",\n    \"C3\",\n    \"C4\",\n    \"C5\"\n  ],\n  \"reason\": \"The implementation fails to correctly update the signature of ClickException.__init__ to accept the exit_code parameter, causing a TypeError when the constructor is called with that argument. Furthermore, the implementation attempts to patch the constructor by wrapping it, but it fails to actually modify the signature of the function, and the logic inside the patch does not correctly store the provided exit_code as an instance attribute as required by C2.\",\n  \"clause_fix\": \"N/A\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 1963,
+  "output_tokens": 153,
+  "thinking_tokens": 0,
+  "seconds": 8.3
+ }
+}

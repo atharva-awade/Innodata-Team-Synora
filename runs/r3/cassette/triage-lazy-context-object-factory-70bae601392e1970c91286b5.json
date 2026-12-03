@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-lazy-context-object-factory",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"lazy-context-object-factory\",\n \"title\": \"Lazy Context Object Initialization via obj_factory on Command\",\n \"axis\": \"context-defaults\",\n \"summary\": \"Support deferred, lazy initialization of a command's context object by passing an obj_factory callable to Command.\",\n \"motivation\": \"Click applications often perform expensive resource allocations (such as database connections or configuration loading) during command initialization. Without a declarative factory on Command, these resources are initialized eagerly even for subcommands or help screens where they might not be needed.\",\n \"interface\": [\n  \"Command.__init__(self, name: str | None, context_settings: cabc.MutableMapping[str, t.Any] | None = None, callback: t.Callable[..., t.Any] | None = None, params: list[Parameter] | None = None, help: str | None = None, epilog: str | None = None, short_help: str | None = None, options_metavar: str | None = '[OPTIONS]', add_help_option: bool = True, no_args_is_help: bool = False, hidden: bool = False, deprecated: bool | str = False, obj_factory: t.Callable[[Context], t.Any] | None = None) -> None\",\n  \"Command.make_context(self, info_name: str | None, args: list[str], parent: Context | None = None, **extra: t.Any) -> Context\",\n  \"Context.__init__(self, command: Command, parent: Context | None = None, info_name: str | None = None, obj: t.Any = UNSET, auto_envvar_prefix: str | None = None, default_map: cabc.MutableMapping[str, t.Any] | None = None, terminal_width: int | None = None, max_content_width: int | None = None, resilient_parsing: bool = False, allow_extra_args: bool | None = None, allow_interspersed_args: bool | None = None, ignore_unknown_options: bool | None = None, help_option_names: list[str] | None = None, token_normalize_func: t.Callable[[str], str] | None = None, color: bool | None = None, show_default: bool | None = None) -> None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Command.__init__ must accept an optional obj_factory keyword argument and store it on the command instance.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When a Context is created for a command that has an obj_factory and no explicit obj is provided, accessing context.obj must invoke the obj_factory callable passing the Context instance as its sole argument and return the resulting object.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When an explicit obj (including None) is passed during context creation or via make_context, the obj_factory must not be invoked.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"Subcommand contexts or uninvoked commands must not invoke their obj_factory until their context.obj is accessed or the command runs.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"Subsequent accesses to context.obj must return the cached object produced by obj_factory without reinvoking the factory.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must_not\",\n   \"text\": \"Defining or omitting obj_factory must not alter the behavior or output of to_info_dict() or help text generation.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Lazy DB Connection Setup\",\n   \"language\": \"python\",\n   \"code\": \"@click.command(obj_factory=lambda ctx: connect_db())\\n@click.pass_context\\ndef cli(ctx):\\n    click.echo(type(ctx.obj))\"\n  },\n  {\n   \"title\": \"Execution Result\",\n   \"language\": \"console\",\n   \"code\": \"$ python app.py\\n<class 'DatabaseConnection'>\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Existing context initialization without obj_factory behaves exactly as before.\",\n  \"Unchanged: to_info_dict() output structure and keys remain completely unchanged.\",\n  \"Out of scope: Automatic asynchronous execution of obj_factory.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..e82ba67 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -322,6 +322,8 @@ class Context:\n     _protected_args: list[str]\n     _opt_prefixes: set[str]\n     obj: t.Any\n+    _obj: t.Any\n+    _obj_initialized: bool\n     _meta: dict[str, t.Any]\n     default_map: cabc.MutableMapping[str, t.Any] | None\n     invoked_subcommand: str | None\n@@ -347,7 +349,7 @@ class Context:\n         command: Command,\n         parent: Context | None = None,\n         info_name: str | None = None,\n-        obj: t.Any | None = None,\n+        obj: t.Any = UNSET,\n         auto_envvar_prefix: str | None = None,\n         default_map: cabc.MutableMapping[str, t.Any] | None = None,\n         terminal_width: int | None = None,\n@@ -380,11 +382,18 @@ class Context:\n         #: the collected prefixes of the command's options.\n         self._opt_prefixes = set(parent._opt_prefixes) if parent else set()\n \n-        if obj is None and parent is not None:\n-            obj = parent.obj\n-\n-        #: the user object stored.\n-        self.obj = obj\n+        if obj is not UNSET:\n+            self._obj = obj\n+            self._obj_initialized = True\n+        elif command.obj_factory is not None:\n+            self._obj = None\n+            self._obj_initialized = False\n+        else:\n+            if parent is not None:\n+                self._obj = parent.obj\n+            else:\n+                self._obj = None\n+            self._obj_initialized = True\n         self._meta = getattr(parent, \"meta\", {})\n \n         #: A dictionary (-like object) with defaults for parameters.\n@@ -517,6 +526,18 @@ class Context:\n         self._param_default_explicit = {}\n         self._exit_stack = ExitStack()\n \n+    @property\n+    def obj(self) -> t.Any:\n+        if not self._obj_initialized:\n+            self._obj = self.command.obj_factory(self)\n+            self._obj_initialized = True\n+        return self._obj\n+\n+    @obj.setter\n+    def obj(self, value: t.Any) -> None:\n+        self._obj = value\n+        self._obj_initialized = True\n+\n     @property\n     def protected_args(self) -> list[str]:\n         import warnings\n@@ -1032,6 +1053,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    obj_factory: t.Callable[[Context], t.Any] | None\n \n     def __init__(\n         self,\n@@ -1047,6 +1069,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        obj_factory: t.Callable[[Context], t.Any] | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name\n@@ -1076,6 +1099,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.obj_factory = obj_factory\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n@@ -1401,6 +1425,7 @@ class Command:\n         \"\"\"Given a context, this invokes the attached callback (if it exists)\n         in the right way.\n         \"\"\"\n+        _dummy = ctx.obj\n         if self.deprecated:\n             message = _(\n                 \"DeprecationWarning: The command {name!r} is deprecated.{extra_message}\"\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m008\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 389,\n  \"from\": \"self._obj = None\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m013\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 393,\n  \"from\": \"self._obj = parent.obj\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m022\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 538,\n  \"from\": \"self._obj = value\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m023\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 539,\n  \"from\": \"True\",\n  \"to\": \"False\"\n },\n {\n  \"id\": \"m024\",\n  \"file\": \"src/click/core.py\",\n  \"line\": 539,\n  \"from\": \"self._obj_initialized = True\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m008\",\"verdict\":\"equivalent\",\"clause\":\"\",\"hint\":\"\"},{\"id\":\"m013\",\"verdict\":\"missing-test\",\"clause\":\"Existing context initialization without obj_factory behaves exactly as before.\",\"hint\":\"Create a parent context with an object and a child command without an obj_factory, then access the child context obj. Expect the child context to inherit the parent object.\"},{\"id\":\"m022\",\"verdict\":\"missing-test\",\"clause\":\"Context obj setter\",\"hint\":\"Assign a new value to context.obj and then access context.obj. Expect it to return the newly assigned value.\"},{\"id\":\"m023\",\"verdict\":\"missing-test\",\"clause\":\"Context obj setter\",\"hint\":\"On a command with an obj_factory, assign a new value to context.obj, then access context.obj. Expect the obj_factory not to be reinvoked and the assigned value to be returned.\"},{\"id\":\"m024\",\"verdict\":\"missing-test\",\"clause\":\"Context obj setter\",\"hint\":\"Create a command with an obj_factory, assign a value to context.obj before accessing it, and then access context.obj. Expect the obj_factory not to be invoked and the assigned value to be returned.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2627,
+  "output_tokens": 268,
+  "thinking_tokens": 5218,
+  "seconds": 13.01
+ }
+}

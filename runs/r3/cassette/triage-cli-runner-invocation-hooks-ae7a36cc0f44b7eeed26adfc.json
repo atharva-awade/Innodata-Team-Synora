@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-cli-runner-invocation-hooks",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"cli-runner-invocation-hooks\",\n \"title\": \"Add before_invoke and after_invoke hook methods to CliRunner\",\n \"axis\": \"testing-utilities\",\n \"summary\": \"Add lifecycle hook methods before_invoke and after_invoke to CliRunner that are automatically called around each command invocation.\",\n \"motivation\": \"Click currently provides test isolation and invocation handling, but lacks built-in lifecycle hook methods on CliRunner for subclasses or test helpers to intercept execution without monkeypatching.\",\n \"interface\": [\n  \"click.testing.CliRunner.before_invoke(self, cli: Command, args: str | cabc.Sequence[str] | None, env: cabc.Mapping[str, str | None] | None, **extra: t.Any) -> None\",\n  \"click.testing.CliRunner.after_invoke(self, result: Result) -> None\",\n  \"click.testing.CliRunner.invoke(self, cli: Command, args: str | cabc.Sequence[str] | None = None, input: str | bytes | t.IO[t.Any] | None = None, env: cabc.Mapping[str, str | None] | None = None, catch_exceptions: bool | None = None, color: bool = False, **extra: t.Any) -> Result\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.before_invoke must be called automatically inside CliRunner.invoke after isolation setup has initialized, receiving the cli, args, env, and extra parameters.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.before_invoke must have a default implementation that accepts cli, args, env, and kwargs, and returns None without performing any operations.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.after_invoke must be called automatically inside CliRunner.invoke before returning the Result object, receiving the generated Result instance.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.after_invoke must have a default implementation that accepts a Result instance and returns None without performing any operations.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.invoke must invoke CliRunner.after_invoke within a finally block or equivalent mechanism so that teardown hooks execute even if command invocation raises an exception or exits via SystemExit.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must_not\",\n   \"text\": \"CliRunner.before_invoke and CliRunner.after_invoke default implementations must not raise any exceptions or alter invocation return values.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using before_invoke and after_invoke hooks in a subclass\",\n   \"language\": \"python\",\n   \"code\": \"from click.testing import CliRunner\\nimport click\\n\\nclass LoggingCliRunner(CliRunner):\\n    def __init__(self):\\n        super().__init__()\\n        self.invocations = []\\n\\n    def before_invoke(self, cli, args, env, **extra):\\n        self.invocations.append((\\\"before\\\", args))\\n\\n    def after_invoke(self, result):\\n        self.invocations.append((\\\"after\\\", result.exit_code))\\n\\n@click.command()\\ndef hello():\\n    click.echo(\\\"Hello\\\")\\n\\nrunner = LoggingCliRunner()\\nresult = runner.invoke(hello)\\nprint(runner.invocations)\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: CliRunner initialization parameters and defaults remain completely unchanged.\",\n  \"Unchanged: Result object attributes and properties remain unchanged.\",\n  \"Out of scope: Asynchronous or multi-threaded hook execution.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..47321c7 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -592,6 +592,18 @@ class CliRunner:\n             formatting.FORCED_WIDTH = old_forced_width\n             pdb.Pdb.__init__ = old_pdb_init  # type: ignore[method-assign]\n \n+    def before_invoke(\n+        self,\n+        cli: Command,\n+        args: str | cabc.Sequence[str] | None,\n+        env: cabc.Mapping[str, str | None] | None,\n+        **extra: t.Any,\n+    ) -> None:\n+        \"\"\"Called before each command invocation.\"\"\"\n+\n+    def after_invoke(self, result: Result) -> None:\n+        \"\"\"Called after each command invocation.\"\"\"\n+\n     def invoke(\n         self,\n         cli: Command,\n@@ -662,6 +674,7 @@ class CliRunner:\n             except OSError:\n                 cap_out = cap_err = None\n \n+        result: Result | None = None\n         with self.isolation(input=input, env=env, color=color) as outstreams:\n             # Point the captured streams' fileno() at the saved (original)\n             # fd so that C-level consumers like faulthandler keep working\n@@ -674,15 +687,17 @@ class CliRunner:\n             exception: BaseException | None = None\n             exit_code = 0\n \n-            if isinstance(args, str):\n-                args = shlex.split(args)\n-\n             try:\n-                prog_name = extra.pop(\"prog_name\")\n-            except KeyError:\n-                prog_name = self.get_default_prog_name(cli)\n+                try:\n+                    prog_name = extra.pop(\"prog_name\")\n+                except KeyError:\n+                    prog_name = self.get_default_prog_name(cli)\n+\n+                self.before_invoke(cli, args, env, **extra)\n+\n+                if isinstance(args, str):\n+                    args = shlex.split(args)\n \n-            try:\n                 return_value = cli.main(args=args or (), prog_name=prog_name, **extra)\n             except SystemExit as e:\n                 exc_info = sys.exc_info()\n@@ -726,16 +741,20 @@ class CliRunner:\n                 stderr = outstreams[1].getvalue()\n                 output = outstreams[2].getvalue()\n \n-        return Result(\n-            runner=self,\n-            stdout_bytes=stdout,\n-            stderr_bytes=stderr,\n-            output_bytes=output,\n-            return_value=return_value,\n-            exit_code=exit_code,\n-            exception=exception,\n-            exc_info=exc_info,  # type: ignore\n-        )\n+                result = Result(\n+                    runner=self,\n+                    stdout_bytes=stdout,\n+                    stderr_bytes=stderr,\n+                    output_bytes=output,\n+                    return_value=return_value,\n+                    exit_code=exit_code,\n+                    exception=exception,\n+                    exc_info=exc_info,  # type: ignore\n+                )\n+                self.after_invoke(result)\n+\n+        assert result is not None\n+        return result\n \n     @contextlib.contextmanager\n     def isolated_filesystem(\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m001\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 677,\n  \"from\": \"result: Result | None = None\",\n  \"to\": \"pass\"\n },\n {\n  \"id\": \"m006\",\n  \"file\": \"src/click/testing.py\",\n  \"line\": 699,\n  \"from\": \"args = shlex.split(args)\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"rulings\": [\n    {\n      \"id\": \"m001\",\n      \"verdict\": \"equivalent\"\n    },\n    {\n      \"id\": \"m006\",\n      \"verdict\": \"missing-test\",\n      \"clause\": \"C1\",\n      \"hint\": \"Invoke a command by passing arguments as a single string containing space-separated parameters, and assert that the command executes successfully with the correctly parsed argument sequence.\"\n    }\n  ]\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2122,
+  "output_tokens": 112,
+  "thinking_tokens": 3379,
+  "seconds": 9.91
+ }
+}

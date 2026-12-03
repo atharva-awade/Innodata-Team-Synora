@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-range-step-constraint",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add step increment validation to IntRange and FloatRange\n\nAdd an optional step parameter to IntRange and FloatRange to enforce step interval alignment during numeric range validation.\n\nMotivation: CLI developers often need to restrict numeric parameters not only by bounds but also by valid step increments (grids), preventing arbitrary values within allowed bounds.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `IntRange` and `FloatRange` to validate numeric inputs for my CLI tool, but I am finding it difficult to enforce specific step increments for these values. Right now, I have to write custom validation logic outside of these classes to ensure that inputs align with a required grid. It would be much more convenient if I could pass an optional step parameter directly to these range objects to handle this alignment automatically.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 120,
+  "output_tokens": 86,
+  "thinking_tokens": 0,
+  "seconds": 2.39
+ }
+}

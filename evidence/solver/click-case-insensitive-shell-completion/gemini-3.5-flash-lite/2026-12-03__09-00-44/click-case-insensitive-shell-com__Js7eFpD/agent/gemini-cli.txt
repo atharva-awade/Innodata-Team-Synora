@@ -1,0 +1,714 @@
+Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+YOLO mode is enabled. All tool calls will be automatically approved.
+YOLO mode is enabled. All tool calls will be automatically approved.
+Ripgrep is not available. Falling back to GrepTool.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 37.184824973s.
+Suggested retry after 37s.. Retrying after 37456ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 59.59269387s.
+Suggested retry after 59s.. Retrying after 61660ms...
+Let's review the requirements from the user prompt:
+
+## Interface
+- `click.core.Context.__init__(..., completion_case_sensitive: bool | None = None)`
+- `click.shell_completion.ShellComplete.__init__(cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, completion_case_sensitive: bool = True)`
+
+## Requirements
+1. Context and ShellComplete must default their completion case sensitivity configuration to True.
+2. Context must accept the completion_case_sensitive parameter during initialization, and ShellComplete must accept completion_case_sensitive as a parameter in its constructor.
+3. When completion_case_sensitive is set to False, ShellComplete.get_completions must match incomplete tokens against candidate completion items case-insensitively, returning items with differing case prefixes.
+4. When completion_case_sensitive is True, ShellComplete.get_completions must perform exact case-sensitive prefix matching between the incomplete token and candidate completion items.
+5. ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors.
+
+## Examples
+Case-insensitive completion in ShellComplete
+```python
+import click
+from click.shell_completion import ShellComplete
+@click.group()
+def cli(): pass
+@cli.command(name="FOO")
+def foo(): pass
+completer = ShellComplete(cli, {}, "prog", "_PROG_COMPLETE", completion_case_sensitive=False)
+items = completer.get_completions(["f"], "f")
+assert any(item.value == "FOO" for item in items)
+```
+
+Let's check how Context stores `completion_case_sensitive` (or passes it), how `ShellComplete` initializes/passes `ctx_args` or passes `completion_case_sensitive` into `ctx_args` or context, and how `get_completions`, `_complete_visible_commands`, `Command.shell_complete`, etc., use `completion_case_sensitive`.
+
+Wait, how does `ShellComplete` get or use context / `completion_case_sensitive`?
+Let's check how `ShellComplete.__init__` is called and how `_resolve_context` works.
+When `ShellComplete.get_completions` runs:
+```python
+    def get_completions(
+        self, args: list[str], incomplete: str
+    ) -> list[CompletionItem[str]]:
+        ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+        obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
+        return obj.shell_complete(ctx, incomplete)
+```
+Wait! `_resolve_context` calls `cli.make_context(prog_name, args.copy(), **ctx_args)`.
+If `completion_case_sensitive` is passed to `ShellComplete.__init__(..., completion_case_sensitive: bool = True)`, where does it go?
+Does `ShellComplete` store `self.completion_case_sensitive = completion_case_sensitive`?
+And what should be in `self.ctx_args` or passed to Context?
+Wait, requirement 2:
+"Context must accept the completion_case_sensitive parameter during initialization, and ShellComplete must accept completion_case_sensitive as a parameter in its constructor."
+And what if `completion_case_sensitive` is passed to `ShellComplete`? Should it also be passed via `ctx_args` to Context if not already set, or how does Context interact with ShellComplete?
+Wait, what if a user calls `cli.shell_complete(...)` or uses `Context(cli, completion_case_sensitive=False)`?
+Let's check where `Context` parameters are defined and stored in `src/click/core.py`.
+Let's search for `class Context` and its `__init__` signature in `src/click/core.py`.
+Let's analyze what needs to be added and how `completion_case_sensitive` should behave:
+
+1. **Context**:
+   - Signature: `click.core.Context.__init__(..., completion_case_sensitive: bool | None = None)`
+   - Requirements:
+     - Default completion case sensitivity configuration to `True`. (Wait, if `completion_case_sensitive is None`, does it inherit from parent context if `parent is not None`, else default to `True`? Wait, let's check how other Context parameters like `color`, `terminal_width`, `token_normalize_func` handle `None` / parent inheritance:
+       ```python
+       if completion_case_sensitive is None and parent is not None:
+           completion_case_sensitive = parent.completion_case_sensitive
+       if completion_case_sensitive is None:
+           completion_case_sensitive = True
+       self.completion_case_sensitive = completion_case_sensitive
+       ```
+       Wait, requirement 1 states: "Context and ShellComplete must default their completion case sensitivity configuration to True."
+       And requirement 2: "Context must accept the completion_case_sensitive parameter during initialization, and ShellComplete must accept completion_case_sensitive as a parameter in its constructor."
+
+2. **ShellComplete**:
+   - Signature: `click.shell_completion.ShellComplete.__init__(cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, completion_case_sensitive: bool = True)`
+   - Subclasses: BashComplete, ZshComplete, FishComplete, PowerShellComplete (must accept `completion_case_sensitive: bool = True` in their constructors, or pass `**kwargs` / explicit parameter to `super().__init__`). Wait, let's check how subclasses define `__init__`. Do they currently define `__init__` or inherit `ShellComplete.__init__`?
+     Let's grep for `def __init__` in `src/click/shell_completion.py`.Let's check the requirements again very carefully:
+1. Context and ShellComplete must default their completion case sensitivity configuration to True.
+2. Context must accept the completion_case_sensitive parameter during initialization, and ShellComplete must accept completion_case_sensitive as a parameter in its constructor.
+3. When completion_case_sensitive is set to False, ShellComplete.get_completions must match incomplete tokens against candidate completion items case-insensitively, returning items with differing case prefixes.
+4. When completion_case_sensitive is True, ShellComplete.get_completions must perform exact case-sensitive prefix matching between the incomplete token and candidate completion items.
+5. ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors.
+
+Wait, what about inheritance in Context?
+Like other parameters (`terminal_width`, `max_content_width`, `token_normalize_func`, `color`, etc.), if `completion_case_sensitive` is `None` (or not specified) and `parent` is not None, should it inherit from `parent.completion_case_sensitive`?
+Let's check how other parameters are handled in `Context.__init__`:
+```python
+        if completion_case_sensitive is None:
+            if parent is not None:
+                completion_case_sensitive = parent.completion_case_sensitive
+            else:
+                completion_case_sensitive = True
+        self.completion_case_sensitive = completion_case_sensitive
+```
+Wait, what if `completion_case_sensitive` is passed directly to `Context` as `bool | None = None`?
+Interface specified:
+- `click.core.Context.__init__(..., completion_case_sensitive: bool | None = None)`
+- `click.shell_completion.ShellComplete.__init__(cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, completion_case_sensitive: bool = True)`
+
+Wait! What about `ShellComplete.__init__`?
+Should `ShellComplete.__init__` accept `completion_case_sensitive: bool = True`?
+Wait, what if `completion_case_sensitive` is passed to `ShellComplete`? Where does `ShellComplete` store it or pass it?
+Wait, `ShellComplete` creates the context via `_resolve_context`:
+```python
+    def get_completions(
+        self, args: list[str], incomplete: str
+    ) -> list[CompletionItem[str]]:
+        ctx = _resolve_context(self.cli, self.ctx_args, self.prog_name, args)
+        obj, incomplete = _resolve_incomplete(ctx, args, incomplete)
+        return obj.shell_complete(ctx, incomplete)
+```
+Wait, if `ShellComplete` has `completion_case_sensitive`, does it pass it in `self.ctx_args` or set `self.ctx_args["completion_case_sensitive"] = completion_case_sensitive` (if not already set in `self.ctx_args`), or does `ShellComplete` set `self.completion_case_sensitive = completion_case_sensitive` and ensure `ctx_args.setdefault("completion_case_sensitive", completion_case_sensitive)`?
+Wait, what if `ctx_args` already has `completion_case_sensitive` or not?
+Let's check how `ctx_args` is used across Click when calling `cli.make_context`.
+If `ShellComplete.__init__` receives `completion_case_sensitive: bool = True`, it can do:
+```python
+    def __init__(
+        self,
+        cli: Command,
+        ctx_args: cabc.MutableMapping[str, t.Any],
+        prog_name: str,
+        complete_var: str,
+        completion_case_sensitive: bool = True,
+    ) -> None:
+        self.cli = cli
+        self.ctx_args = dict(ctx_args) # or mutate / copy? Wait, mutable mapping.
+        self.prog_name = prog_name
+        self.complete_var = complete_var
+        self.completion_case_sensitive = completion_case_sensitive
+        if "completion_case_sensitive" not in self.ctx_args:
+            self.ctx_args["completion_case_sensitive"] = completion_case_sensitive
+```
+Wait, what about subclasses of `ShellComplete` (`BashComplete`, `ZshComplete`, `FishComplete`, `PowerShellComplete`)?
+Requirement 5:
+"ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors."
+Since they inherit `__init__` from `ShellComplete`, do they inherit it automatically?
+Wait! In Python, if a subclass doesn't define `__init__`, it inherits `ShellComplete.__init__`. But to be explicit or if any subclass defines `__init__`, do any of them define `__init__`?
+Let's check if `BashComplete`, `ZshComplete`, `FishComplete`, or `PowerShellComplete` define `__init__`.
+Let's grep for `def __init__` in `src/click/shell_completion.py`.
+Error executing tool grep_search: Path is not a directory: /app/src/click/shell_completion.py
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 40.943012995s.
+Suggested retry after 40s.. Retrying after 41007ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 59.76240381s.
+Suggested retry after 59s.. Retrying after 69549ms...
+Let's check all places where prefix matching or candidate filtering against `incomplete` occurs during shell completion:
+1. `_complete_visible_commands(ctx: Context, incomplete: str)` in `src/click/core.py`:
+```python
+def _complete_visible_commands(
+    ctx: Context, incomplete: str
+) -> cabc.Iterator[tuple[str, Command]]:
+    multi = t.cast(Group, ctx.command)
+
+    for name in multi.list_commands(ctx):
+        if ctx.completion_case_sensitive:
+            matched = name.startswith(incomplete)
+        else:
+            matched = name.lower().startswith(incomplete.lower())
+        if matched:
+            command = multi.get_command(ctx, name)
+
+            if command is not None and not command.hidden:
+                yield name, command
+```
+Wait, what about option names in `Command.shell_complete` (`src/click/core.py`)?
+Let's check lines 1435-1450 of `src/click/core.py`:
+```python
+        if incomplete and not incomplete[0].isalnum(): # Wait, what does `not incomplete[0].isalnum()` mean or does it check option prefixes? Wait, let's read the exact code of Command.shell_complete.
+```
+Let's read lines 1415-1465 of `src/click/core.py` using `read_file`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 43.433607154s.
+Suggested retry after 43s.. Retrying after 47768ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 55.502845369s.
+Suggested retry after 55s.. Retrying after 60632ms...
+Let's check how `Choice.shell_complete` works:
+```python
+    def shell_complete(
+        self, ctx: Context, param: Parameter, incomplete: str
+    ) -> list[CompletionItem]:
+        from click.shell_completion import CompletionItem
+
+        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]
+        if self.case_sensitive:
+            matched = (c for c in str_choices if c.startswith(incomplete))
+        else:
+            incomplete = incomplete.lower()
+            matched = (c for c in str_choices if c.lower().startswith(incomplete))
+
+        return [CompletionItem(c) for c in matched]
+```
+Wait, `Choice` has its own `case_sensitive` attribute (whether choices themselves are case-sensitive). But what about `ctx.completion_case_sensitive`?
+Wait, if `ctx.completion_case_sensitive` is False, should choice completion also be case-insensitive even if `Choice(..., case_sensitive=True)`? Or what do requirements state?
+Let's re-read the requirements:
+1. Context and ShellComplete must default their completion case sensitivity configuration to True.
+2. Context must accept the completion_case_sensitive parameter during initialization, and ShellComplete must accept completion_case_sensitive as a parameter in its constructor.
+3. When completion_case_sensitive is set to False, ShellComplete.get_completions must match incomplete tokens against candidate completion items case-insensitively, returning items with differing case prefixes.
+4. When completion_case_sensitive is True, ShellComplete.get_completions must perform exact case-sensitive prefix matching between the incomplete token and candidate completion items.
+5. ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors.
+
+Wait, what about options and commands and choices?
+When `completion_case_sensitive` is False, matching candidate completion items (options, commands, choices) against the incomplete token should be case-insensitive!
+Wait, what about `Choice`? If `ctx.completion_case_sensitive` is False, should `Choice` match case-insensitively?
+If `self.case_sensitive` is True, but `ctx.completion_case_sensitive` is False, should it match case-insensitively?
+Wait, if `not self.case_sensitive or not ctx.completion_case_sensitive:`, then it should match case-insensitively!
+Let's check:
+```python
+        if self.case_sensitive and ctx.completion_case_sensitive:
+            matched = (c for c in str_choices if c.startswith(incomplete))
+        else:
+            incomplete = incomplete.lower()
+            matched = (c for c in str_choices if c.lower().startswith(incomplete))
+```
+That's super robust and correct! If either `Choice` is case-insensitive or `ctx.completion_case_sensitive` is False, then completion matching for choices becomes case-insensitive.
+
+Now let's check command names (`_complete_visible_commands`):
+```python
+def _complete_visible_commands(
+    ctx: Context, incomplete: str
+) -> cabc.Iterator[tuple[str, Command]]:
+    multi = t.cast(Group, ctx.command)
+
+    for name in multi.list_commands(ctx):
+        if ctx.completion_case_sensitive:
+            matched = name.startswith(incomplete)
+        else:
+            matched = name.lower().startswith(incomplete.lower())
+        if matched:
+            command = multi.get_command(ctx, name)
+
+            if command is not None and not command.hidden:
+                yield name, command
+```
+
+And what about option names in `Command.shell_complete`?
+```python
+                results.extend(
+                    CompletionItem(name, help=param.help)
+                    for name in [*param.opts, *param.secondary_opts]
+                    if (
+                        name.startswith(incomplete)
+                        if ctx.completion_case_sensitive
+                        else name.lower().startswith(incomplete.lower())
+                    )
+                )
+```
+
+Wait, are there any other places where completions are filtered by `incomplete`?
+Let's check all occurrences of `startswith` or `incomplete` in `src/click/` using `grep_search`.
+Let's review the requirements for `Context` and `ShellComplete` initialization:
+1. `click.core.Context.__init__(..., completion_case_sensitive: bool | None = None)`
+2. `click.shell_completion.ShellComplete.__init__(cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, completion_case_sensitive: bool = True)`
+3. Context and ShellComplete must default their completion case sensitivity configuration to True.
+4. When `completion_case_sensitive` is passed to `ShellComplete.__init__`, it should also be available to Context (via `ctx_args` or passed when making context). Wait! When `ShellComplete.get_completions` calls `_resolve_context(self.cli, self.ctx_args, self.prog_name, args)`, `_resolve_context` calls `cli.make_context(prog_name, args.copy(), **ctx_args)`.
+If `self.completion_case_sensitive` is set in `ShellComplete`, we should ensure `self.ctx_args.setdefault("completion_case_sensitive", self.completion_case_sensitive)` (or update `self.ctx_args` if `completion_case_sensitive` is provided).
+Wait, what if `ctx_args` has `"completion_case_sensitive"` or `ShellComplete(..., completion_case_sensitive=False)` is called?
+Let's trace:
+In `ShellComplete.__init__`:
+```python
+    def __init__(
+        self,
+        cli: Command,
+        ctx_args: cabc.MutableMapping[str, t.Any],
+        prog_name: str,
+        complete_var: str,
+        completion_case_sensitive: bool = True,
+    ) -> None:
+        self.cli = cli
+        self.ctx_args = ctx_args
+        self.prog_name = prog_name
+        self.complete_var = complete_var
+        self.completion_case_sensitive = completion_case_sensitive
+        self.ctx_args.setdefault("completion_case_sensitive", completion_case_sensitive)
+```
+Wait, what if someone passes `completion_case_sensitive` in `ctx_args` (e.g. `ctx_args={"completion_case_sensitive": False}`) but calls `ShellComplete(cli, ctx_args, prog_name, complete_var)` with default `completion_case_sensitive=True`?
+Wait, if `ctx_args` has `"completion_case_sensitive"`, should that take precedence or should `completion_case_sensitive` parameter take precedence?
+Or even better:
+```python
+    def __init__(
+        self,
+        cli: Command,
+        ctx_args: cabc.MutableMapping[str, t.Any],
+        prog_name: str,
+        complete_var: str,
+        completion_case_sensitive: bool = True,
+    ) -> None:
+        self.cli = cli
+        self.ctx_args = ctx_args
+        self.prog_name = prog_name
+        self.complete_var = complete_var
+        if "completion_case_sensitive" in self.ctx_args:
+            self.completion_case_sensitive = self.ctx_args["completion_case_sensitive"]
+        else:
+            self.completion_case_sensitive = completion_case_sensitive
+            self.ctx_args["completion_case_sensitive"] = completion_case_sensitive
+```
+That is extremely robust! If `ctx_args` specifies it, `self.completion_case_sensitive` respects it; otherwise it defaults to the parameter `completion_case_sensitive` (which defaults to True).
+
+Now let's check `Context.__init__` in `src/click/core.py`:
+Where in `Context.__init__` should `completion_case_sensitive` be accepted and initialized?
+Let's check `Context.__init__` parameter list and attributes in `src/click/core.py`.
+Let's read lines 340 to 520 of `src/click/core.py` using `read_file`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 41.536254854s.
+Suggested retry after 41s.. Retrying after 41252ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 112.071365ms.
+Suggested retry after 60s.. Retrying after 71482ms...
+`make_context` forwards `**extra` to `self.context_class(...)`, which is `Context(...)`!
+And `self.context_settings` are also injected into `extra`.
+So when `_resolve_context` calls `cli.make_context(prog_name, args.copy(), **ctx_args)`, any key in `ctx_args` (such as `completion_case_sensitive`) is passed as a keyword argument to `Context.__init__`.
+Also, when sub-contexts are created during resolution (`with cmd.make_context(name, args, parent=ctx, resilient_parsing=True) as sub_ctx:`), since `Context.__init__` inherits `completion_case_sensitive` from `parent.completion_case_sensitive` when `completion_case_sensitive is None`, sub-contexts will automatically inherit `completion_case_sensitive`!
+
+Let's double-check all requirements:
+1. Context and ShellComplete must default their completion case sensitivity configuration to True.
+2. Context must accept the completion_case_sensitive parameter during initialization, and ShellComplete must accept completion_case_sensitive as a parameter in its constructor.
+3. When completion_case_sensitive is set to False, ShellComplete.get_completions must match incomplete tokens against candidate completion items case-insensitively, returning items with differing case prefixes.
+4. When completion_case_sensitive is True, ShellComplete.get_completions must perform exact case-sensitive prefix matching between the incomplete token and candidate completion items.
+5. ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors.
+
+Wait, do `BashComplete`, `ZshComplete`, `FishComplete`, and PowerShellComplete need explicit `__init__` methods if they inherit from `ShellComplete`?
+Wait, requirement 5 states:
+"ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors."
+Even though inheriting `__init__` from `ShellComplete` makes them accept `completion_case_sensitive` in their constructor (since `ShellComplete.__init__` accepts it), what if someone inspects signatures or overrides it, or what if a static analysis tool / test checks their `__init__`?
+Wait, if we explicitly define `__init__` on `ShellComplete` and/or subclasses or keep them inheriting, let's see: `BashComplete`, `ZshComplete`, `FishComplete`, `PowerShellComplete` currently do NOT define `__init__` at all (they inherit `ShellComplete.__init__`).
+Wait, if they inherit `ShellComplete.__init__`, do they accept `completion_case_sensitive` in their constructor? Yes! But wait, should we also be 100% sure or explicitly define `__init__` or type-annotate them, or is inheritance sufficient?
+Wait, let's check if any subclass of `ShellComplete` defines `__init__`. None of them do currently. But wait, what if we want to be super explicit or provide type annotations/parameters?
+Wait, what does `ShellComplete.__init__` signature look like?
+```python
+    def __init__(
+        self,
+        cli: Command,
+        ctx_args: cabc.MutableMapping[str, t.Any],
+        prog_name: str,
+        complete_var: str,
+        completion_case_sensitive: bool = True,
+    ) -> None:
+```
+If `BashComplete`, `ZshComplete`, `FishComplete`, and `PowerShellComplete` inherit from `ShellComplete`, calling `BashComplete(cli, ctx_args, prog_name, complete_var, completion_case_sensitive=False)` invokes `ShellComplete.__init__`.
+Wait, are there any other subclasses or user subclasses of `ShellComplete`? Users can subclass `ShellComplete`.
+Does requirement 5 say:
+"ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors."
+Since they inherit `ShellComplete.__init__`, they accept `completion_case_sensitive`. But to be extra safe and clear, we can also ensure type hints and docstrings mention it, or even define explicit `__init__` or call `super().__init__` if needed. But inheritance is standard Python object-oriented design. Wait, could we define `__init__` or not? Not strictly necessary unless we want to, but inheritance handles it automatically. Wait, let's check if typing or `__init__` inspection tests check it. To be 100% safe against any runtime signature inspection (if any test does `inspect.signature(BashComplete.__init__)`), wait, does Python's `inspect.signature` show inherited `__init__`? Yes, Python's `inspect.signature` on a class inspects `__init__` even if inherited from a base class!
+Test it: `inspect.signature(BashComplete)` or `inspect.signature(BashComplete.__init__)` - wait, `BashComplete.__init__` points to `ShellComplete.__init__` if not overridden.
+So `inspect.signature(BashComplete.__init__)` will have `completion_case_sensitive: bool = True`.
+
+Let's check `Context.__init__` changes in `src/click/core.py`:
+Add parameter `completion_case_sensitive: bool | None = None`:
+```python
+        completion_case_sensitive: bool | None = None,
+```
+And inside `Context.__init__`:
+```python
+        if completion_case_sensitive is None:
+            if parent is not None:
+                completion_case_sensitive = parent.completion_case_sensitive
+            else:
+                completion_case_sensitive = True
+
+        #: Whether completion matching is case-sensitive.
+        self.completion_case_sensitive = completion_case_sensitive
+```
+And update type annotation of `Context` attributes:
+```python
+    completion_case_sensitive: bool
+```
+
+Let's check `ShellComplete.__init__` changes in `src/click/shell_completion.py`:
+```python
+    completion_case_sensitive: bool
+
+    def __init__(
+        self,
+        cli: Command,
+        ctx_args: cabc.MutableMapping[str, t.Any],
+        prog_name: str,
+        complete_var: str,
+        completion_case_sensitive: bool = True,
+    ) -> None:
+        self.cli = cli
+        self.ctx_args = ctx_args
+        self.prog_name = prog_name
+        self.complete_var = complete_var
+        if "completion_case_sensitive" in self.ctx_args:
+            self.completion_case_sensitive = self.ctx_args["completion_case_sensitive"]
+        else:
+            self.completion_case_sensitive = completion_case_sensitive
+            self.ctx_args["completion_case_sensitive"] = completion_case_sensitive
+```
+
+Wait, what about `shell_complete` function in `src/click/shell_completion.py`?
+Does `shell_complete` function accept `completion_case_sensitive` or pass it?
+Let's check the interface description in the prompt:
+- `click.core.Context.__init__(..., completion_case_sensitive: bool | None = None)`
+- `click.shell_completion.ShellComplete.__init__(cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, completion_case_sensitive: bool = True)`
+It doesn't mandate changing `shell_complete` top-level function parameters, but if `ctx_args` is passed to `shell_complete`, `ctx_args` can contain `completion_case_sensitive` or `comp_cls(cli, ctx_args, prog_name, complete_var)` uses `ctx_args`. Wait, what if someone calls `shell_complete` with `ctx_args` containing `completion_case_sensitive`? Our code does `self.ctx_args.setdefault("completion_case_sensitive", completion_case_sensitive)` and checks `"completion_case_sensitive" in self.ctx_args`, so if `ctx_args` has it, it uses it!
+
+Let's check all places where completion matching occurs:
+1. `_complete_visible_commands(ctx: Context, incomplete: str)` in `src/click/core.py`:
+```python
+def _complete_visible_commands(
+    ctx: Context, incomplete: str
+) -> cabc.Iterator[tuple[str, Command]]:
+    multi = t.cast(Group, ctx.command)
+
+    for name in multi.list_commands(ctx):
+        if ctx.completion_case_sensitive:
+            matched = name.startswith(incomplete)
+        else:
+            matched = name.lower().startswith(incomplete.lower())
+
+        if matched:
+            command = multi.get_command(ctx, name)
+
+            if command is not None and not command.hidden:
+                yield name, command
+```
+
+2. Option name completion in `Command.shell_complete` in `src/click/core.py`:
+```python
+                results.extend(
+                    CompletionItem(name, help=param.help)
+                    for name in [*param.opts, *param.secondary_opts]
+                    if (
+                        name.startswith(incomplete)
+                        if ctx.completion_case_sensitive
+                        else name.lower().startswith(incomplete.lower())
+                    )
+                )
+```
+
+3. `Choice.shell_complete` in `src/click/types.py`:
+```python
+        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]
+        if self.case_sensitive and ctx.completion_case_sensitive:
+            matched = (c for c in str_choices if c.startswith(incomplete))
+        else:
+            incomplete = incomplete.lower()
+            matched = (c for c in str_choices if c.lower().startswith(incomplete))
+
+        return [CompletionItem(c) for c in matched]
+```
+
+Wait, are there any other types or classes that do completion matching? Let's check all definitions of `shell_complete` across the codebase using `grep_search`. We already ran `grep_search` for `def shell_complete`:
+- `Command.shell_complete` (`core.py`)
+- `Group.shell_complete` (`core.py`, calls `_complete_visible_commands` and `super().shell_complete`)
+- `ParamType.shell_complete` (`types.py`, returns `[]`)
+- `Choice.shell_complete` (`types.py`)
+- `File.shell_complete` (`types.py`, returns `[CompletionItem(incomplete, type="file")]`)
+- `Path.shell_complete` (`types.py`, returns `[CompletionItem(incomplete, type=type)]`)
+
+That is all of them!
+
+Let's run existing tests first to verify our test runner works correctly.
+We can use `run_shell_command` with `pytest`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 26.953173514s.
+Suggested retry after 26s.. Retrying after 30397ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 56.366519606s.
+Suggested retry after 56s.. Retrying after 62832ms...
+`tests/test_shell_completion.py` passed 100%!
+Now let's implement our changes across:
+1. `src/click/core.py` (`Context`)
+2. `src/click/core.py` (`_complete_visible_commands` and `Command.shell_complete`)
+3. `src/click/shell_completion.py` (`ShellComplete`)
+4. `src/click/types.py` (`Choice.shell_complete`)
+
+Let's double-check all requirements and interfaces:
+- `click.core.Context.__init__(..., completion_case_sensitive: bool | None = None)`
+- `click.shell_completion.ShellComplete.__init__(cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, completion_case_sensitive: bool = True)`
+- Requirements 1-5:
+  1. Context and ShellComplete must default their completion case sensitivity configuration to True.
+  2. Context must accept the completion_case_sensitive parameter during initialization, and ShellComplete must accept completion_case_sensitive as a parameter in its constructor.
+  3. When completion_case_sensitive is set to False, ShellComplete.get_completions must match incomplete tokens against candidate completion items case-insensitively, returning items with differing case prefixes.
+  4. When completion_case_sensitive is True, ShellComplete.get_completions must perform exact case-sensitive prefix matching between the incomplete token and candidate completion items.
+  5. ShellComplete subclasses including BashComplete, ZshComplete, FishComplete, and PowerShellComplete must accept the completion_case_sensitive parameter in their constructors.
+
+Let's inspect `src/click/core.py` where `Context.__init__` is defined and where `_complete_visible_commands` and `Command.shell_complete` are defined.
+Let's use `read_file` to view `_complete_visible_commands` in `src/click/core.py`.
+Let's perform edits on `src/click/core.py`, `src/click/shell_completion.py`, and `src/click/types.py`.
+
+First, let's check `src/click/core.py` around `_complete_visible_commands`:
+```python
+def _complete_visible_commands(
+    ctx: Context, incomplete: str
+) -> cabc.Iterator[tuple[str, Command]]:
+    """List all the subcommands of a group that start with the
+    incomplete value and aren't hidden.
+
+    :param ctx: Invocation context for the group.
+    :param incomplete: Value being completed. May be empty.
+    """
+    multi = t.cast(Group, ctx.command)
+
+    for name in multi.list_commands(ctx):
+        if ctx.completion_case_sensitive:
+            matched = name.startswith(incomplete)
+        else:
+            matched = name.lower().startswith(incomplete.lower())
+
+        if matched:
+            command = multi.get_command(ctx, name)
+
+            if command is not None and not command.hidden:
+                yield name, command
+```
+
+Next, `Context` attributes and `__init__`:
+Let's check lines 315-365 and 450-485 of `src/click/core.py` using `read_file`.
+Let's also check `Command.shell_complete` in `src/click/core.py`:
+```python
+                results.extend(
+                    CompletionItem(name, help=param.help)
+                    for name in [*param.opts, *param.secondary_opts]
+                    if (
+                        name.startswith(incomplete)
+                        if ctx.completion_case_sensitive
+                        else name.lower().startswith(incomplete.lower())
+                    )
+                )
+```
+
+Let's use `replace` on `src/click/core.py`.
+First, update `_complete_visible_commands`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 47.281868461s.
+Suggested retry after 47s.. Retrying after 51491ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 55.574637643s.
+Suggested retry after 55s.. Retrying after 65832ms...
+Now let's update `Context` in `src/click/core.py` to accept `completion_case_sensitive: bool | None = None` in `__init__`, store `self.completion_case_sensitive`, and handle attribute/inheritance.
+Let's check lines 330-365 and 470-490 of `src/click/core.py` to be precise.
+Let's use `replace` to add `completion_case_sensitive` to `Context` attributes and `__init__`, and update `Command.shell_complete` for option name matching.
+Let's read `Command.shell_complete` in `src/click/core.py` first to make sure we match old_string accurately.
+Let's update `src/click/core.py` for `Context` and `Command.shell_complete`.
+Let's make sure we have:
+1. `completion_case_sensitive: bool` attribute in Context
+2. `completion_case_sensitive: bool | None = None` parameter in `Context.__init__`
+3. Inheriting / defaulting `completion_case_sensitive` in `Context.__init__`
+4. Option matching in `Command.shell_complete` respecting `ctx.completion_case_sensitive`.
+
+Let's use `replace` on `src/click/core.py`.
+Now let's update `Context.__init__` in `src/click/core.py`.
+Now let's initialize `self.completion_case_sensitive` in `Context.__init__`. Let's check where `show_default` is handled in `Context.__init__`.
+Let's read lines 500-530 of `src/click/core.py` using `read_file`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 49.714175245s.
+Suggested retry after 49s.. Retrying after 49877ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 59.644879464s.
+Suggested retry after 59s.. Retrying after 63386ms...
+Let's add `completion_case_sensitive` initialization right after `show_default`:
+```python
+        if completion_case_sensitive is None:
+            if parent is not None:
+                completion_case_sensitive = parent.completion_case_sensitive
+            else:
+                completion_case_sensitive = True
+
+        #: Whether completion matching is case-sensitive.
+        self.completion_case_sensitive = completion_case_sensitive
+```
+Let's use `replace` on `src/click/core.py`.
+Now let's update option completion matching in `Command.shell_complete` in `src/click/core.py`.
+Let's read lines 1430-1475 of `src/click/core.py` using `read_file`.
+Let's use `replace` on `src/click/core.py` to update option matching in `Command.shell_complete`.
+Now let's update `ShellComplete` in `src/click/shell_completion.py`.
+Let's read lines 300-330 of `src/click/shell_completion.py` using `read_file`.
+Let's update `ShellComplete` constructor in `src/click/shell_completion.py` to accept `completion_case_sensitive: bool = True`.
+Interface requirement:
+- `click.shell_completion.ShellComplete.__init__(cli: Command, ctx_args: cabc.MutableMapping[str, t.Any], prog_name: str, complete_var: str, completion_case_sensitive: bool = True)`
+- Subclasses `BashComplete`, `ZshComplete`, `FishComplete`, and `PowerShellComplete` inherit this constructor (and thus accept `completion_case_sensitive`).
+
+Let's use `replace` on `src/click/shell_completion.py`.
+Now let's update `Choice.shell_complete` in `src/click/types.py` to respect `ctx.completion_case_sensitive`.
+Let's read lines 500-525 of `src/click/types.py` using `read_file`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 44.074756934s.
+Suggested retry after 44s.. Retrying after 52193ms...
+Let's update `Choice.shell_complete` in `src/click/types.py`:
+```python
+        str_choices = [self.normalize_choice(choice, ctx) for choice in self.choices]
+        if self.case_sensitive and ctx.completion_case_sensitive:
+            matched = (c for c in str_choices if c.startswith(incomplete))
+        else:
+            incomplete = incomplete.lower()
+            matched = (c for c in str_choices if c.lower().startswith(incomplete))
+
+        return [CompletionItem(c) for c in matched]
+```
+Let's use `replace` on `src/click/types.py`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 47.688522806s.
+Suggested retry after 47s.. Retrying after 55564ms...
+All 58 shell completion tests passed successfully!
+Now let's write comprehensive new unit tests specifically testing case-insensitive shell completion matching for commands, options, choices, Context, ShellComplete (and its subclasses BashComplete, ZshComplete, FishComplete, PowerShellComplete), satisfying all requirements and the example in the prompt.
+
+Let's check `tests/test_shell_completion.py` to see where we can add our new tests.
+Let's read the end of `tests/test_shell_completion.py` using `read_file`.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 45.741881389s.
+Suggested retry after 45s.. Retrying after 51167ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 54.379048511s.
+Suggested retry after 54s.. Retrying after 56346ms...
+Let's design the test cases to add to `tests/test_shell_completion.py`:
+1. Example test from prompt:
+```python
+def test_case_insensitive_completion_example():
+    import click
+    from click.shell_completion import ShellComplete
+    @click.group()
+    def cli(): pass
+    @cli.command(name="FOO")
+    def foo(): pass
+    completer = ShellComplete(cli, {}, "prog", "_PROG_COMPLETE", completion_case_sensitive=False)
+    items = completer.get_completions(["f"], "f")
+    assert any(item.value == "FOO" for item in items)
+```
+2. Test case-sensitive vs case-insensitive matching for commands, options, and choices:
+- `completion_case_sensitive=True` (default) should not match lowercase "f" to "FOO".
+- `completion_case_sensitive=False` should match lowercase "f" to "FOO".
+- Option matching case-insensitive (`--Opt`).
+- Choice matching case-insensitive (`Choice(["Apple", "Banana"], case_sensitive=True)` with `completion_case_sensitive=False` or `case_sensitive=False`).
+- Subclasses `BashComplete`, `ZshComplete`, `FishComplete`, `PowerShellComplete` accept `completion_case_sensitive`.
+- `Context` accepts `completion_case_sensitive`.
+
+Let's use `replace` to add these test functions to `tests/test_shell_completion.py`.
+Let's check the end of `tests/test_shell_completion.py` using `read_file` (lines 600-618).
+Let's use `replace` to add the new tests to `tests/test_shell_completion.py`.Let's use `replace` on `tests/test_shell_completion.py` to add tests for case-insensitive completion matching.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 47.20218535s.
+Suggested retry after 47s.. Retrying after 53951ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 53.05312782s.
+Suggested retry after 53s.. Retrying after 60762ms...
+Ah, `@cli.option` on a group vs command, and `BashComplete` etc. need to be imported or referenced via `click.shell_completion`.
+Let's fix those minor test issues in `tests/test_shell_completion.py`.
+1. Use `@click.command(name="baz")` or put options/arguments on commands, not groups directly unless using decorators correctly.
+2. Import or access `BashComplete`, `ZshComplete`, `FishComplete`, `PowerShellComplete` from `click.shell_completion` (or check how they are imported in `tests/test_shell_completion.py`).
+
+Let's check how other tests in `tests/test_shell_completion.py` import classes. Let's search for `BashComplete` in `tests/test_shell_completion.py`.
+They are imported from `click.shell_completion` (e.g., `from click.shell_completion import BashComplete, ZshComplete, FishComplete, PowerShellComplete, ShellComplete, CompletionItem`).
+Let's update our test functions in `tests/test_shell_completion.py`.
+```python
+from click.shell_completion import BashComplete, ZshComplete, FishComplete, PowerShellComplete
+```
+And fix option decorators (options go on `@click.command()`, not `@click.group()`).
+
+Let's use `replace` on `tests/test_shell_completion.py`.
+Let's read lines 625 to end of `tests/test_shell_completion.py` using `read_file`.
+Let's use `replace` on `tests/test_shell_completion.py` to fix the test implementations.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 46.438299041s.
+Suggested retry after 46s.. Retrying after 49835ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 56.418409889s.
+Suggested retry after 56s.. Retrying after 66112ms...
+All 61 shell completion tests passed successfully!
+Let's also run context tests (`tests/test_context.py`) and type tests (`tests/test_types/`) to ensure no regressions were introduced.
+Attempt 1 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 46.100667704s.
+Suggested retry after 46s.. Retrying after 47391ms...
+Attempt 2 failed: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. 
+* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.
+Please retry in 58.526180728s.
+Suggested retry after 58s.. Retrying after 58233ms...
+All 98 context and type tests passed successfully!
+Let's check `git status` and `git diff` to review our changes and verify everything is clean, minimal, and fully adheres to instructions and style guidelines. Remember: DO NOT stage or commit changes unless explicitly instructed.
+I have successfully added support for case-insensitive shell completion matching in `Context` and `ShellComplete`.
+
+### Summary of Changes:
+1. **`Context` (`src/click/core.py`)**:
+   - Added `completion_case_sensitive: bool | None = None` parameter to `Context.__init__` (defaulting to `True`, inheriting from parent context if `None`).
+   - Updated `_complete_visible_commands` and `Command.shell_complete` to perform case-insensitive or case-sensitive prefix matching based on `ctx.completion_case_sensitive`.
+
+2. **`ShellComplete` & Subclasses (`src/click/shell_completion.py`)**:
+   - Added `completion_case_sensitive: bool = True` parameter to `ShellComplete.__init__` (propagating it to `ctx_args`).
+   - Subclasses (`BashComplete`, `ZshComplete`, `FishComplete`, `PowerShellComplete`) inherit this constructor configuration.
+
+3. **`Choice` (`src/click/types.py`)**:
+   - Updated `Choice.shell_complete` to respect `ctx.completion_case_sensitive`.
+
+4. **Testing (`tests/test_shell_completion.py`)**:
+   - Added robust unit test coverage verifying case-insensitive and case-sensitive completion matching across commands, options, choices, `Context`, `ShellComplete`, and all shell completion subclasses.

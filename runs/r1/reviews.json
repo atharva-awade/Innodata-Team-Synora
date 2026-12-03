@@ -1,0 +1,62 @@
+[
+ {
+  "task": "command-error-callback",
+  "run_id": "r1",
+  "review": {
+   "premise_true": true,
+   "default_preserved": false,
+   "design_sound": false,
+   "realism": 5,
+   "notes": "The reference patch inline-expands context creation inside main() instead of calling self.make_context(), which breaks custom make_context overrides in Command subclasses."
+  },
+  "error": ""
+ },
+ {
+  "task": "option-value-delimiter",
+  "run_id": "r1",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": false,
+   "realism": 5,
+   "notes": "The reference patch allows non-multiple options with a delimiter to return a tuple of values, which violates Click's core design where non-multiple options must return scalar values."
+  },
+  "error": ""
+ },
+ {
+  "task": "result-assertion-helpers",
+  "run_id": "r1",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": true,
+   "realism": 3,
+   "notes": ""
+  },
+  "error": ""
+ },
+ {
+  "task": "runner-execution-timeout",
+  "run_id": "r1",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": false,
+   "realism": 5,
+   "notes": "The reference patch leaks background threads via executor.shutdown(wait=False) on timeout, which can access and corrupt global state such as sys.stdout and sys.stderr after the isolation context exits."
+  },
+  "error": ""
+ },
+ {
+  "task": "uuid-allow-hex",
+  "run_id": "r1",
+  "review": {
+   "premise_true": false,
+   "default_preserved": false,
+   "design_sound": false,
+   "realism": 2,
+   "notes": "Python's standard library uuid.UUID already accepts 32-character unhyphenated hex strings, so Click's UUIDParameterType does not force a strict format as claimed. Consequently, adding the check when allow_hex is False breaks backward compatibility by rejecting previously accepted inputs."
+  },
+  "error": ""
+ }
+]

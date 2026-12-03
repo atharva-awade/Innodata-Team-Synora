@@ -1,0 +1,72 @@
+{
+ "axis": "terminal-ui",
+ "slug": "progressbar-show-elapsed",
+ "title": "Add show_elapsed option to progressbar",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c2 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c3 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c5 (failed)"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c2_format_progress_line_includes_elapsed (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c3_format_elapsed_formatting (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c4_omits_elapsed_when_false (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c5_format_elapsed_when_finished (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c2_format_progress_line_includes_elapsed (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c3_format_elapsed_formatting (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c4_omits_elapsed_when_false (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c5_format_elapsed_when_finished (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c2_format_progress_line_includes_elapsed (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c2_format_progress_line_includes_elapsed (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c3_format_elapsed_formatting (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c4_omits_elapsed_when_false (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_show_elapsed.py::test_c5_format_elapsed_when_finished (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

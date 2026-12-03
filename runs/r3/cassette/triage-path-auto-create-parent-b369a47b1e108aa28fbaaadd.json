@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-path-auto-create-parent",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"path-auto-create-parent\",\n \"title\": \"Add create_parent option to Path parameter type\",\n \"axis\": \"value-conversion\",\n \"summary\": \"Add a create_parent boolean parameter to click.Path to automatically create missing parent directories during conversion when writable is enabled.\",\n \"motivation\": \"CLI developers frequently need to write files into nested directories that may not exist yet, currently requiring manual boilerplate code to create parent directories before or during command execution.\",\n \"interface\": [\n  \"click.Path(exists: bool = False, file_okay: bool = True, dir_okay: bool = True, writable: bool = False, readable: bool = True, resolve_path: bool = False, allow_dash: bool = False, path_type: type[_PathT_co] | None = None, executable: bool = False, create_parent: bool = False) -> None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"click.Path must accept create_parent: bool = False as a parameter in its __init__ method.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When create_parent is True and writable is True, Path.convert must create any missing parent directories of the target path using os.makedirs before checking file system conditions.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must_not\",\n   \"text\": \"When create_parent is True and writable is False, Path.convert must not create missing parent directories.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When create_parent is True and writable is True, if parent directory creation raises an OSError, Path.convert must fail and raise BadParameter.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must_not\",\n   \"text\": \"When create_parent is False, Path.convert must not create any missing parent directories.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must_not\",\n   \"text\": \"Path.to_info_dict must not include create_parent or modify existing keys in its returned dictionary.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using create_parent with Path parameter\",\n   \"language\": \"python\",\n   \"code\": \"import click\\n@click.command()\\n@click.option('--output', type=click.Path(writable=True, create_parent=True))\\ndef cli(output):\\n    click.echo(output)\"\n  },\n  {\n   \"title\": \"Command line usage with nested missing directory\",\n   \"language\": \"console\",\n   \"code\": \"$ python cli.py --output nested/dir/file.txt\\nnested/dir/file.txt\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: to_info_dict() output keys and structure remain identical across all existing types.\",\n  \"Automatic parent creation when writable is False is out of scope.\",\n  \"Modifying File parameter type behavior is out of scope.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..1469df7 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -1102,6 +1102,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n     executable: bool\n     resolve_path: bool\n     allow_dash: bool\n+    create_parent: bool\n     name: str\n \n     def __init__(\n@@ -1115,6 +1116,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         allow_dash: bool = False,\n         path_type: type[_PathT_co] | None = None,\n         executable: bool = False,\n+        create_parent: bool = False,\n     ) -> None:\n         self.exists = exists\n         self.file_okay = file_okay\n@@ -1124,6 +1126,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         self.executable = executable\n         self.resolve_path = resolve_path\n         self.allow_dash = allow_dash\n+        self.create_parent = create_parent\n         self.type: type[_PathT_co] | None = path_type\n \n         if self.file_okay and not self.dir_okay:\n@@ -1170,6 +1173,18 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):\n         is_dash = self.file_okay and self.allow_dash and rv == dash\n \n         if not is_dash:\n+            if self.create_parent and self.writable:\n+                parent = os.path.dirname(rv)\n+                if parent:\n+                    try:\n+                        os.makedirs(parent, exist_ok=True)\n+                    except OSError as e:\n+                        self.fail(\n+                            f\"'{format_filename(value)}': {e.strerror}\",\n+                            param,\n+                            ctx,\n+                        )\n+\n             if self.resolve_path:\n                 rv = os.path.realpath(rv)\n \n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m001\",\n  \"file\": \"src/click/types.py\",\n  \"line\": 1119,\n  \"from\": \"False\",\n  \"to\": \"True\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m001\",\"verdict\":\"missing-test\",\"clause\":\"C1\",\"hint\":\"Instantiate click.Path with writable=True without specifying create_parent, provide a path with a missing parent directory, and verify that the parent directory is not created.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1589,
+  "output_tokens": 60,
+  "thinking_tokens": 2255,
+  "seconds": 5.8
+ }
+}

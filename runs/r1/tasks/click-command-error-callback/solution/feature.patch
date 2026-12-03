@@ -1,0 +1,83 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..0022f7e 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1032,6 +1032,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    on_error: t.Callable[[Context, BaseException], t.Any] | None
+ 
+     def __init__(
+         self,
+@@ -1047,6 +1048,7 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        on_error: t.Callable[[Context, BaseException], t.Any] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1078,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.on_error = on_error
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1551,12 +1554,20 @@ class Command:
+         # teardown writes the message and exits, and the outermost handler
+         # holds one policy for every interrupt arriving that late: the
+         # message may be lost, the intended exit code still wins.
++        ctx: Context | None = None
+         report: cabc.Callable[[], None] | None = None
+         exit_code = 1
+ 
+         try:
+             try:
+-                with self.make_context(prog_name, args, **extra) as ctx:
++                for key, value in self.context_settings.items():
++                    if key not in extra:
++                        extra[key] = value
++                parent = extra.pop("parent", None)
++                ctx = self.context_class(self, info_name=prog_name, parent=parent, **extra)
++                with ctx.scope(cleanup=False):
++                    self.parse_args(ctx, args)
++                with ctx:
+                     rv = self.invoke(ctx)
+                     if not standalone_mode:
+                         return rv
+@@ -1581,10 +1592,13 @@ class Command:
+                     return e.exit_code
+ 
+                 exit_code = e.exit_code
+-            except Abort:
++            except Abort as e:
+                 if not standalone_mode:
+                     raise
+ 
++                if self.on_error is not None:
++                    self.on_error(ctx if ctx is not None else getattr(e, "ctx", None), e)
++
+                 report = _echo_aborted
+             except (EOFError, KeyboardInterrupt) as e:
+                 # The blank line closes the terminal's ``^C`` echo.
+@@ -1593,11 +1607,17 @@ class Command:
+                 if not standalone_mode:
+                     raise Abort() from e
+ 
++                if self.on_error is not None:
++                    self.on_error(ctx if ctx is not None else getattr(e, "ctx", None), e)
++
+                 report = _echo_aborted
+             except ClickException as e:
+                 if not standalone_mode:
+                     raise
+ 
++                if self.on_error is not None:
++                    self.on_error(ctx if ctx is not None else getattr(e, "ctx", None), e)
++
+                 report, exit_code = e.show, e.exit_code
+             except OSError as e:
+                 if e.errno != errno.EPIPE:

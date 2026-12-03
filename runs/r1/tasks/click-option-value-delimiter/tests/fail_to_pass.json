@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_option_value_delimiter.py::test_c1_delimiter_init",
+ "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string",
+ "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple",
+ "tests/test_feature_option_value_delimiter.py::test_c4_no_delimiter_no_splitting",
+ "tests/test_feature_option_value_delimiter.py::test_c5_non_string_values_not_split"
+]

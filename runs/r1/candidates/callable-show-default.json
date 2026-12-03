@@ -1,0 +1,64 @@
+{
+ "axis": "help-output",
+ "slug": "callable-show-default",
+ "title": "Callable show_default support in option help",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_callable_show_default.py::test_c1_option_init_accepts_callable",
+    "feature test does not pass with the patch: tests/test_feature_callable_show_default.py::test_c5_to_info_dict_no_new_show_default_keys (failed)"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_callable_show_default.py::test_c1_c2_c3_c5_callable_show_default_info_dict (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_callable_show_default.py::test_c1_option_init_callable_show_default",
+    "feature test already passes at base: tests/test_feature_callable_show_default.py::test_c5_to_info_dict_no_new_keys"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_callable_show_default.py::test_c5_to_info_dict_no_new_keys (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5",
+    "feature test already passes at base: tests/test_feature_callable_show_default.py::test_c1",
+    "feature test already passes at base: tests/test_feature_callable_show_default.py::test_c5"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

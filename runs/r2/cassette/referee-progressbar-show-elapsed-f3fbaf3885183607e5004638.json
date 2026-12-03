@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-progressbar-show-elapsed",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"progressbar-show-elapsed\",\n \"title\": \"Add show_elapsed option to progressbar\",\n \"axis\": \"terminal-ui\",\n \"summary\": \"Adds a show_elapsed option to click.progressbar and ProgressBar to display total elapsed execution time.\",\n \"motivation\": \"CLI developers need to track total elapsed time alongside ETA for long-running batch operations.\",\n \"interface\": [\n  \"click.progressbar(iterable=None, length=None, label=None, hidden=False, show_eta=True, show_percent=None, show_pos=False, show_elapsed=False, item_show_func=None, fill_char=\\\"#\\\", empty_char=\\\"-\\\", bar_template=\\\"%(label)s  [%(bar)s]  %(info)s\\\", info_sep=\\\"  \\\", width=36, file=None, color=None, update_min_steps=1)\",\n  \"click._termui_impl.ProgressBar.__init__(self, iterable, length=None, fill_char=\\\"#\\\", empty_char=\\\" \\\", bar_template=\\\"%(bar)s\\\", info_sep=\\\"  \\\", hidden=False, show_eta=True, show_percent=None, show_pos=False, show_elapsed=False, item_show_func=None, label=None, file=None, color=None, update_min_steps=1, width=30)\",\n  \"click._termui_impl.ProgressBar.format_elapsed(self) -> str\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"click.progressbar and ProgressBar.__init__ must accept a show_elapsed boolean keyword argument defaulting to False.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When show_elapsed is True, ProgressBar.format_progress_line() must include the string returned by format_elapsed() in the info section separated by info_sep.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"ProgressBar must provide a public format_elapsed() method returning the total elapsed time formatted as HH:MM:SS or d{d} {h:02}:{m:02}:{s:02} when elapsed time is 24 hours or greater.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When show_elapsed is False, ProgressBar must omit elapsed time from rendered output, keeping default formatting identical to previous behavior.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"ProgressBar.format_elapsed() must continue to return the elapsed time string when the progress bar is finished.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using progressbar with show_elapsed\",\n   \"language\": \"python\",\n   \"code\": \"with click.progressbar(range(5), label=\\\"Task\\\", show_elapsed=True) as bar: pass\"\n  }\n ],\n \"non_goals\": [\n  \"Changing default progress bar templates or info separators.\",\n  \"Adding elapsed time display to other terminal UI functions or prompts.\",\n  \"Modifying to_info_dict() or internal implementation details.\"\n ]\n}\n\nTest module:\nimport time\nimport click\nimport click._termui_impl\n\n\ndef test_c1():\n    bar_func = click.progressbar(range(2), show_elapsed=True)\n    assert bar_func.show_elapsed is True\n    bar_default = click.progressbar(range(2))\n    assert bar_default.show_elapsed is False\n    bar_init = click._termui_impl.ProgressBar(range(2), show_elapsed=True)\n    assert bar_init.show_elapsed is True\n    bar_init_default = click._termui_impl.ProgressBar(range(2))\n    assert bar_init_default.show_elapsed is False\n\n\ndef test_c2(monkeypatch):\n    bar = click._termui_impl.ProgressBar(range(5), show_elapsed=True, show_eta=False, show_pos=True, info_sep=\"--\")\n    bar.started = time.time() - 5\n    line = bar.format_progress_line()\n    elapsed = bar.format_elapsed()\n    assert elapsed in line\n    assert \"--\" in line\n\n\ndef test_c3(monkeypatch):\n    bar = click._termui_impl.ProgressBar(range(5), show_elapsed=True)\n    bar.started = time.time() - 3665\n    res = bar.format_elapsed()\n    assert res == \"01:01:05\"\n    bar.started = time.time() - (25 * 3600 + 2 * 60 + 3)\n    res_long = bar.format_elapsed()\n    assert \"d\" in res_long\n    assert \"01:02:03\" in res_long\n\n\ndef test_c4():\n    bar = click._termui_impl.ProgressBar(range(5), show_elapsed=False, show_eta=False, show_pos=True)\n    bar.started = time.time() - 10\n    bar_default = click._termui_impl.ProgressBar(range(5), show_elapsed=False, show_eta=False, show_pos=True)\n    assert bar.format_progress_line() == bar_default.format_progress_line()\n\n\ndef test_c5():\n    bar = click._termui_impl.ProgressBar(range(5), show_elapsed=True)\n    bar.started = time.time() - 10\n    bar.finished = True\n    res = bar.format_elapsed()\n    assert res == \"00:00:10\"\n\n\nFailure output (with the implementation applied):\n___________________________________ test_c2 ____________________________________\ntests/test_feature_progressbar_show_elapsed.py:22: in test_c2\n    assert elapsed in line\nE   AssertionError: assert '00:00:00' in ''\n\n___________________________________ test_c3 ____________________________________\ntests/test_feature_progressbar_show_elapsed.py:30: in test_c3\n    assert res == \"01:01:05\"\nE   AssertionError: assert '00:00:00' == '01:01:05'\nE     \nE     - 01:01:05\nE     + 00:00:00\n\n___________________________________ test_c5 ____________________________________\ntests/test_feature_progressbar_show_elapsed.py:49: in test_c5\n    assert res == \"00:00:10\"\nE   AssertionError: assert '00:00:00' == '00:00:10'\nE     \nE     - 00:00:10\nE     ?       -\nE     + 00:00:00\nE     ?        +\n\nImplementation diff:\ndiff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py\nindex 99ba7f9..d9042d1 100644\n--- a/src/click/_termui_impl.py\n+++ b/src/click/_termui_impl.py\n@@ -53,6 +53,7 @@ class ProgressBar(t.Generic[V]):\n         show_eta: bool = True,\n         show_percent: bool | None = None,\n         show_pos: bool = False,\n+        show_elapsed: bool = False,\n         item_show_func: t.Callable[[V | None], str | None] | None = None,\n         label: str | None = None,\n         file: t.TextIO | None = None,\n@@ -68,6 +69,7 @@ class ProgressBar(t.Generic[V]):\n         self.show_eta = show_eta\n         self.show_percent = show_percent\n         self.show_pos = show_pos\n+        self.show_elapsed = show_elapsed\n         self.item_show_func = item_show_func\n         self.label: str = label or \"\"\n \n@@ -192,6 +194,25 @@ class ProgressBar(t.Generic[V]):\n                 return f\"{hours:02}:{minutes:02}:{seconds:02}\"\n         return \"\"\n \n+    def format_elapsed(self) -> str:\n+        t = int(time.time() - self.start)\n+        seconds = t % 60\n+        t //= 60\n+        minutes = t % 60\n+        t //= 60\n+        hours = t % 24\n+        t //= 24\n+        if t > 0:\n+            return \"{d}{day_label} {h:02}:{m:02}:{s:02}\".format(\n+                d=t,\n+                day_label=_(\"d\"),\n+                h=hours,\n+                m=minutes,\n+                s=seconds,\n+            )\n+        else:\n+            return f\"{hours:02}:{minutes:02}:{seconds:02}\"\n+\n     def format_pos(self) -> str:\n         pos = str(self.pos)\n         if self.length is not None:\n@@ -231,6 +252,8 @@ class ProgressBar(t.Generic[V]):\n             info_bits.append(self.format_pos())\n         if show_percent:\n             info_bits.append(self.format_pct())\n+        if self.show_elapsed:\n+            info_bits.append(self.format_elapsed())\n         if self.show_eta and self.eta_known and not self.finished:\n             info_bits.append(self.format_eta())\n         if self.item_show_func is not None:\ndiff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..b60c9c6 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -408,6 +408,7 @@ def progressbar(\n     show_eta: bool = True,\n     show_percent: bool | None = None,\n     show_pos: bool = False,\n+    show_elapsed: bool = False,\n     fill_char: str = \"#\",\n     empty_char: str = \"-\",\n     bar_template: str = \"%(label)s  [%(bar)s]  %(info)s\",\n@@ -428,6 +429,7 @@ def progressbar(\n     show_eta: bool = True,\n     show_percent: bool | None = None,\n     show_pos: bool = False,\n+    show_elapsed: bool = False,\n     item_show_func: t.Callable[[V | None], str | None] | None = None,\n     fill_char: str = \"#\",\n     empty_char: str = \"-\",\n@@ -448,6 +450,7 @@ def progressbar(\n     show_eta: bool = True,\n     show_percent: bool | None = None,\n     show_pos: bool = False,\n+    show_elapsed: bool = False,\n     item_show_func: t.Callable[[V | None], str | None] | None = None,\n     fill_char: str = \"#\",\n     empty_char: str = \"-\",\n@@ -531,6 +534,8 @@ def progressbar(\n                          `False` if not.\n     :param show_pos: enables or disables the absolute position display.  The\n                      default is `False`.\n+    :param show_elapsed: enables or disables the elapsed time display.  The\n+                         default is `False`.\n     :param item_show_func: A function called with the current item which\n         can return a string to show next to the progress bar. If the\n         function returns ``None`` nothing is shown. The current item can\n@@ -586,6 +591,7 @@ def progressbar(\n         show_eta=show_eta,\n         show_percent=show_percent,\n         show_pos=show_pos,\n+        show_elapsed=show_elapsed,\n         item_show_func=item_show_func,\n         fill_char=fill_char,\n         empty_char=empty_char,\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C3\"\n  ],\n  \"reason\": \"The implementation uses 'self.start' to calculate elapsed time, but the class attribute initialized in the constructor is 'self.started'. Consequently, the calculation always uses a default value (or zero), causing the tests to fail as the elapsed time does not increment.\",\n  \"clause_fix\": \"\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 3077,
+  "output_tokens": 94,
+  "thinking_tokens": 0,
+  "seconds": 1.32
+ }
+}

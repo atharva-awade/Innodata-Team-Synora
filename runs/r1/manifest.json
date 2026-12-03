@@ -1,0 +1,25 @@
+{
+  "run_id": "r1",
+  "target": "pallets/click",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "models": {
+    "strong": "gemini-3.5-flash-lite",
+    "fast": "gemini-3.1-flash-lite"
+  },
+  "thinking": {
+    "strong": "high"
+  },
+  "axes": [
+    "parsing-rules",
+    "value-conversion",
+    "help-output",
+    "context-defaults",
+    "shell-completion",
+    "testing-utilities",
+    "terminal-ui",
+    "errors-and-exit"
+  ],
+  "created": "2026-12-03T05:32:18+00:00",
+  "per_axis": 2
+}

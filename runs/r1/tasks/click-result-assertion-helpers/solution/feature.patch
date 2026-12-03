@@ -1,0 +1,41 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..18a362f 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -309,6 +309,36 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    def _get_exception_details(self) -> str:
++        if self.exception is None:
++            return ""
++        if self.exc_info is not None:
++            import traceback
++
++            return "".join(traceback.format_exception(*self.exc_info))
++        return f"{type(self.exception).__name__}: {self.exception} ({self.exception!r})"
++
++    def assert_exit_code(self, code: int) -> Result:
++        if self.exit_code != code:
++            msg = f"Exit code mismatch: expected {code}, got {self.exit_code}."
++            exc_details = self._get_exception_details()
++            if exc_details:
++                msg = f"{msg}\n{exc_details}"
++            raise AssertionError(msg)
++        return self
++
++    def assert_output(self, text: str) -> Result:
++        if text not in self.output:
++            msg = f"Output did not contain expected text {text!r}.\nActual output:\n{self.output}"
++            exc_details = self._get_exception_details()
++            if exc_details:
++                msg = f"{msg}\n{exc_details}"
++            raise AssertionError(msg)
++        return self
++
++    def assert_success(self) -> Result:
++        return self.assert_exit_code(0)
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-click-exception-exit-code",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Allow specifying a custom exit code when raising ClickException\n\nAdd an optional exit_code parameter to ClickException so custom exceptions can specify custom process exit codes.\n\nMotivation: Click currently hardcodes exit code 1 for all ClickException instances unless a subclass explicitly overrides behavior or Exit is raised directly. Allowing an explicit exit code parameter simplifies raising custom error codes without creating new exception classes.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to handle various error scenarios in my CLI tool, but I find it cumbersome to define a new exception subclass every time I need a specific exit code. Currently, `ClickException` forces a default exit code of 1, which makes it difficult to signal different types of failures to the shell. It would be much more convenient if I could simply pass an `exit_code` parameter directly when raising a `ClickException`.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 133,
+  "output_tokens": 89,
+  "thinking_tokens": 0,
+  "seconds": 0.73
+ }
+}

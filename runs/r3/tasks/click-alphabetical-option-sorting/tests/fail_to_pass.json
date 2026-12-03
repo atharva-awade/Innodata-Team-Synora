@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_alphabetical_option_sorting.py::test_c1_sort_options_default_and_init",
+ "tests/test_feature_alphabetical_option_sorting.py::test_c2_sort_options_true",
+ "tests/test_feature_alphabetical_option_sorting.py::test_c3_sort_options_false_declaration_order",
+ "tests/test_feature_alphabetical_option_sorting.py::test_c4_help_option_included_in_sorting",
+ "tests/test_feature_alphabetical_option_sorting.py::test_c5_to_info_dict"
+]

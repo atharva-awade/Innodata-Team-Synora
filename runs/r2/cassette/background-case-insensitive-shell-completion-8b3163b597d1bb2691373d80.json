@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-case-insensitive-shell-completion",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Case-insensitive shell completion matching\n\nAdd support for case-insensitive shell completion matching in Context and ShellComplete.\n\nMotivation: CLI developers need shell completion to match candidate items case-insensitively so users can type lowercase letters and successfully match uppercase choices, commands, or options.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI where my command and option names use mixed casing for readability. Right now, the shell completion feature only triggers on exact matches, which forces users to type everything in the correct case to see suggestions. I would like to add an option to enable case-insensitive matching so that users can find the correct commands regardless of how they capitalize their input.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 113,
+  "output_tokens": 74,
+  "thinking_tokens": 0,
+  "seconds": 2.93
+ }
+}

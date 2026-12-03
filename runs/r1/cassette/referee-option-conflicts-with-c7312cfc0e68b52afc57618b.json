@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-option-conflicts-with",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"option-conflicts-with\",\n \"title\": \"Mutually exclusive options via conflicts_with\",\n \"axis\": \"parsing-rules\",\n \"summary\": \"Add a conflicts_with parameter to Option to declare mutually exclusive options that raise a BadOptionUsage error when used together.\",\n \"motivation\": \"Click currently allows any combination of options to be passed unless custom validation callbacks are written manually for each command. There is no declarative way to specify mutual exclusion between options.\",\n \"interface\": [\n  \"click.Option(..., conflicts_with: cabc.Iterable[str] | None = None)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"The Option constructor must accept a conflicts_with parameter accepting an iterable of option names or declarations, defaulting to None.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"During command parsing, if an option specifying conflicts_with and any of its conflicting options are both present, Click must raise a BadOptionUsage exception.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"The BadOptionUsage exception raised due to conflicting options must contain a message indicating that the options cannot be used together.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"If only one of the mutually exclusive options or neither option is provided by the user, parsing must succeed without raising a conflict error.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"Option declarations in conflicts_with must resolve correctly whether specified as option names, short flags, or long flags.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Declaring mutually exclusive options\",\n   \"language\": \"python\",\n   \"code\": \"@click.command()\\n@click.option(\\\"--foo\\\", is_flag=True)\\n@click.option(\\\"--bar\\\", is_flag=True, conflicts_with=[\\\"--foo\\\"])\\ndef cli(foo, bar):\\n    pass\"\n  },\n  {\n   \"title\": \"Passing conflicting options\",\n   \"language\": \"console\",\n   \"code\": \"$ cli --foo --bar\\nError: --bar cannot be used with --foo.\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Options without conflicts_with continue to work as before without validation.\",\n  \"Unchanged: Positional arguments do not support conflicts_with.\",\n  \"Help text generation does not automatically list conflict constraints.\"\n ]\n}\n\nTest module:\nimport click\nimport pytest\n\n\ndef test_c1_option_constructor_accepts_conflicts_with():\n    opt = click.Option([\"--bar\"], conflicts_with=[\"--foo\"])\n    assert opt.conflicts_with == [\"--foo\"]\n\n\ndef test_c2_command_parsing_raises_bad_option_usage(runner):\n    @click.command()\n    @click.option(\"--foo\", is_flag=True)\n    @click.option(\"--bar\", is_flag=True, conflicts_with=[\"--foo\"])\n    def cli(foo, bar):\n        pass\n\n    result = runner.invoke(cli, [\"--foo\", \"--bar\"])\n    assert result.exit_code != 0\n    assert isinstance(result.exception, click.BadOptionUsage)\n\n\ndef test_c3_bad_option_usage_contains_message(runner):\n    @click.command()\n    @click.option(\"--foo\", is_flag=True)\n    @click.option(\"--bar\", is_flag=True, conflicts_with=[\"--foo\"])\n    def cli(foo, bar):\n        pass\n\n    result = runner.invoke(cli, [\"--foo\", \"--bar\"])\n    assert result.exit_code != 0\n    msg = str(result.exception)\n    assert any(w in msg.lower() for w in [\"together\", \"cannot\", \"conflict\"])\n\n\ndef test_c4_parsing_succeeds_without_conflict(runner):\n    @click.command()\n    @click.option(\"--foo\", is_flag=True)\n    @click.option(\"--bar\", is_flag=True, conflicts_with=[\"--foo\"])\n    def cli(foo, bar):\n        pass\n\n    r1 = runner.invoke(cli, [\"--foo\"])\n    assert r1.exit_code == 0\n    r2 = runner.invoke(cli, [\"--bar\"])\n    assert r2.exit_code == 0\n    r3 = runner.invoke(cli, [])\n    assert r3.exit_code == 0\n\n\ndef test_c5_conflicts_with_resolves_declarations(runner):\n    @click.command()\n    @click.option(\"--foo\", \"-f\", \"foo_name\", is_flag=True)\n    @click.option(\"--bar\", is_flag=True, conflicts_with=[\"foo_name\"])\n    @click.option(\"--baz\", is_flag=True, conflicts_with=[\"-f\"])\n    @click.option(\"--qux\", is_flag=True, conflicts_with=[\"--foo\"])\n    def cli(foo_name, bar, baz, qux):\n        pass\n\n    assert runner.invoke(cli, [\"--foo\", \"--bar\"]).exit_code != 0\n    assert runner.invoke(cli, [\"-f\", \"--baz\"]).exit_code != 0\n    assert runner.invoke(cli, [\"--foo\", \"--qux\"]).exit_code != 0\n\n\nFailure output (with the implementation applied):\n_______________ test_c2_command_parsing_raises_bad_option_usage ________________\ntests/test_feature_option_conflicts_with.py:19: in test_c2_command_parsing_raises_bad_option_usage\n    assert isinstance(result.exception, click.BadOptionUsage)\nE   assert False\nE    +  where False = isinstance(NameError(\"name 'BadOptionUsage' is not defined\"), <class 'click.exceptions.BadOptionUsage'>)\nE    +    where NameError(\"name 'BadOptionUsage' is not defined\") = <Result NameError(\"name 'BadOptionUsage' is not defined\")>.exception\nE    +    and   <class 'click.exceptions.BadOptionUsage'> = click.BadOptionUsage\n\n__________________ test_c3_bad_option_usage_contains_message ___________________\ntests/test_feature_option_conflicts_with.py:32: in test_c3_bad_option_usage_contains_message\n    assert any(w in msg.lower() for w in [\"together\", \"cannot\", \"conflict\"])\nE   assert False\nE    +  where False = any(<generator object test_c3_bad_option_usage_contains_message.<locals>.<genexpr> at 0x<addr>>)\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..59abac1 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1224,6 +1224,18 @@ class Command:\n \n         return self._help_option\n \n+    def _resolve_conflict_decl(self, params: list[Parameter], decl: str) -> Option | None:\n+        normalized_decl = decl.lstrip(\"-\").replace(\"-\", \"_\").lower()\n+        for param in params:\n+            if isinstance(param, Option):\n+                if param.opts and decl in param.opts:\n+                    return param\n+                if param.secondary_opts and decl in param.secondary_opts:\n+                    return param\n+                if param.name and param.name.replace(\"-\", \"_\").lower() == normalized_decl:\n+                    return param\n+        return None\n+\n     def make_parser(self, ctx: Context) -> _OptionParser:\n         \"\"\"Creates the underlying option parser for this command.\"\"\"\n         parser = _OptionParser(ctx)\n@@ -1374,6 +1386,22 @@ class Command:\n         for param in iter_params_for_processing(param_order, self.get_params(ctx)):\n             _, args = param.handle_parse_result(ctx, opts, args)\n \n+        if not ctx.resilient_parsing:\n+            params = self.get_params(ctx)\n+            for param in params:\n+                if isinstance(param, Option) and param.conflicts_with:\n+                    param_source = ctx.get_parameter_source(param.name)\n+                    if param_source is not None and param_source != ParameterSource.DEFAULT:\n+                        for decl in param.conflicts_with:\n+                            conf_opt = self._resolve_conflict_decl(params, decl)\n+                            if conf_opt is not None:\n+                                conf_source = ctx.get_parameter_source(conf_opt.name)\n+                                if conf_source is not None and conf_source != ParameterSource.DEFAULT:\n+                                    opt_name = param.opts[0] if param.opts else f\"--{param.name}\"\n+                                    conf_name = conf_opt.opts[0] if conf_opt.opts else f\"--{conf_opt.name}\"\n+                                    msg = f\"{opt_name} cannot be used with {conf_name}.\"\n+                                    raise BadOptionUsage(opt_name, msg, ctx)\n+\n         # We now have all parameters' values into `ctx.params`, but the data may contain\n         # the `UNSET` sentinel.\n         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.\n@@ -2999,6 +3027,7 @@ class Option(Parameter):\n         show_choices: bool = True,\n         show_envvar: bool = False,\n         deprecated: bool | str = False,\n+        conflicts_with: cabc.Iterable[str] | None = None,\n         **attrs: t.Any,\n     ) -> None:\n         super().__init__(\n@@ -3009,6 +3038,7 @@ class Option(Parameter):\n             help=help,\n             **attrs,\n         )\n+        self.conflicts_with = list(conflicts_with) if conflicts_with is not None else []\n \n         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``\n         # and ``self.prompt_required`` so this must run first.\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C2\",\n    \"C3\"\n  ],\n  \"reason\": \"The implementation fails to import BadOptionUsage, causing a NameError during execution, which prevents the test from asserting the correct exception type (C2) and the error message (C3). The logic itself is present, but the implementation is broken due to missing imports.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2590,
+  "output_tokens": 93,
+  "thinking_tokens": 0,
+  "seconds": 0.98
+ }
+}

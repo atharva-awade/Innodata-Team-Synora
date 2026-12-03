@@ -1,0 +1,55 @@
+{
+ "request": {
+  "role": "review-custom-confirm-labels",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You are a maintainer of pallets/click. A task is proposed for a benchmark of realistic\nfeature work on the library at release 8.5.1. You see the task instruction exactly as\na developer receives it, the current source of the code it touches, and the reference\npatch that solves it. Judge it the way you would judge a feature request together\nwith its pull request. Be strict and concrete.\n\n- premise_true: everything the instruction says or implies about how the library\n  behaves TODAY matches the source shown. False if it asks for something that already\n  works, or if its story misdescribes current behaviour.\n- default_preserved: code that does not use the new interface behaves exactly as\n  before. False if previously accepted input is now rejected, default output\n  changes, or existing calls return something different.\n- design_sound: you would merge the reference patch: no leaked threads, processes or\n  global state, no swallowed errors, consistent with the library's conventions.\n- realism: 1 to 5, how likely real users of the library are to ask for this.\n\nIn `notes`, give the specific behaviour behind any false answer, in one or two\nsentences.\n",
+  "prompt": "Task instruction:\n# Allow custom confirmation labels in confirm()\n\nI am currently building a localized CLI tool, but I’ve run into a roadblock because the `confirm()` function forces English labels like \"Yes\" and \"No\" on the user. It is awkward to have a fully translated interface that suddenly defaults to English for basic confirmation prompts. I would like to be able to pass custom `yes_text` and `no_text` parameters to the function so I can match the language and terminology of my specific application.\n\n## What to build\n\nAdd optional yes_text and no_text parameters to click.confirm to customize confirmation prompt validation and default hints.\n\n## Interface\n\n- `click.confirm(text: str, default: bool | None = False, abort: bool = False, prompt_suffix: str = \": \", show_default: bool = True, err: bool = False, yes_text: str | None = None, no_text: str | None = None) -> bool`\n\n## Requirements\n\n1. When yes_text and no_text are not provided or set to None, click.confirm must accept standard English affirmative values ('y', 'yes') and negative values ('n', 'no') with exact backwards compatibility.\n2. When yes_text and no_text are provided as strings, click.confirm must validate user input against those custom strings case-insensitively.\n3. When show_default is True and custom yes_text and no_text are provided, click.confirm must format the prompt default hint using the provided yes_text and no_text values.\n4. When default is None and custom yes_text and no_text are provided, click.confirm must render the default hint preview combining yes_text and no_text.\n5. When default is True and custom yes_text and no_text are provided, click.confirm must capitalize the affirmative custom label in the default hint preview.\n6. When default is False and custom yes_text and no_text are provided, click.confirm must capitalize the negative custom label in the default hint preview.\n\n## Examples\n\nCustom Spanish confirmation prompt\n\n```python\nimport click; click.confirm('Continuar?', yes_text='s', no_text='n')\n```\n\n## Out of scope\n\n- Unchanged: Default confirmation behavior and prompt formatting without custom labels remain byte-for-byte identical.\n- Automatic translation of confirmation labels via gettext translation catalogues is out of scope.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n\n\nCurrent source of the code the patch touches:\n# src/click/termui.py, click.termui.confirm (lines 289-345)\ndef confirm(\n    text: str,\n    default: bool | None = False,\n    abort: bool = False,\n    prompt_suffix: str = \": \",\n    show_default: bool = True,\n    err: bool = False,\n) -> bool:\n    \"\"\"Prompts for confirmation (yes/no question).\n\n    If the user aborts the input by sending a interrupt signal this\n    function will catch it and raise a :exc:`Abort` exception.\n\n    :param text: the question to ask.\n    :param default: The default value to use when no input is given. If\n        ``None``, repeat until input is given.\n    :param abort: if this is set to `True` a negative answer aborts the\n                  exception by raising :exc:`Abort`.\n    :param prompt_suffix: a suffix that should be added to the prompt.\n    :param show_default: shows or hides the default value in the prompt.\n    :param err: if set to true the file defaults to ``stderr`` instead of\n                ``stdout``, the same as with echo.\n\n    .. versionchanged:: 8.3.1\n        A space is no longer appended to the prompt.\n\n    .. versionchanged:: 8.0\n        Repeat until input is given if ``default`` is ``None``.\n\n    .. versionadded:: 4.0\n        Added the ``err`` parameter.\n    \"\"\"\n    prompt = _build_prompt(\n        text,\n        prompt_suffix,\n        show_default,\n        \"y/n\" if default is None else (\"Y/n\" if default else \"y/N\"),\n    )\n\n    while True:\n        try:\n            value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n        except (KeyboardInterrupt, EOFError):\n            raise Abort() from None\n        if value in (\"y\", \"yes\"):\n            rv = True\n        elif value in (\"n\", \"no\"):\n            rv = False\n        elif default is not None and value == \"\":\n            rv = default\n        else:\n            echo(_(\"Error: invalid input\"), err=err)\n            continue\n        break\n    if abort and not rv:\n        raise Abort()\n    return rv\n\nReference patch:\ndiff --git a/src/click/termui.py b/src/click/termui.py\nindex 8fe0085..dc4fe72 100644\n--- a/src/click/termui.py\n+++ b/src/click/termui.py\n@@ -293,6 +293,8 @@ def confirm(\n     prompt_suffix: str = \": \",\n     show_default: bool = True,\n     err: bool = False,\n+    yes_text: str | None = None,\n+    no_text: str | None = None,\n ) -> bool:\n     \"\"\"Prompts for confirmation (yes/no question).\n \n@@ -308,6 +310,8 @@ def confirm(\n     :param show_default: shows or hides the default value in the prompt.\n     :param err: if set to true the file defaults to ``stderr`` instead of\n                 ``stdout``, the same as with echo.\n+    :param yes_text: custom affirmative text.\n+    :param no_text: custom negative text.\n \n     .. versionchanged:: 8.3.1\n         A space is no longer appended to the prompt.\n@@ -318,11 +322,23 @@ def confirm(\n     .. versionadded:: 4.0\n         Added the ``err`` parameter.\n     \"\"\"\n+    if yes_text is not None or no_text is not None:\n+        yt = (yes_text if yes_text is not None else \"y\").strip()\n+        nt = (no_text if no_text is not None else \"n\").strip()\n+        if default is None:\n+            default_str = f\"{yt}/{nt}\"\n+        elif default:\n+            default_str = f\"{yt.capitalize()}/{nt}\"\n+        else:\n+            default_str = f\"{yt}/{nt.capitalize()}\"\n+    else:\n+        default_str = \"y/n\" if default is None else (\"Y/n\" if default else \"y/N\")\n+\n     prompt = _build_prompt(\n         text,\n         prompt_suffix,\n         show_default,\n-        \"y/n\" if default is None else (\"Y/n\" if default else \"y/N\"),\n+        default_str,\n     )\n \n     while True:\n@@ -330,15 +346,26 @@ def confirm(\n             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()\n         except (KeyboardInterrupt, EOFError):\n             raise Abort() from None\n-        if value in (\"y\", \"yes\"):\n-            rv = True\n-        elif value in (\"n\", \"no\"):\n-            rv = False\n-        elif default is not None and value == \"\":\n-            rv = default\n+        if yes_text is not None or no_text is not None:\n+            if value == yt.lower():\n+                rv = True\n+            elif value == nt.lower():\n+                rv = False\n+            elif default is not None and value == \"\":\n+                rv = default\n+            else:\n+                echo(_(\"Error: invalid input\"), err=err)\n+                continue\n         else:\n-            echo(_(\"Error: invalid input\"), err=err)\n-            continue\n+            if value in (\"y\", \"yes\"):\n+                rv = True\n+            elif value in (\"n\", \"no\"):\n+                rv = False\n+            elif default is not None and value == \"\":\n+                rv = default\n+            else:\n+                echo(_(\"Error: invalid input\"), err=err)\n+                continue\n         break\n     if abort and not rv:\n         raise Abort()\n",
+  "temperature": 0.0,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "premise_true": {
+     "title": "Premise True",
+     "type": "boolean"
+    },
+    "default_preserved": {
+     "title": "Default Preserved",
+     "type": "boolean"
+    },
+    "design_sound": {
+     "title": "Design Sound",
+     "type": "boolean"
+    },
+    "realism": {
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Realism",
+     "type": "integer"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    }
+   },
+   "required": [
+    "premise_true",
+    "default_preserved",
+    "design_sound",
+    "realism"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"premise_true\": true,\n  \"default_preserved\": true,\n  \"design_sound\": true,\n  \"realism\": 4,\n  \"notes\": \"The feature correctly adds optional custom yes and no text parameters to click.confirm while fully preserving existing default behavior.\"\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2253,
+  "output_tokens": 68,
+  "thinking_tokens": 851,
+  "seconds": 2.92
+ }
+}

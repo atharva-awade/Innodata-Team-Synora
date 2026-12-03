@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-alphabetical-option-sorting",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable alphabetical option sorting in command help\n\nAdd a sort_options parameter to Command to optionally sort options alphabetically in help output.\n\nMotivation: When building large CLI applications with many options, users want to find flags more easily regardless of their declaration order. Providing a sort_options constructor flag allows opt-in alphabetical sorting of options in command help.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI application with a large number of flags, and it has become difficult for users to locate specific options because they are strictly tied to their declaration order. It would be much more intuitive if the help output could be organized alphabetically. Please add a `sort_options` parameter to the `Command` constructor so that I can opt into an automatically sorted display for my users.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 127,
+  "output_tokens": 79,
+  "thinking_tokens": 0,
+  "seconds": 1.62
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-custom-pager-argument",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Allow specifying a custom pager command in echo_via_pager and get_pager_file\n\nAdd a pager parameter to echo_via_pager and get_pager_file to allow programmatically overriding the pager command without modifying the PAGER environment variable.\n\nMotivation: Click currently only reads the PAGER environment variable or uses standard platform fallbacks, with no way to override the pager command per function call.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `echo_via_pager` to display content, but I find it difficult to control the output format because the library relies exclusively on the `PAGER` environment variable. This makes it impossible to specify a custom pager command for specific function calls without globally modifying the user's environment. I would like to be able to pass an optional `pager` parameter directly to these functions to override the default command.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 139,
+  "output_tokens": 86,
+  "thinking_tokens": 0,
+  "seconds": 0.53
+ }
+}

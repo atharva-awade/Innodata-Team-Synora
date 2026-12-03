@@ -1,0 +1,65 @@
+{
+ "axis": "context-defaults",
+ "slug": "callable-default-map",
+ "title": "Support callable default_map on Context for dynamic configuration loading",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "edit 1: search text matches 2 times (lines 326, 352); include more surrounding lines in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_callable_default_map.py::test_c1_init_accepts_callable",
+    "feature test already passes at base: tests/test_feature_callable_default_map.py::test_c2_defer_calling",
+    "feature test already passes at base: tests/test_feature_callable_default_map.py::test_c6_existing_static_mutable_mapping_and_parameter_defaults"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "traceability: These clauses have no test named after them: C6"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test already passes at base: tests/test_feature_callable_default_map.py::test_c1_context_init_accepts_callable",
+    "feature test already passes at base: tests/test_feature_callable_default_map.py::test_c2_context_defers_callable",
+    "feature test already passes at base: tests/test_feature_callable_default_map.py::test_c6_static_mutable_mapping_and_parameter_defaults"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_callable_default_map.py::test_c5_child_context_parent_callable_default_map (failed)",
+    "feature test already passes at base: tests/test_feature_callable_default_map.py::test_c6_static_mutable_mapping_and_callable_coexistence"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

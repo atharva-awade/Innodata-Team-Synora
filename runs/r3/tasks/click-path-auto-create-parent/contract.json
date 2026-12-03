@@ -1,0 +1,62 @@
+{
+  "slug": "path-auto-create-parent",
+  "title": "Add create_parent option to Path parameter type",
+  "axis": "value-conversion",
+  "summary": "Add a create_parent boolean parameter to click.Path to automatically create missing parent directories during conversion when writable is enabled.",
+  "motivation": "CLI developers frequently need to write files into nested directories that may not exist yet, currently requiring manual boilerplate code to create parent directories before or during command execution.",
+  "interface": [
+    "click.Path(exists: bool = False, file_okay: bool = True, dir_okay: bool = True, writable: bool = False, readable: bool = True, resolve_path: bool = False, allow_dash: bool = False, path_type: type[_PathT_co] | None = None, executable: bool = False, create_parent: bool = False) -> None"
+  ],
+  "clauses": [
+    {
+      "id": "C1",
+      "kind": "must",
+      "text": "click.Path must accept create_parent: bool = False as a parameter in its __init__ method."
+    },
+    {
+      "id": "C2",
+      "kind": "must",
+      "text": "When create_parent is True and writable is True, Path.convert must create any missing parent directories of the target path using os.makedirs before checking file system conditions."
+    },
+    {
+      "id": "C3",
+      "kind": "must_not",
+      "text": "When create_parent is True and writable is False, Path.convert must not create missing parent directories."
+    },
+    {
+      "id": "C4",
+      "kind": "must",
+      "text": "When create_parent is True and writable is True, if parent directory creation raises an OSError, Path.convert must fail and raise BadParameter."
+    },
+    {
+      "id": "C5",
+      "kind": "must_not",
+      "text": "When create_parent is False, Path.convert must not create any missing parent directories."
+    },
+    {
+      "id": "C6",
+      "kind": "must_not",
+      "text": "Path.to_info_dict must not include create_parent or modify existing keys in its returned dictionary."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Using create_parent with Path parameter",
+      "language": "python",
+      "code": "import click\n@click.command()\n@click.option('--output', type=click.Path(writable=True, create_parent=True))\ndef cli(output):\n    click.echo(output)"
+    },
+    {
+      "title": "Command line usage with nested missing directory",
+      "language": "console",
+      "code": "$ python cli.py --output nested/dir/file.txt\nnested/dir/file.txt"
+    }
+  ],
+  "non_goals": [
+    "Unchanged: to_info_dict() output keys and structure remain identical across all existing types.",
+    "Automatic parent creation when writable is False is out of scope.",
+    "Modifying File parameter type behavior is out of scope."
+  ],
+  "touched_symbols": [
+    "Path"
+  ]
+}

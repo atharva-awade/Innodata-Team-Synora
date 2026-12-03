@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-dynamic-envvar-name-hook",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Dynamic environment variable name resolution via parameter hook\n\nAdd an envvar_resolver parameter hook to dynamically determine environment variable names during parameter value resolution.\n\nMotivation: Click currently supports static explicit envvar strings and global auto_envvar_prefix rules, but lacks a per-parameter custom naming resolver hook to implement dynamic naming conventions across large codebases.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently working with a large codebase that requires complex, dynamic environment variable naming conventions that don't fit into the existing static prefix or explicit string patterns. It is currently awkward to manage these naming requirements because I have to manually override parameter resolution logic outside of the standard configuration flow. I would like to see an `envvar_resolver` hook added to parameters, which would allow me to define a custom function to determine the environment variable name at runtime.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 126,
+  "output_tokens": 92,
+  "thinking_tokens": 0,
+  "seconds": 0.64
+ }
+}

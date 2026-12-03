@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_uuid_allow_hex.py::test_c1_uuid_parameter_type_init_allow_hex",
+ "tests/test_feature_uuid_allow_hex.py::test_c2_uuid_parameter_type_convert_allow_hex_false",
+ "tests/test_feature_uuid_allow_hex.py::test_c3_uuid_parameter_type_convert_allow_hex_true_hex",
+ "tests/test_feature_uuid_allow_hex.py::test_c4_uuid_parameter_type_convert_allow_hex_true_standard",
+ "tests/test_feature_uuid_allow_hex.py::test_c5_uuid_parameter_type_convert_allow_hex_true_invalid"
+]
