@@ -36,7 +36,7 @@ class SuiteOutcome(BaseModel):
     seed: int | None
     outcomes: dict[str, str]
     collection_errors: dict[str, str] = Field(default_factory=dict)
-    log_tail: str = ""
+    log: str = ""
 
 
 class ExecutionVerdict(BaseModel):
@@ -107,7 +107,7 @@ def run_once(
             seed=seed,
             outcomes=report["outcomes"],
             collection_errors=report.get("collection_errors", {}),
-            log_tail=log[-4000:],
+            log=log,
         )
 
 

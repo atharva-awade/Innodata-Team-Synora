@@ -58,7 +58,7 @@ def image_tag(target: Target) -> str:
 
 def build_environment_image(target: Target) -> str:
     """Build the environment image for `target` and return its tag."""
-    context = CACHE / "images" / target.slug
+    context = CACHE / "images" / f"{target.slug}-{target.short_commit}"
     if context.exists():
         shutil.rmtree(context)
     context.mkdir(parents=True)

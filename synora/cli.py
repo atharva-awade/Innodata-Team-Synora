@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
 import typer
 from rich.console import Console
@@ -47,6 +48,20 @@ def baseline() -> None:
     )
 
 
+@app.command(name="map")
+def map_repo(coverage: bool = True) -> None:
+    """Map symbols, extension seams and per-test coverage at the base commit."""
+    from synora.cartography import map_repository
+
+    carto = map_repository(CLICK, with_coverage=coverage)
+    console.print(
+        f"{len(carto.modules)} modules, {len(carto.symbols)} symbols, "
+        f"{len(carto.seams)} seams, {carto.covered_tests} test contexts"
+    )
+    for seam in carto.seams:
+        console.print(f"  [{seam.kind}] {seam.name}: {seam.detail[:90]}")
+
+
 @app.command()
 def package(bundle: Path, out: Path = TASKS) -> None:
     """Write a task bundle (JSON) as a Harbor task package."""
@@ -83,6 +98,55 @@ def selfcheck() -> None:
     if result.lint_findings:
         console.print_json(data=result.lint_findings)
     raise typer.Exit(code=0 if result.ok else 1)
+
+
+@app.command()
+def forge(
+    run_id: Annotated[str, typer.Option(help="Folder name under runs/ for this run.")],
+    replay: Annotated[
+        bool, typer.Option(help="Answer every model call from the cassette.")
+    ] = False,
+    axis: Annotated[list[str] | None, typer.Option(help="Axes to cover (default: all).")] = None,
+    per_axis: Annotated[int, typer.Option(help="Candidates to build per axis.")] = 1,
+    workers: Annotated[int, typer.Option(help="Candidates built in parallel.")] = 3,
+    harbor: Annotated[bool, typer.Option(help="Lint and run nop/oracle on accepted tasks.")] = True,
+) -> None:
+    """Generate feature tasks: ideate, author, gate, repair, package and validate."""
+    from synora.forge import Factory
+    from synora.harbor.packager import write_task
+    from synora.harbor.validate import validate_task
+
+    factory = Factory(run_id, "replay" if replay else "live")
+    console.print(f"models: {factory.manifest.models}")
+    console.print(f"upstream main: {factory.manifest.upstream_commit[:12]}")
+    results = factory.run(axis or None, per_axis=per_axis, workers=workers)
+
+    table = Table(title=f"run {run_id}")
+    for column in ("axis", "task", "status", "rounds", "F2P", "harbor"):
+        table.add_column(column)
+    staged = factory.run_dir / "tasks"
+    for result in results:
+        verdict = ""
+        if result.status == "accepted" and result.bundle is not None:
+            task_dir = write_task(result.bundle, CLICK, staged)
+            if harbor:
+                check = validate_task(task_dir, ledger=factory.ledger)
+                verdict = "ok" if check.ok else "failed"
+        table.add_row(
+            result.axis,
+            result.slug,
+            result.status if result.status == "accepted" else f"rejected: {result.reason[:60]}",
+            str(len(result.rounds)),
+            str(len(result.bundle.fail_to_pass)) if result.bundle else "",
+            verdict,
+        )
+    console.print(table)
+    usage = factory.client.usage
+    console.print(
+        f"model calls: {usage.calls} live, {usage.cached} from cassette; "
+        f"tokens in {usage.input_tokens}, out {usage.output_tokens}, "
+        f"thinking {usage.thinking_tokens}"
+    )
 
 
 if __name__ == "__main__":

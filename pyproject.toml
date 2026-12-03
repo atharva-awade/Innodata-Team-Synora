@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-models = ["google-genai>=1.0,<3"]
+models = ["google-genai>=3.7,<4"]
 
 [project.scripts]
 synora = "synora.cli:app"

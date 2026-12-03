@@ -17,6 +17,8 @@ class Target:
     python_image: str
     build_requirements: tuple[str, ...]
     test_requirements: tuple[str, ...]
+    package: str
+    axes: tuple[tuple[str, str, tuple[str, ...]], ...]
 
     @property
     def slug(self) -> str:
@@ -46,5 +48,20 @@ CLICK = Target(
         "iniconfig==2.3.0",
         "packaging==26.0",
         "pygments==2.20.0",
+    ),
+    package="click",
+    axes=(
+        ("parsing-rules", "How arguments and options are parsed and related", ("parser", "core")),
+        ("value-conversion", "How raw strings become typed values", ("types",)),
+        ("help-output", "What help screens and usage lines show", ("formatting", "core")),
+        ("context-defaults", "Where defaults, env vars and context state come from", ("core",)),
+        ("shell-completion", "Completion candidates for each shell", ("shell_completion",)),
+        ("testing-utilities", "What CliRunner and its results offer", ("testing",)),
+        ("terminal-ui", "Prompts, progress bars, styling and pagers", ("termui", "_termui_impl")),
+        (
+            "errors-and-exit",
+            "How failures are reported and exit codes chosen",
+            ("exceptions", "core"),
+        ),
     ),
 )

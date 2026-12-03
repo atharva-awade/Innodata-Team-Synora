@@ -24,6 +24,12 @@ class Clause(BaseModel):
         return value
 
 
+class Example(BaseModel):
+    title: str
+    language: Literal["python", "console"] = "python"
+    code: str
+
+
 class Contract(BaseModel):
     """The single source of truth a task is generated from."""
 
@@ -31,9 +37,12 @@ class Contract(BaseModel):
     title: str
     axis: str
     summary: str
+    motivation: str = ""
     interface: list[str] = Field(default_factory=list)
     clauses: list[Clause]
-    examples: list[str] = Field(default_factory=list)
+    examples: list[Example] = Field(default_factory=list)
+    non_goals: list[str] = Field(default_factory=list)
+    touched_symbols: list[str] = Field(default_factory=list)
 
     @field_validator("slug")
     @classmethod
