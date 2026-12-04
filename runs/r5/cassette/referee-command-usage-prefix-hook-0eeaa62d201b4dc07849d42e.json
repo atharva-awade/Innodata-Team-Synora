@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-command-usage-prefix-hook",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"command-usage-prefix-hook\",\n \"title\": \"Custom usage prefix and formatting hook on Command\",\n \"axis\": \"help-output\",\n \"summary\": \"Add a usage_prefix constructor parameter and format_usage handling on Command to allow custom usage prefixes.\",\n \"motivation\": \"Click currently hardcodes the Usage: prefix and layout in Command.format_usage and HelpFormatter.write_usage without a per-command override knob.\",\n \"interface\": [\n  \"Command.__init__(self, name: str | None = None, ..., usage_prefix: str | None = None)\",\n  \"Command.format_usage(self, ctx: Context, formatter: HelpFormatter) -> None\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Command.__init__ must accept a usage_prefix parameter of type str | None defaulting to None, storing it on the command instance.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"Command.format_usage must invoke HelpFormatter.write_usage passing self.usage_prefix as the prefix argument when self.usage_prefix is provided and non-empty.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When usage_prefix is configured on a Command, Command.get_usage() and help output generated via Command.get_help() must display the custom prefix instead of the default Usage: prefix.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When usage_prefix is None or an empty string, Command.format_usage must fall back to the default Usage: prefix without modification.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When a subcommand with a custom usage_prefix is invoked within a Group, Context.get_usage() must preserve parent context command paths while applying the subcommand's custom usage prefix to its own usage line.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must\",\n   \"text\": \"When a command with usage_prefix is used alongside no_args_is_help=True, NoArgsIsHelpError help output must correctly incorporate the custom usage prefix.\"\n  },\n  {\n   \"id\": \"C7\",\n   \"kind\": \"must\",\n   \"text\": \"If usage_prefix is set to a non-string, non-none value, Command.format_usage must raise a TypeError with the exact message usage_prefix must be a string or None.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Custom usage prefix on a command\",\n   \"language\": \"python\",\n   \"code\": \"cmd = click.Command('foo', usage_prefix='CustomUsage:', callback=lambda: None)\"\n  }\n ],\n \"non_goals\": [\n  \"Changing the default Usage: prefix globally across all commands without configuration\",\n  \"Adding support for formatting hooks outside of Command.format_usage\"\n ]\n}\n\nTest module:\nimport pytest\n\ndef test_c1_init_usage_prefix():\n    import click\n    cmd = click.Command(\"foo\", usage_prefix=\"Custom:\")\n    assert cmd.usage_prefix == \"Custom:\"\n    cmd_default = click.Command(\"foo\")\n    assert cmd_default.usage_prefix is None\n\ndef test_c2_format_usage_invocation():\n    import click\n    from unittest import mock\n    cmd = click.Command(\"foo\", usage_prefix=\"MyUsage:\")\n    ctx = click.Context(cmd)\n    formatter = click.HelpFormatter()\n    with mock.patch.object(formatter, \"write_usage\") as mock_write:\n        cmd.format_usage(ctx, formatter)\n        mock_write.assert_called_once_with(mock.ANY, prefix=\"MyUsage:\")\n\ndef test_c3_get_usage_and_help(runner):\n    import click\n    cmd = click.Command(\"foo\", usage_prefix=\"CustomUsage:\")\n    ctx = click.Context(cmd)\n    usage = cmd.get_usage(ctx)\n    assert \"CustomUsage:\" in usage\n    assert \"Usage:\" not in usage\n\n    help_text = cmd.get_help(ctx)\n    assert \"CustomUsage:\" in help_text\n    assert \"Usage:\" not in help_text\n\ndef test_c4_fallback_none_empty(runner):\n    import click\n    cmd1 = click.Command(\"foo\", usage_prefix=None)\n    cmd2 = click.Command(\"bar\", usage_prefix=\"\")\n    ctx1 = click.Context(cmd1)\n    ctx2 = click.Context(cmd2)\n    assert \"Usage:\" in cmd1.get_usage(ctx1)\n    assert \"Usage:\" in cmd2.get_usage(ctx2)\n\ndef test_c5_group_subcommand_usage(runner):\n    import click\n    @click.group()\n    def cli():\n        pass\n\n    @cli.command(usage_prefix=\"SubUsage:\")\n    @click.pass_context\n    def sub_cmd(ctx):\n        click.echo(ctx.get_usage())\n\n    result = runner.invoke(cli, [\"sub-cmd\"])\n    assert not result.exception\n    assert \"cli sub-cmd\" in result.output\n    assert \"SubUsage:\" in result.output\n    assert \"Usage:\" not in result.output\n\ndef test_c6_no_args_is_help_usage(runner):\n    import click\n    @click.command(no_args_is_help=True, usage_prefix=\"CustomNoArgs:\")\n    def cli():\n        pass\n\n    result = runner.invoke(cli, [])\n    assert result.exit_code != 0\n    assert \"CustomNoArgs:\" in result.output\n    assert \"Usage:\" not in result.output\n\ndef test_c7_type_error_non_string():\n    import click\n    cmd = click.Command(\"foo\", usage_prefix=123)\n    ctx = click.Context(cmd)\n    formatter = click.HelpFormatter()\n    with pytest.raises(TypeError) as exc_info:\n        cmd.format_usage(ctx, formatter)\n    assert str(exc_info.value) == \"usage_prefix must be a string or None\"\n\n\nFailure output (with the implementation applied):\n_______________________ test_c2_format_usage_invocation ________________________\ntests/test_feature_command_usage_prefix_hook.py:18: in test_c2_format_usage_invocation\n    mock_write.assert_called_once_with(mock.ANY, prefix=\"MyUsage:\")\n/usr/local/lib/python3.12/unittest/mock.py:961: in assert_called_once_with\n    return self.assert_called_with(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.12/unittest/mock.py:949: in assert_called_with\n    raise AssertionError(_error_message()) from cause\nE   AssertionError: expected call not found.\nE   Expected: write_usage(<ANY>, prefix='MyUsage:')\nE     Actual: write_usage('', '[OPTIONS]', prefix='MyUsage:')\n\n__________________________ test_c3_get_usage_and_help __________________________\ntests/test_feature_command_usage_prefix_hook.py:26: in test_c3_get_usage_and_help\n    assert \"Usage:\" not in usage\nE   AssertionError: assert 'Usage:' not in 'CustomUsage: [OPTIONS]'\nE     \nE     'Usage:' is contained here:\nE       CustomUsage: [OPTIONS]\nE     ?       ++++++\n\n________________________ test_c5_group_subcommand_usage ________________________\ntests/test_feature_command_usage_prefix_hook.py:53: in test_c5_group_subcommand_usage\n    assert not result.exception\nE   assert not SystemExit(2)\nE    +  where SystemExit(2) = <Result SystemExit(2)>.exception\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..36c369b 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1032,6 +1032,7 @@ class Command:\n     no_args_is_help: bool\n     hidden: bool\n     deprecated: bool | str\n+    usage_prefix: str | None\n \n     def __init__(\n         self,\n@@ -1047,6 +1048,7 @@ class Command:\n         no_args_is_help: bool = False,\n         hidden: bool = False,\n         deprecated: bool | str = False,\n+        usage_prefix: str | None = None,\n     ) -> None:\n         #: the name the command thinks it has.  Upon registering a command\n         #: on a :class:`Group` the group will default the command name\n@@ -1076,6 +1078,7 @@ class Command:\n         self.no_args_is_help = no_args_is_help\n         self.hidden = hidden\n         self.deprecated = deprecated\n+        self.usage_prefix = usage_prefix\n \n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         return {\n@@ -1161,8 +1164,12 @@ class Command:\n \n         This is a low-level method called by :meth:`get_usage`.\n         \"\"\"\n+        if self.usage_prefix is not None and not isinstance(self.usage_prefix, str):\n+            raise TypeError(\"usage_prefix must be a string or None\")\n+\n         pieces = self.collect_usage_pieces(ctx)\n-        formatter.write_usage(ctx.command_path, \" \".join(pieces))\n+        prefix = self.usage_prefix if self.usage_prefix else None\n+        formatter.write_usage(ctx.command_path, \" \".join(pieces), prefix=prefix)\n \n     def collect_usage_pieces(self, ctx: Context) -> list[str]:\n         \"\"\"Returns all the pieces that go into the usage line and returns\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"tests\",\n  \"clauses\": [\n    \"C2\",\n    \"C3\"\n  ],\n  \"reason\": \"The test for C2 expects the implementation to pass the prefix as a keyword argument, but the implementation uses the signature defined by the existing HelpFormatter.write_usage method which expects positional arguments. Furthermore, the test for C3 asserts that the string 'Usage:' should not be present in the output, but 'Usage:' is a common substring that might appear in the command path or other parts of the help output, making the assertion overly restrictive and brittle.\",\n  \"clause_fix\": \"N/A\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2548,
+  "output_tokens": 143,
+  "thinking_tokens": 0,
+  "seconds": 13.7
+ }
+}

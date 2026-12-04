@@ -2005,20 +2005,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2032,14 +2047,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2540,7 +2564,7 @@
    "clauses": 5,
    "feature_tests": 5,
    "guard_tests": 2,
-   "regression_tests": 2410,
+   "regression_tests": 2434,
    "repair_rounds": 4,
    "patch_files": 1,
    "patch_lines_added": 28,
@@ -2613,7 +2637,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
      "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
     ],
-    "seconds": 0.62,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2635,7 +2659,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
      "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
     ],
-    "seconds": 0.63,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2657,7 +2681,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
      "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
     ],
-    "seconds": 0.55,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2678,7 +2702,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.74,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2697,7 +2721,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.63,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2716,7 +2740,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.58,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2735,7 +2759,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.55,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2753,7 +2777,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.58,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2771,7 +2795,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.56,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2789,7 +2813,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.61,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2807,7 +2831,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.56,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -2826,7 +2850,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.56,
+    "seconds": 0.66,
     "triage": "",
     "aligned": null
    },
@@ -2842,7 +2866,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.56,
+    "seconds": 0.72,
     "triage": "equivalent",
     "aligned": null
    },
@@ -2860,7 +2884,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.58,
+    "seconds": 0.64,
     "triage": "",
     "aligned": null
    },
@@ -2878,7 +2902,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.56,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -2896,7 +2920,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.63,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -2914,7 +2938,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.58,
+    "seconds": 0.7,
     "triage": "",
     "aligned": null
    },
@@ -2932,7 +2956,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.56,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -2950,7 +2974,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.55,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -2966,7 +2990,7 @@
     "status": "survived",
     "how": "Instantiate a click.Argument with an envvar_resolver parameter and provide a corresponding environment variable, then invoke command execution. The argument should successfully resolve its value via the resolver.",
     "killed_by": [],
-    "seconds": 0.56,
+    "seconds": 0.67,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2987,7 +3011,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.55,
+    "seconds": 0.62,
     "triage": "",
     "aligned": true
    },
@@ -3005,7 +3029,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.55,
+    "seconds": 0.64,
     "triage": "",
     "aligned": false
    },
@@ -3023,7 +3047,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.55,
+    "seconds": 0.64,
     "triage": "",
     "aligned": true
    },
@@ -3041,7 +3065,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.72,
+    "seconds": 0.62,
     "triage": "",
     "aligned": true
    },
@@ -3059,7 +3083,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.69,
+    "seconds": 0.62,
     "triage": "",
     "aligned": false
    }

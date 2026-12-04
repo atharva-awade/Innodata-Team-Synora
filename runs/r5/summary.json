@@ -1,0 +1,47 @@
+{
+  "accepted": [],
+  "rejected": {
+    "argument-accept-unknown-options": "the reference patch adds only 18 lines of library code; this run wants at least 20",
+    "param-type-transform-callback": "did not pass the execution and traceability gates within the repair budget",
+    "command-usage-prefix-hook": "did not pass the execution and traceability gates within the repair budget",
+    "envvar-fallback-chain": "the reference patch adds only 12 lines of library code; this run wants at least 20",
+    "command-completion-variable": "did not pass the execution and traceability gates within the repair budget",
+    "invocation-middleware-hooks": "the reference patch adds only 11 lines of library code; this run wants at least 20",
+    "custom-progressbar-renderer": "the reference patch adds only 18 lines of library code; this run wants at least 20",
+    "structured-json-error-output": "did not pass the execution and traceability gates within the repair budget"
+  },
+  "usage": {
+    "calls": 48,
+    "cached": 39,
+    "input_tokens": 1135651,
+    "output_tokens": 61341,
+    "thinking_tokens": 437845,
+    "by_role": {
+      "implement-param-type-transform-callback": 5,
+      "referee-param-type-transform-callback": 2,
+      "tests-argument-accept-unknown-options": 1,
+      "referee-envvar-fallback-chain": 1,
+      "implement-envvar-fallback-chain": 1,
+      "implement-argument-accept-unknown-options": 2,
+      "referee-argument-accept-unknown-options": 1,
+      "tests-command-completion-variable": 1,
+      "referee-command-completion-variable": 2,
+      "contract-invocation-middleware-hooks": 1,
+      "background-invocation-middleware-hooks": 1,
+      "implement-command-completion-variable": 4,
+      "tests-invocation-middleware-hooks": 1,
+      "implement-invocation-middleware-hooks": 2,
+      "referee-invocation-middleware-hooks": 1,
+      "contract-custom-progressbar-renderer": 1,
+      "background-custom-progressbar-renderer": 1,
+      "tests-custom-progressbar-renderer": 1,
+      "contract-structured-json-error-output": 1,
+      "background-structured-json-error-output": 1,
+      "implement-custom-progressbar-renderer": 2,
+      "tests-structured-json-error-output": 3,
+      "referee-custom-progressbar-renderer": 1,
+      "implement-structured-json-error-output": 6,
+      "referee-structured-json-error-output": 5
+    }
+  }
+}

@@ -2016,20 +2016,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2043,14 +2058,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2592,7 +2616,7 @@
     "status": "survived",
     "how": "Instantiate ProgressBar omitting the show_rate parameter and verify that show_rate defaults to False and the rate is not displayed.",
     "killed_by": [],
-    "seconds": 0.6,
+    "seconds": 0.62,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2616,7 +2640,7 @@
      "tests/test_guard_progressbar_show_rate.py::test_guard_progressbar_eta_and_percent",
      "tests/test_guard_progressbar_show_rate.py::test_guard_progressbar_item_show_func"
     ],
-    "seconds": 0.62,
+    "seconds": 0.66,
     "triage": "",
     "aligned": null
    },
@@ -2637,7 +2661,7 @@
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section",
      "tests/test_feature_progressbar_show_rate.py::test_c5_progressbar_format_rate_method"
     ],
-    "seconds": 0.59,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -2657,7 +2681,7 @@
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section",
      "tests/test_feature_progressbar_show_rate.py::test_c5_progressbar_format_rate_method"
     ],
-    "seconds": 0.61,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -2675,7 +2699,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_show_rate.py::test_c5_progressbar_format_rate_method"
     ],
-    "seconds": 0.63,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -2691,7 +2715,7 @@
     "status": "survived",
     "how": "Invoke format_rate() after some elapsed time and verify the rate calculation subtracts start time from current time, not adds.",
     "killed_by": [],
-    "seconds": 0.59,
+    "seconds": 0.62,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2711,7 +2735,7 @@
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section",
      "tests/test_feature_progressbar_show_rate.py::test_c5_progressbar_format_rate_method"
     ],
-    "seconds": 0.65,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2727,7 +2751,7 @@
     "status": "survived",
     "how": "Invoke format_rate() after progress and verify the rate is computed by dividing completed steps by elapsed time, not multiplying.",
     "killed_by": [],
-    "seconds": 0.61,
+    "seconds": 0.64,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2743,7 +2767,7 @@
     "status": "survived",
     "how": "Verify format_rate() handles zero or negative elapsed time correctly by checking the condition on elapsed time.",
     "killed_by": [],
-    "seconds": 0.59,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2759,7 +2783,7 @@
     "status": "survived",
     "how": "Check the fallback rate returned by format_rate() when elapsed time is zero, verifying it is 0 rather than 1.",
     "killed_by": [],
-    "seconds": 0.59,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2775,7 +2799,7 @@
     "status": "survived",
     "how": "Check the fallback rate float returned by format_rate() when elapsed time is zero, verifying it is 0.0 rather than 1.0.",
     "killed_by": [],
-    "seconds": 0.6,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2791,7 +2815,7 @@
     "status": "survived",
     "how": "Call format_rate() when elapsed time is zero and verify it does not raise a division by zero error due to incorrect comparison.",
     "killed_by": [],
-    "seconds": 0.64,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2811,7 +2835,7 @@
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section",
      "tests/test_feature_progressbar_show_rate.py::test_c5_progressbar_format_rate_method"
     ],
-    "seconds": 0.76,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2830,7 +2854,7 @@
      "tests/test_feature_progressbar_show_rate.py::test_c2_progressbar_compute_and_format_rate",
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section"
     ],
-    "seconds": 0.68,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2848,7 +2872,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section"
     ],
-    "seconds": 0.68,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2866,7 +2890,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section"
     ],
-    "seconds": 0.6,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2884,7 +2908,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section"
     ],
-    "seconds": 0.59,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2902,7 +2926,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section"
     ],
-    "seconds": 0.65,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -2918,7 +2942,7 @@
     "status": "survived",
     "how": "Call click.progressbar omitting the show_rate parameter and verify that the progress bar output does not include any rate display.",
     "killed_by": [],
-    "seconds": 0.63,
+    "seconds": 0.5,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2943,7 +2967,7 @@
      "tests/test_guard_progressbar_show_rate.py::test_guard_progressbar_eta_and_percent",
      "tests/test_guard_progressbar_show_rate.py::test_guard_progressbar_item_show_func"
     ],
-    "seconds": 0.71,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    },
@@ -2959,7 +2983,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.67,
+    "seconds": 0.51,
     "triage": "",
     "aligned": false
    },
@@ -2977,7 +3001,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_show_rate.py::test_c3_show_rate_rendered_in_info_section"
     ],
-    "seconds": 0.76,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    },
@@ -2993,7 +3017,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.65,
+    "seconds": 0.52,
     "triage": "",
     "aligned": false
    },
@@ -3011,7 +3035,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_show_rate.py::test_c5_progressbar_format_rate_method"
     ],
-    "seconds": 0.66,
+    "seconds": 0.6,
     "triage": "",
     "aligned": true
    }

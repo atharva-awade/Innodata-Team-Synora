@@ -1988,20 +1988,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2015,14 +2030,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2523,7 +2547,7 @@
    "clauses": 5,
    "feature_tests": 5,
    "guard_tests": 3,
-   "regression_tests": 2410,
+   "regression_tests": 2434,
    "repair_rounds": 2,
    "patch_files": 2,
    "patch_lines_added": 18,
@@ -2588,7 +2612,7 @@
     "killed_by": [
      "tests/test_feature_uuid_allow_hex.py::test_c1_uuid_parameter_type_init_allow_hex"
     ],
-    "seconds": 0.63,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2613,7 +2637,7 @@
      "tests/test_guard_uuid_allow_hex.py::test_guard_uuid_option_hyphenated",
      "tests/test_guard_uuid_allow_hex.py::test_guard_uuid_option_invalid"
     ],
-    "seconds": 0.62,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -2632,7 +2656,7 @@
      "tests/test_feature_uuid_allow_hex.py::test_c2_uuid_parameter_type_convert_allow_hex_false",
      "tests/test_feature_uuid_allow_hex.py::test_c3_uuid_parameter_type_convert_allow_hex_true_hex"
     ],
-    "seconds": 0.57,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -2650,7 +2674,7 @@
     "killed_by": [
      "tests/test_feature_uuid_allow_hex.py::test_c2_uuid_parameter_type_convert_allow_hex_false"
     ],
-    "seconds": 0.56,
+    "seconds": 0.55,
     "triage": "",
     "aligned": null
    },
@@ -2668,7 +2692,7 @@
     "killed_by": [
      "tests/test_feature_uuid_allow_hex.py::test_c2_uuid_parameter_type_convert_allow_hex_false"
     ],
-    "seconds": 0.6,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2686,7 +2710,7 @@
     "killed_by": [
      "tests/test_feature_uuid_allow_hex.py::test_c2_uuid_parameter_type_convert_allow_hex_false"
     ],
-    "seconds": 0.72,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2702,7 +2726,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.58,
+    "seconds": 0.51,
     "triage": "equivalent",
     "aligned": null
    },
@@ -2718,7 +2742,7 @@
     "status": "survived",
     "how": "Pass a 32-character hexadecimal string without hyphens to convert when allow_hex is False, and expect validation to fail with the message \"{value!r} is not a valid UUID.\"",
     "killed_by": [],
-    "seconds": 0.57,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2736,7 +2760,7 @@
     "killed_by": [
      "tests/test_feature_uuid_allow_hex.py::test_c2_uuid_parameter_type_convert_allow_hex_false"
     ],
-    "seconds": 0.56,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2759,7 +2783,7 @@
      "tests/test_guard_uuid_allow_hex.py::test_guard_uuid_option_hyphenated",
      "tests/test_guard_uuid_allow_hex.py::test_guard_uuid_option_invalid"
     ],
-    "seconds": 0.63,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2777,7 +2801,7 @@
     "killed_by": [
      "tests/test_feature_uuid_allow_hex.py::test_c1_uuid_parameter_type_init_allow_hex"
     ],
-    "seconds": 0.66,
+    "seconds": 0.57,
     "triage": "",
     "aligned": true
    },
@@ -2793,7 +2817,7 @@
     "status": "killed",
     "how": "crashed",
     "killed_by": [],
-    "seconds": 0.57,
+    "seconds": 0.47,
     "triage": "",
     "aligned": false
    },
@@ -2809,7 +2833,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.59,
+    "seconds": 0.53,
     "triage": "",
     "aligned": false
    },
@@ -2825,7 +2849,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.59,
+    "seconds": 0.52,
     "triage": "",
     "aligned": false
    },
@@ -2844,7 +2868,7 @@
      "tests/test_feature_uuid_allow_hex.py::test_c5_uuid_parameter_type_convert_allow_hex_true_invalid",
      "tests/test_guard_uuid_allow_hex.py::test_guard_uuid_option_invalid"
     ],
-    "seconds": 0.57,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    }

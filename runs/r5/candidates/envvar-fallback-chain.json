@@ -1,0 +1,44 @@
+{
+ "axis": "context-defaults",
+ "slug": "envvar-fallback-chain",
+ "title": "Hierarchical environment variable fallback search across parent contexts",
+ "status": "rejected",
+ "reason": "the reference patch adds only 12 lines of library code; this run wants at least 20",
+ "gate": "scope",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5, C6, C7",
+    "no feature tests were collected with the patch applied"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_envvar_fallback_chain.py::test_c1_resolve_envvar_value_parent_auto_envvar_prefix (failed)",
+    "feature test does not pass with the patch: tests/test_feature_envvar_fallback_chain.py::test_c2_closest_ancestor_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_envvar_fallback_chain.py::test_c3_allow_from_autoenv_false (failed)",
+    "feature test does not pass with the patch: tests/test_feature_envvar_fallback_chain.py::test_c4_explicit_envvar_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_envvar_fallback_chain.py::test_c5_multiple_true_splitting (failed)",
+    "feature test does not pass with the patch: tests/test_feature_envvar_fallback_chain.py::test_c6_empty_string_unset_traversal (failed)",
+    "feature test does not pass with the patch: tests/test_feature_envvar_fallback_chain.py::test_c7_type_conversion_failure_bad_parameter (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [],
+   "actions": []
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

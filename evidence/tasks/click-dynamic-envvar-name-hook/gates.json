@@ -1,0 +1,593 @@
+{
+ "axis": "context-defaults",
+ "slug": "dynamic-envvar-name-hook",
+ "title": "Dynamic environment variable name resolution via parameter hook",
+ "status": "accepted",
+ "reason": "",
+ "gate": "",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "strength: 1 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_none_or_empty_fallback (failed)",
+    "feature test does not pass with the patch: tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_not_provided_or_none (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "traceability: These tests do not start with a clause id (test_cN_...): test_feature_argument_and_option_envvar_resolver_interface"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [],
+   "actions": [
+    "accepted"
+   ]
+  }
+ ],
+ "trace": {
+  "clause_tests": {
+   "C1": [
+    "test_c1_envvar_resolver_invocation"
+   ],
+   "C2": [
+    "test_c2_envvar_resolver_string_resolution"
+   ],
+   "C3": [
+    "test_c3_envvar_resolver_sequence_resolution"
+   ],
+   "C4": [
+    "test_c4_envvar_resolver_fallback"
+   ],
+   "C5": [
+    "test_c5_envvar_resolver_absent_or_none"
+   ]
+  },
+  "untested": [],
+  "untagged": [],
+  "unknown": {},
+  "ungrounded_names": {},
+  "ungrounded_literals": {}
+ },
+ "strength": {
+  "coverage": {
+   "executable": 21,
+   "covered": 18,
+   "missed": {
+    "src/click/core.py": [
+     2741,
+     2742,
+     3760
+    ]
+   }
+  },
+  "variants": [
+   {
+    "id": "m001",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2385,
+    "operator": "statement-deleted",
+    "original": "self.envvar_resolver = envvar_resolver",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c1_envvar_resolver_invocation",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
+     "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m002",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2730,
+    "operator": "condition-negated",
+    "original": "self.envvar_resolver is not None",
+    "mutated": "(not self.envvar_resolver is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c1_envvar_resolver_invocation",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
+     "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m003",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2730,
+    "operator": "relational",
+    "original": "self.envvar_resolver is not None",
+    "mutated": "(self.envvar_resolver is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c1_envvar_resolver_invocation",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
+     "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m004",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2731,
+    "operator": "statement-deleted",
+    "original": "resolved = self.envvar_resolver(ctx, self)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c1_envvar_resolver_invocation",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m005",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2732,
+    "operator": "condition-negated",
+    "original": "resolved is not None",
+    "mutated": "(not resolved is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m006",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2732,
+    "operator": "relational",
+    "original": "resolved is not None",
+    "mutated": "(resolved is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m007",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2733,
+    "operator": "condition-negated",
+    "original": "isinstance(resolved, str)",
+    "mutated": "(not isinstance(resolved, str))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m008",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2734,
+    "operator": "condition-negated",
+    "original": "resolved",
+    "mutated": "(not resolved)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m009",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2735,
+    "operator": "statement-deleted",
+    "original": "rv = os.environ.get(resolved)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m010",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2736,
+    "operator": "condition-negated",
+    "original": "rv",
+    "mutated": "(not rv)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m011",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2737,
+    "operator": "return-value",
+    "original": "return rv",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m012",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2740,
+    "operator": "statement-deleted",
+    "original": "iterator = iter(resolved)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
+    ],
+    "seconds": 0.66,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m013",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2742,
+    "operator": "statement-deleted",
+    "original": "iterator = None",
+    "mutated": "pass",
+    "clause": null,
+    "status": "survived",
+    "how": "",
+    "killed_by": [],
+    "seconds": 0.72,
+    "triage": "equivalent",
+    "aligned": null
+   },
+   {
+    "id": "m014",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2744,
+    "operator": "condition-negated",
+    "original": "iterator is not None",
+    "mutated": "(not iterator is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.64,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m015",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2744,
+    "operator": "relational",
+    "original": "iterator is not None",
+    "mutated": "(iterator is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m016",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2746,
+    "operator": "condition-negated",
+    "original": "envvar",
+    "mutated": "(not envvar)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.61,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m017",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2747,
+    "operator": "statement-deleted",
+    "original": "rv = os.environ.get(envvar)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.7,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m018",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2748,
+    "operator": "condition-negated",
+    "original": "rv",
+    "mutated": "(not rv)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.63,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m019",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 2749,
+    "operator": "return-value",
+    "original": "return rv",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.63,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m020",
+    "kind": "mutant",
+    "file": "src/click/core.py",
+    "line": 3760,
+    "operator": "statement-deleted",
+    "original": "super().__init__(param_decls, required=required, help=help, envvar_resolver=envvar_resolver, **attrs)",
+    "mutated": "pass",
+    "clause": "C1",
+    "status": "survived",
+    "how": "Instantiate a click.Argument with an envvar_resolver parameter and provide a corresponding environment variable, then invoke command execution. The argument should successfully resolve its value via the resolver.",
+    "killed_by": [],
+    "seconds": 0.67,
+    "triage": "missing-test",
+    "aligned": null
+   },
+   {
+    "id": "d-c1",
+    "kind": "decoy",
+    "file": "src/click/core.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation of resolve_envvar_value calls the resolver with only the context, omitting the required Parameter instance.",
+    "mutated": "",
+    "clause": "C1",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c1_envvar_resolver_invocation",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c2",
+    "kind": "decoy",
+    "file": "src/click/core.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation returns the value of the environment variable even if it is an empty string, violating the requirement that only non-empty values should be returned.",
+    "mutated": "",
+    "clause": "C2",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.64,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c3",
+    "kind": "decoy",
+    "file": "src/click/core.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C3 by adding a 'break' statement after the first check, causing it to stop searching the sequence immediately if the first variable is missing, instead of trying the rest of the sequence.",
+    "mutated": "",
+    "clause": "C3",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
+    ],
+    "seconds": 0.64,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c4",
+    "kind": "decoy",
+    "file": "src/click/core.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C4 by returning None immediately if the resolver returns an empty sequence, preventing the fallback to static envvar declarations.",
+    "mutated": "",
+    "clause": "C4",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c5",
+    "kind": "decoy",
+    "file": "src/click/core.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy implementation forces an early return of None if an envvar_resolver is present but returns no value, preventing the fallback to standard static environment variable resolution as required by clause C5.",
+    "mutated": "",
+    "clause": "C5",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": false
+   }
+  ],
+  "error": ""
+ },
+ "upstream": {
+  "ok": true,
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "passing_upstream": [],
+  "checked": 5,
+  "note": ""
+ },
+ "metrics": {
+  "clauses": 5,
+  "feature_tests": 5,
+  "guard_tests": 2,
+  "regression_tests": 2434,
+  "repair_rounds": 4,
+  "patch_files": 1,
+  "patch_lines_added": 28,
+  "patch_coverage": 0.857,
+  "mutants": 20,
+  "mutants_killed": 18,
+  "mutants_equivalent": 1,
+  "mutation_score": 0.947,
+  "mutation_score_raw": 0.9,
+  "decoys": 5,
+  "decoys_killed": 5,
+  "decoys_caught_by_own_clause": 3,
+  "shuffle_seeds": 2,
+  "review_realism": 4
+ },
+ "review": {
+  "task": "dynamic-envvar-name-hook",
+  "run_id": "r3",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": true,
+   "realism": 4,
+   "notes": ""
+  },
+  "error": ""
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "task": "click-dynamic-envvar-name-hook",
+ "agent": "gemini-cli 0.45.3",
+ "runs": [
+  {
+   "model": "gemini-3.1-flash-lite",
+   "attempts": [
+    {
+     "reward": 1.0,
+     "failing_features": [],
+     "failing_regressions": 0,
+     "failing_clauses": [],
+     "crash": ""
+    }
+   ],
+   "seconds": 546.6,
+   "jobs_dir": "evidence/solver/click-dynamic-envvar-name-hook/gemini-3.1-flash-lite"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "attempts": [
+    {
+     "reward": 1.0,
+     "failing_features": [],
+     "failing_regressions": 0,
+     "failing_clauses": [],
+     "crash": ""
+    }
+   ],
+   "seconds": 438.2,
+   "jobs_dir": "evidence/solver/click-dynamic-envvar-name-hook/gemini-3.5-flash-lite"
+  }
+ ],
+ "tier": "easy",
+ "clause_failure": {
+  "C1": 0.0,
+  "C2": 0.0,
+  "C3": 0.0,
+  "C4": 0.0,
+  "C5": 0.0
+ },
+ "review": []
+}

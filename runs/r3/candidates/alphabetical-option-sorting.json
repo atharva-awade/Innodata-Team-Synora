@@ -1984,20 +1984,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2011,14 +2026,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2519,7 +2543,7 @@
    "clauses": 5,
    "feature_tests": 5,
    "guard_tests": 3,
-   "regression_tests": 2410,
+   "regression_tests": 2434,
    "repair_rounds": 2,
    "patch_files": 1,
    "patch_lines_added": 6,
@@ -2581,7 +2605,7 @@
     "killed_by": [
      "tests/test_feature_alphabetical_option_sorting.py::test_c1_sort_options_default_and_init"
     ],
-    "seconds": 0.63,
+    "seconds": 0.48,
     "triage": "",
     "aligned": null
    },
@@ -2603,7 +2627,7 @@
      "tests/test_feature_alphabetical_option_sorting.py::test_c4_help_option_included_in_sorting",
      "tests/test_guard_alphabetical_option_sorting.py::test_guard_command_help_default_order"
     ],
-    "seconds": 0.57,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2623,7 +2647,7 @@
      "tests/test_feature_alphabetical_option_sorting.py::test_c3_sort_options_false_declaration_order",
      "tests/test_feature_alphabetical_option_sorting.py::test_c4_help_option_included_in_sorting"
     ],
-    "seconds": 0.52,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2642,7 +2666,7 @@
      "tests/test_feature_alphabetical_option_sorting.py::test_c2_sort_options_true",
      "tests/test_feature_alphabetical_option_sorting.py::test_c4_help_option_included_in_sorting"
     ],
-    "seconds": 0.53,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2661,7 +2685,7 @@
      "tests/test_feature_alphabetical_option_sorting.py::test_c2_sort_options_true",
      "tests/test_feature_alphabetical_option_sorting.py::test_c4_help_option_included_in_sorting"
     ],
-    "seconds": 0.57,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2679,7 +2703,7 @@
     "killed_by": [
      "tests/test_feature_alphabetical_option_sorting.py::test_c1_sort_options_default_and_init"
     ],
-    "seconds": 0.57,
+    "seconds": 0.53,
     "triage": "",
     "aligned": true
    },
@@ -2698,7 +2722,7 @@
      "tests/test_feature_alphabetical_option_sorting.py::test_c2_sort_options_true",
      "tests/test_feature_alphabetical_option_sorting.py::test_c4_help_option_included_in_sorting"
     ],
-    "seconds": 0.57,
+    "seconds": 0.52,
     "triage": "",
     "aligned": true
    },
@@ -2714,7 +2738,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.52,
+    "seconds": 0.57,
     "triage": "",
     "aligned": false
    },
@@ -2732,7 +2756,7 @@
     "killed_by": [
      "tests/test_feature_alphabetical_option_sorting.py::test_c4_help_option_included_in_sorting"
     ],
-    "seconds": 0.54,
+    "seconds": 0.62,
     "triage": "",
     "aligned": true
    },
@@ -2750,7 +2774,7 @@
     "killed_by": [
      "tests/test_feature_alphabetical_option_sorting.py::test_c5_to_info_dict"
     ],
-    "seconds": 0.52,
+    "seconds": 0.63,
     "triage": "",
     "aligned": true
    }

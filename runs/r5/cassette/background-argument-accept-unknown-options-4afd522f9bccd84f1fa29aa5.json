@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-argument-accept-unknown-options",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Allow arguments to accept unrecognized option tokens\n\nAdd accept_unknown_options parameter to Argument to allow positional arguments to consume unrecognized option-like tokens when command-level ignore_unknown_options is enabled.\n\nMotivation: As a CLI maintainer wrapping other tools, I want positional arguments to be able to consume unknown option-like tokens starting with - so that I can pass raw flags through to a subcommand without requiring a -- separator.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI wrapper that needs to pass arbitrary flags directly through to an underlying tool. It is frustrating that I am forced to require a `--` separator because the parser treats any token starting with a hyphen as an unrecognized option rather than a positional argument. I would like an `accept_unknown_options` parameter for `Argument` so that I can capture these raw tokens directly without needing the separator.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 143,
+  "output_tokens": 83,
+  "thinking_tokens": 0,
+  "seconds": 1.91
+ }
+}

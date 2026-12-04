@@ -47,12 +47,17 @@ class BuildProxy:
         # Only the CA bundle goes into the image: outbound TLS is inspected at run time
         # too. The proxy itself is passed with `build_args`, so RUN steps see it and the
         # finished image does not (a loopback proxy address would point at the container).
+        # Such proxies only carry HTTPS, so apt is pointed at the HTTPS mirror and the CA.
         block = "\n".join(
             [
                 f"COPY build-ca.pem {_CA_IN_IMAGE}",
                 f"ENV GIT_SSL_CAINFO={_CA_IN_IMAGE} PIP_CERT={_CA_IN_IMAGE} \\",
                 f"    SSL_CERT_FILE={_CA_IN_IMAGE} REQUESTS_CA_BUNDLE={_CA_IN_IMAGE} \\",
                 f"    CURL_CA_BUNDLE={_CA_IN_IMAGE} NODE_EXTRA_CA_CERTS={_CA_IN_IMAGE}",
+                "RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' "
+                "/etc/apt/sources.list.d/debian.sources \\",
+                f" && echo 'Acquire::https::CaInfo \"{_CA_IN_IMAGE}\";' "
+                "> /etc/apt/apt.conf.d/99synora-ca",
             ]
         )
         lines = dockerfile.splitlines()

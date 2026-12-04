@@ -1,0 +1,30 @@
+{
+ "axis": "help-output",
+ "slug": "categorized-option-help-sections",
+ "title": "Categorized option groups in command help output",
+ "status": "rejected",
+ "reason": "the reference patch adds only 16 lines of library code; this run wants at least 20",
+ "gate": "scope",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5, C6, C7, C8",
+    "feature test does not pass with the patch: tests/test_feature_categorized_option_help_sections.py::test_c2 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_categorized_option_help_sections.py::test_c6 (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [],
+   "actions": []
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

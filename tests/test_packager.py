@@ -62,10 +62,11 @@ def test_task_toml_records_the_base_commit(tmp_path):
 
 def test_dockerfile_pins_image_and_commit():
     dockerfile = render_dockerfile(CLICK)
-    assert "@sha256:" in dockerfile.splitlines()[2]
+    assert "@sha256:" in dockerfile.splitlines()[1]
     assert CLICK.commit in dockerfile
-    assert "apt-get" not in dockerfile
-    assert "build-ca" not in dockerfile
+    # One system package, the pager click's own tests run; nothing proxy-specific.
+    assert "apt-get install -y -qq --no-install-recommends less" in dockerfile
+    assert "build-ca" not in dockerfile and "https://deb.debian.org" not in dockerfile
 
 
 def test_task_needs_a_feature_test(tmp_path):

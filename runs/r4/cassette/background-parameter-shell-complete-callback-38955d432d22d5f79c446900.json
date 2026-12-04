@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-parameter-shell-complete-callback",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Parameter-level dynamic shell completion callback\n\nAttach a dynamic shell completion callback directly to an option or argument without defining a custom parameter type.\n\nMotivation: Click currently delegates shell completion entirely to parameter types via ParamType.shell_complete, leaving no convenient way to attach inline completion functions directly to individual parameters without subclassing ParamType.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to add dynamic shell completion to specific CLI arguments, but the library forces me to subclass `ParamType` just to define a simple callback. This makes my code unnecessarily verbose and creates a lot of boilerplate for parameters that only need a one-off completion function. It would be much more convenient if I could pass a completion callback directly to the option or argument definition.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 123,
+  "output_tokens": 77,
+  "thinking_tokens": 0,
+  "seconds": 2.9
+ }
+}

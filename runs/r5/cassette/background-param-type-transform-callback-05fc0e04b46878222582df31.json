@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-param-type-transform-callback",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Pre-conversion string transformation callback on ParamType\n\nAdd a transform callable parameter to ParamType.__init__ to preprocess raw input strings before type conversion across command-line arguments, environment variables, and prompts.\n\nMotivation: Developers need a unified way to sanitize or transform raw input strings before type conversion across all input sources without writing custom parameter subclasses.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently find myself needing to sanitize or normalize raw input strings, such as stripping whitespace or formatting paths, before they are processed by type converters. Currently, I have to manually implement this logic in every command or create custom parameter subclasses, which leads to a lot of repetitive boilerplate code. I would like the ability to pass a transformation callable directly to `ParamType` so that I can consistently preprocess input across command-line arguments, environment variables, and prompts.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 126,
+  "output_tokens": 92,
+  "thinking_tokens": 0,
+  "seconds": 0.71
+ }
+}

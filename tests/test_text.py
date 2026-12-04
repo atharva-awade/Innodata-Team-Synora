@@ -60,3 +60,15 @@ def test_strip_controls_keeps_text_and_layout():
         "click.confirm('Continuar?')\n\tok"
     )
     assert strip_controls("\u2019 ¿qué? \x00\x1b") == "\u2019 ¿qué? "
+
+
+def test_failure_block_stops_before_the_closing_count_line():
+    log = (
+        "_________ test_last _________\n"
+        "    assert 1 == 2\n"
+        "E   assert 1 == 2\n"
+        "1 failed, 2445 passed, 24 skipped, 1 xfailed in 3.10s\n"
+    )
+    assert failure_block(log, "tests/x.py::test_last") == (
+        "_________ test_last _________\n    assert 1 == 2\nE   assert 1 == 2"
+    )

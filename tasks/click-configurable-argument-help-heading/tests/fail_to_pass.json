@@ -1,7 +1,0 @@
-[
- "tests/test_feature_configurable_argument_help_heading.py::test_c1_argument_help_heading_init_and_attribute",
- "tests/test_feature_configurable_argument_help_heading.py::test_c2_format_arguments_uses_custom_heading",
- "tests/test_feature_configurable_argument_help_heading.py::test_c3_format_arguments_omits_section_when_no_help",
- "tests/test_feature_configurable_argument_help_heading.py::test_c4_default_argument_help_heading_attribute",
- "tests/test_feature_configurable_argument_help_heading.py::test_c5_to_info_dict_excludes_argument_help_heading"
-]

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-context-fallback-provider",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Context-level fallback value provider for unsupplied parameters\n\nAdd fallback_provider support to Context and Parameter consumption to dynamically supply fallback values for unsupplied parameters.\n\nMotivation: Allows complex CLI applications to query an external fallback store for parameter values when arguments, environment variables, and default_map do not provide any value, without cluttering individual parameter definitions.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a complex CLI application that needs to pull missing parameter values from an external configuration store. Right now, I have to manually check these sources for every single parameter, which leads to a lot of repetitive and cluttered boilerplate code. It would be much cleaner if I could register a global fallback provider on the context to automatically resolve these values whenever a parameter is otherwise unsupplied.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 127,
+  "output_tokens": 77,
+  "thinking_tokens": 0,
+  "seconds": 57.53
+ }
+}

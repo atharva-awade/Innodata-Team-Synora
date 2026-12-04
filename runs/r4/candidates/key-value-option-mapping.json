@@ -1,0 +1,13 @@
+{
+ "axis": "parsing-rules",
+ "slug": "key-value-option-mapping",
+ "title": "Native Key-Value Parsing for Multiple Options",
+ "status": "rejected",
+ "reason": "ModelError: model call failed after 8 attempts: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+ "gate": "error",
+ "rounds": [],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

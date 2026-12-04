@@ -122,6 +122,10 @@ class RunManifest(BaseModel):
         default="standard",
         description="hard: ideas that cross modules, with more clauses and edge cases",
     )
+    repeat_guard: bool = Field(
+        default=False,
+        description="quote unmatched search text back, and mark feedback that repeats",
+    )
     created: str
 
 
@@ -218,6 +222,7 @@ class Factory:
             prior_features=self._prior_features(run_id),
             bar=STRICT_BAR,
             ambition=self._requested[2],
+            repeat_guard=True,
             created=datetime.now(UTC).isoformat(timespec="seconds"),
         )
         path.write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
@@ -290,6 +295,7 @@ class Factory:
         stale_rounds: dict[str, int] = {}
         quality_revisions = 0
         review_revisions = 0
+        sent: dict[str, list[str]] = {"tests": [], "implement": []}
         reviewed: Review | None = None
         accepted: tuple[TaskBundle, ExecutionVerdict, TraceReport, StrengthReport] | None = None
 
@@ -308,7 +314,10 @@ class Factory:
             patch = workspace.diff() if not apply_problems else ""
             if apply_problems or not patch.strip():
                 problems.extend(apply_problems or ["the edits changed nothing"])
-                impl_feedback.append("\n".join(apply_problems or ["Your edits changed nothing."]))
+                feedback = "\n".join(apply_problems or ["Your edits changed nothing."])
+                if self.manifest.repeat_guard:
+                    feedback += quote_unmatched(edits.edits, apply_problems)
+                impl_feedback.append(feedback)
             else:
                 bundle = self._bundle(contract, instruction, patch, tests)
                 base = run_once(self.image, bundle, apply_patch=False, label="base")
@@ -398,10 +407,16 @@ class Factory:
             actions = []
             if test_feedback:
                 actions.append("tests revised")
-                tests = self.authors.tests(contract, instruction, "\n\n".join(test_feedback))
+                feedback = "\n\n".join(test_feedback)
+                if self.manifest.repeat_guard:
+                    feedback = mark_repeat(feedback, sent["tests"], number)
+                tests = self.authors.tests(contract, instruction, feedback)
             if impl_feedback:
                 actions.append("implementation revised")
-                edits = self.authors.implement(contract, instruction, "\n\n".join(impl_feedback))
+                feedback = "\n\n".join(impl_feedback)
+                if self.manifest.repeat_guard:
+                    feedback = mark_repeat(feedback, sent["implement"], number)
+                edits = self.authors.implement(contract, instruction, feedback)
             rounds.append(Round(number=number, problems=problems[:30], actions=actions))
             self.ledger.event(
                 "repair",
@@ -902,6 +917,40 @@ def bar_misses(result: CandidateResult, bar: QualityBar) -> list[str]:
     if size < bar.min_patch_lines:
         misses.append(f"the reference patch adds only {size} lines of library code")
     return misses
+
+
+def quote_unmatched(edits: list, problems: list[str]) -> str:
+    """Show the author the search text that did not match, so it can see the drift."""
+    quoted = []
+    for problem in problems:
+        match = re.match(r"edit (\d+): search text matches 0 times", problem)
+        if not match or int(match.group(1)) > len(edits):
+            continue
+        search = edits[int(match.group(1)) - 1].search.strip("\n").splitlines()
+        shown = "\n".join(search[:12]) + ("\n..." if len(search) > 12 else "")
+        quoted.append(f"Search text of edit {match.group(1)}, which is not in the file:\n{shown}")
+    if not quoted:
+        return ""
+    return (
+        "\n\n" + "\n\n".join(quoted) + "\n\nCopy search text character for character from the "
+        "file content above, comments included, or search on a shorter span of code."
+    )
+
+
+def mark_repeat(feedback: str, sent: list[str], number: int) -> str:
+    """Feedback identical to an earlier round would get the identical answer back.
+
+    The request would be the same, so the cassette (or a deterministic model) returns
+    the answer that already failed. Saying so changes the request and the approach.
+    """
+    repeated = feedback in sent
+    sent.append(feedback)
+    if not repeated:
+        return feedback
+    return (
+        feedback + f"\n\nRound {number}: this is the same feedback as an earlier round, so the "
+        "previous answer did not address it. Take a different approach this time."
+    )
 
 
 def _quality_feedback(report: TraceReport, strength: StrengthReport) -> str:

@@ -1,0 +1,29 @@
+{
+ "axis": "testing-utilities",
+ "slug": "invocation-middleware-hooks",
+ "title": "Invocation-level argument and environment middleware hooks on CliRunner",
+ "status": "rejected",
+ "reason": "the reference patch adds only 11 lines of library code; this run wants at least 20",
+ "gate": "scope",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_invocation_middleware_hooks.py::test_c4_make_env_combines_mapping (failed)",
+    "feature test does not pass with the patch: tests/test_feature_invocation_middleware_hooks.py::test_c5_make_env_empty_on_none (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [],
+   "actions": []
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

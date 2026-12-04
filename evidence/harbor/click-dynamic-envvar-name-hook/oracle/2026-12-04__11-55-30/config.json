@@ -1,0 +1,13 @@
+{
+    "jobs_dir": "<repo>/evidence/harbor/click-dynamic-envvar-name-hook/oracle",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-dynamic-envvar-name-hook"
+        }
+    ]
+}

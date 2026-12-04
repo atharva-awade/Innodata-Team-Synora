@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-exception-exit-code-mapping",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Exception-to-exit-code mapping on Command and Context\n\nAllow configuring custom exception-to-exit-code mappings via exception_exit_codes dictionary parameter on Command and Context.\n\nMotivation: As a CLI maintainer, I want to map domain-specific exceptions to specific exit codes at the command or context level so that automated scripts can distinguish between different failure modes without requiring manual try/except blocks.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI where I need to signal specific failure modes to external automation scripts by returning distinct exit codes. Right now, I have to wrap every command in manual try/except blocks to catch domain-specific exceptions and map them to the correct exit status. It would be much cleaner if I could define an `exception_exit_codes` mapping directly on the `Command` or `Context` objects to handle these translations automatically.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 139,
+  "output_tokens": 89,
+  "thinking_tokens": 0,
+  "seconds": 1.38
+ }
+}

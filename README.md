@@ -11,19 +11,20 @@ Built for Track 1 (Coding Task Factory) of the Innodata AI Hackathon by Team Syn
 
 ## The five shipped tasks
 
-| Task | Axis | Mutants caught | Decoys caught | Blind solver (flash-lite 3.1 / 3.5) |
-| --- | --- | --- | --- | --- |
-| [click-configurable-argument-help-heading](tasks/click-configurable-argument-help-heading) | help output | 1 of 1 | 5 of 5 | easy (1.0 / 1.0) |
-| [click-range-step-constraint](tasks/click-range-step-constraint) | value conversion | 24 of 27 | 4 of 5 | easy (1.0 / 1.0) |
-| [click-result-assertion-helpers](tasks/click-result-assertion-helpers) | testing utilities | 19 of 25 | 5 of 6 | easy (1.0 / 1.0) |
-| [click-custom-confirm-labels](tasks/click-custom-confirm-labels) | terminal UI | 43 of 52 | 5 of 6 | easy (1.0 / 1.0) |
-| [click-case-insensitive-shell-completion](tasks/click-case-insensitive-shell-completion) | shell completion | 28 of 38 | 5 of 5 | medium (0.4 / 1.0) |
+| Task | Axis | Mutants caught | Decoys caught | Meets the strict bar | Blind solver (flash-lite 3.1 / 3.5) |
+| --- | --- | --- | --- | --- | --- |
+| [click-custom-confirm-labels](tasks/click-custom-confirm-labels) | terminal UI | 43 of 52 | 5 of 6 | yes | easy (1.0 / 1.0) |
+| [click-range-step-constraint](tasks/click-range-step-constraint) | value conversion | 24 of 27 | 4 of 5 | yes | easy (1.0 / 1.0) |
+| [click-dynamic-envvar-name-hook](tasks/click-dynamic-envvar-name-hook) | context defaults | 18 of 20 | 5 of 5 | yes | easy (1.0 / 1.0) |
+| [click-result-assertion-helpers](tasks/click-result-assertion-helpers) | testing utilities | 19 of 25 | 5 of 6 | no (mutants 79%) | easy (1.0 / 1.0) |
+| [click-case-insensitive-shell-completion](tasks/click-case-insensitive-shell-completion) | shell completion | 28 of 38 | 5 of 5 | no (mutants 74%) | medium (0.4 / 1.0) |
 
 Each scores 0.0 with Harbor's `nop` agent and 1.0 with `oracle`, and passed the
-maintainer review. They came from three recorded runs (`runs/r1`, `r2`, `r3`: 40
-candidates, 15 accepted); `report/index.html` shows every gate result, including
-the rejected candidates. The solver column is one attempt per model on a free-tier
-key, so read it as a first signal, not a measured rate.
+maintainer review. They came from the first three recorded runs (`runs/r1`, `r2`,
+`r3`: 40 candidates, 15 accepted). The two harder runs (`r4`, `r5`: 16 candidates)
+accepted none; see [Harder runs](#harder-runs). `report/index.html` shows every gate
+result, including the rejected candidates. The solver column is one attempt per
+model on a free-tier key, so read it as a first signal, not a measured rate.
 
 ## How a task is made
 
@@ -94,6 +95,20 @@ lines and 6 to 9 clauses, at least two of which pin interactions with existing
 options and one an exact error path. Recorded manifests carry no bar, so their
 replays apply the first bar and send the original prompts.
 
+New runs also guard their repair rounds. A search text that matches nothing is
+quoted back to the implementer, and feedback identical to an earlier round is
+marked as a repeat. Without that, the request would be identical, and the cassette
+or a deterministic model would hand back the answer that already failed.
+
+### Harder runs
+
+`r4` and `r5` ran `--ambition hard` under the strict bar with the free-tier models
+and accepted none of their 16 candidates. Five had working patches below the
+20-line floor (11 to 18 lines), seven ran out of repair rounds on features that
+span several modules, and four in `r4` were lost to the model being at capacity,
+before the client learned to wait that out. They stay in `runs/` as evidence, and
+their bar still ranks the shipped set: tasks that meet it are chosen first.
+
 ### Choosing five
 
 Accepted tasks are fingerprinted by what they touch, not what they are called:
@@ -103,7 +118,9 @@ highest-quality task first, then repeatedly the task farthest from everything
 already chosen. The distance matrix and the order are kept in
 `evidence/portfolio.json`.
 
-Tasks the maintainer review flagged are placed only after every clean task. Runs
+Tasks that meet the strictest bar among the runs in play come first, the other
+clean tasks next. Tasks the maintainer review flagged are placed only after every
+clean task. Runs
 made before the review joined the loop are reviewed afterwards with
 `synora review`, from the same prompt and through the same cassette.
 
@@ -118,6 +135,23 @@ upstream tests and their configuration are always the ones from the base commit.
 
 `/logs/verifier/reward.json` carries the reward; `summary.json` next to it lists
 the failing tests.
+
+## How the submission meets the participant guide
+
+| Requirement | Where it is met |
+| --- | --- |
+| One of the three starter repositories, at a real stable commit | pallets/click at the 8.5.1 release tag, `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, recorded as `base_commit` in every `task.toml` |
+| The repository builds and its suite passes at that commit | `make baseline`: the full suite passes three times (file order and two shuffles) with networking off; `evidence/baseline/` keeps the lock. The environment installs `less`, which click's own pager tests call |
+| Tasks start from the unmodified commit | `environment/Dockerfile` fetches that commit and fails the build if `HEAD` differs; the agent sees no patch and no hidden tests |
+| Feature work, not bug fixes, and not already upstream | Ideation asks for new behaviour per axis; the upstream gate checks the feature tests also fail on click's newest `main` |
+| Five substantively different tasks | Five behaviour axes, chosen by max-min distance over the symbols and tests each patch touches (`evidence/portfolio.json`) |
+| Package layout | `instruction.md`, `solution/` (patch and `solve.sh`), `tests/` (feature and guard tests, `fail_to_pass.json`, `pass_to_pass.json`, `test.sh`), `environment/Dockerfile`, `task.toml` |
+| Harbor 0.25 `nop` scores 0.0, `oracle` scores 1.0 | `harbor run -a nop` and `-a oracle` on every shipped task; logs in `evidence/harbor/` |
+| Reward rule | `tests/grade.py`: any failing regression test gives 0.0, otherwise the share of passing feature tests |
+| No external network or credentials in tests | The verifier runs with `network_mode = "no-network"` |
+| Validation evidence and mutation testing | Kill matrices, decoys, coverage and every gate result per candidate in `evidence/` and `report/index.html`, including rejected candidates |
+| Manual fixes | None. Every shipped file is written by the pipeline; `make judge` rebuilds `tasks/` from the recorded runs and checks it is byte for byte the committed copy |
+| Models and tools declared | Gemini models per tier (below), Harbor's `gemini-cli` agent for the blind solver |
 
 ## Quick start
 
@@ -147,10 +181,11 @@ levels, so a replay rebuilds exactly the same run.
 
 ### Models
 
-Two tiers, resolved from the models the key can reach and recorded in each run's
-manifest. The strong tier writes contracts, tests, implementations, triage and the
-maintainer review; the fast tier writes the feature-request background, referees
-failures and writes decoys. Pin them with `SYNORA_MODEL_STRONG` and
+Two tiers, recorded in each run's manifest. The strong tier writes contracts,
+tests, implementations, triage and the maintainer review; the fast tier writes the
+feature-request background, referees failures and writes decoys. When the key
+lists them, the defaults are the pair the shipped runs used (below); otherwise the
+newest Pro and Flash models the key lists. Pin them with `SYNORA_MODEL_STRONG` and
 `SYNORA_MODEL_FAST`; `SYNORA_THINKING_STRONG` (default `high`) and
 `SYNORA_THINKING_FAST` set the thinking level per tier.
 
@@ -158,9 +193,11 @@ The shipped runs used `gemini-3.5-flash-lite` (strong, thinking high) and
 `gemini-3.1-flash-lite` (fast) on a free-tier key, where Pro models have no quota
 and full Flash models allow about 20 requests a day. The client is built for that:
 it talks to the `v1beta` endpoint (preview models and JSON-schema output live
-there), retries rate limits, overloads and dropped connections with the server's
-own `retryDelay` hint, and with `SYNORA_WAIT_FOR_QUOTA=1` sleeps through a daily
-quota until it resets at midnight Pacific instead of failing the candidate.
+there), retries rate limits and dropped connections with the server's own
+`retryDelay` hint, waits out a model at capacity (503) for up to
+`SYNORA_OVERLOAD_PATIENCE` seconds (default 1800) before counting it as a failed
+attempt, and with `SYNORA_WAIT_FOR_QUOTA=1` sleeps through a daily quota until it
+resets at midnight Pacific instead of failing the candidate.
 
 The blind solver installs Gemini CLI 0.45.3 in the task container
 (`SYNORA_GEMINI_CLI_VERSION` overrides it). Later releases give up whenever the

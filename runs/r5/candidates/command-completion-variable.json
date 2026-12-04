@@ -1,0 +1,82 @@
+{
+ "axis": "shell-completion",
+ "slug": "command-completion-variable",
+ "title": "Configurable custom shell completion environment variable per Command",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c5_shell_complete_source_embeds_custom_complete_var (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c3_command_main_and_shell_complete_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c4_shell_complete_and_shell_complete_func_fallback (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c6_shell_complete_invalid_instruction_exit_code (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "regression with the patch: tests/test_shell_completion.py::test_source_uses_lf_line_endings"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c2_command_checks_complete_var_environment (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c3_command_main_and_shell_complete_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c4_shell_complete_and_shell_complete_func_fallback (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_completion_variable.py::test_c6_shell_complete_invalid_instruction_exit_code (failed)",
+    "regression with the patch: tests/test_shell_completion.py::test_context_settings",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[bash-env0-plain,a\\nplain,b\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[bash-env1-plain,b\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[fish-env4-plain,a\\nplain,b\\tbee\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[fish-env5-plain,b\\tbee\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[fish-env6-plain,b\\tbee\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[powershell-env7-plain\\na\\n_\\nplain\\nb\\nbee\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[powershell-env8-plain\\nb\\nbee\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[zsh-env2-plain\\na\\n_\\nplain\\nb\\nbee\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_complete[zsh-env3-plain\\nb\\nbee\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_source[bash]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_source[fish]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_source[zsh]",
+    "regression with the patch: tests/test_shell_completion.py::test_full_source_powershell",
+    "regression with the patch: tests/test_shell_completion.py::test_source_uses_lf_line_endings",
+    "regression with the patch: tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env0-plain\\na\\n_\\nplain\\nb\\nbee\\nplain\\nc\\\\:d\\ncee:dee\\nplain\\nc:e\\n_\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env1-plain\\nc\\\\:d\\ncee:dee\\nplain\\nc:e\\n_\\n]",
+    "regression with the patch: tests/test_shell_completion.py::test_zsh_full_complete_with_colons[env2-plain\\nc\\\\:d\\ncee:dee\\nplain\\nc:e\\n_\\n]"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "edit 3: search text matches 0 times; the closest line in the file is 'def _main_shell_completion(' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

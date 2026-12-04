@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-command-usage-prefix-hook",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Custom usage prefix and formatting hook on Command\n\nAdd a usage_prefix constructor parameter and format_usage handling on Command to allow custom usage prefixes.\n\nMotivation: Click currently hardcodes the Usage: prefix and layout in Command.format_usage and HelpFormatter.write_usage without a per-command override knob.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to customize the help output for my CLI, but I am finding it difficult to change the hardcoded \"Usage:\" string that appears at the top of every command's help text. It would be very helpful if the `Command` class allowed me to define a custom `usage_prefix` and provided a hook to override the default formatting logic. This would allow me to better align the library's output with my project's specific branding and documentation style.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 120,
+  "output_tokens": 97,
+  "thinking_tokens": 0,
+  "seconds": 2.36
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-custom-progressbar-renderer",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Custom progress bar renderer callback for advanced layout control\n\nAdd a render_func parameter to progressbar and ProgressBar to allow complete customization of progress bar layout and rendering via a callback function.\n\nMotivation: CLI developers often need non-standard progress bar layouts, custom visual indicators, or specialized formatting that static bar templates cannot provide. Allowing a custom render callback gives full control over how progress metrics and bars are displayed while keeping all underlying state management intact.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to implement a highly specific CLI layout that falls outside the capabilities of the existing static bar templates. It is currently quite difficult to achieve these custom visual requirements without manually rebuilding the entire progress tracking logic from scratch. I would like to request a `render_func` parameter that allows me to pass a callback function to handle the rendering logic while still leveraging the library's internal state management.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 145,
+  "output_tokens": 81,
+  "thinking_tokens": 0,
+  "seconds": 0.85
+ }
+}

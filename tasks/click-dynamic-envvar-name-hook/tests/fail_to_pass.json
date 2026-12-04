@@ -1,0 +1,7 @@
+[
+ "tests/test_feature_dynamic_envvar_name_hook.py::test_c1_envvar_resolver_invocation",
+ "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
+ "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
+ "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback",
+ "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none"
+]

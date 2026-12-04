@@ -28,8 +28,23 @@ def normalize(text: str) -> str:
     return text
 
 
+# The count line `pytest -q` prints last: "1 failed, 2445 passed, 24 skipped in 3.10s".
+_PYTEST_TOTALS = re.compile(
+    r"^\d+ (failed|passed|errors?|skipped|deselected|xfailed|xpassed)\b.*$\n?", re.MULTILINE
+)
+
+
+def strip_totals(text: str) -> str:
+    """Drop pytest count lines, which track the whole suite rather than one test."""
+    return _PYTEST_TOTALS.sub("", text)
+
+
 def failure_block(log: str, test_id: str, limit: int = 3500) -> str:
-    """The traceback section pytest printed for one failing test."""
+    """The traceback section pytest printed for one failing test.
+
+    The section ends at the next section header, or at the closing count line when it
+    is the last one, so the excerpt does not depend on which other tests failed.
+    """
     name = test_id.split("::", 1)[-1]
     lines = log.splitlines()
     start = None
@@ -42,7 +57,8 @@ def failure_block(log: str, test_id: str, limit: int = 3500) -> str:
         return normalize("\n".join(hits[:10]))[:limit]
     end = len(lines)
     for index in range(start + 1, len(lines)):
-        if lines[index].startswith(("____", "====")) and index > start + 1:
+        line = lines[index]
+        if (line.startswith(("____", "====")) or _PYTEST_TOTALS.match(line)) and index > start + 1:
             end = index
             break
     return normalize("\n".join(lines[start:end]))[:limit]

@@ -1,0 +1,45 @@
+{
+ "axis": "parsing-rules",
+ "slug": "argument-accept-unknown-options",
+ "title": "Allow arguments to accept unrecognized option tokens",
+ "status": "rejected",
+ "reason": "the reference patch adds only 18 lines of library code; this run wants at least 20",
+ "gate": "scope",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5, C6",
+    "feature test does not pass with the patch: tests/test_feature_argument_accept_unknown_options.py::test_c2 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_accept_unknown_options.py::test_c3 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_accept_unknown_options.py::test_c4 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_accept_unknown_options.py::test_c5 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_argument_accept_unknown_options.py::test_c6 (failed)",
+    "regression with the patch: tests/test_arguments.py::test_eat_options",
+    "regression with the patch: tests/test_commands.py::test_unprocessed_options"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_argument_accept_unknown_options.py::test_c5_multiple_arguments_earlier_nargs_minus_one_consumes_all (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [],
+   "actions": []
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

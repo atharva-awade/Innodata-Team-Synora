@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-envvar-fallback-chain",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Hierarchical environment variable fallback search across parent contexts\n\nAllows parameters to automatically check parent contexts' auto_envvar_prefix when an environment variable is not found in the current context.\n\nMotivation: As a developer of nested CLI commands, I want parameters to automatically check parent contexts' auto_envvar_prefix or explicit envvar mappings when an environment variable is not found in the current context's prefix, so that global environment configurations cascade down to subcommands seamlessly.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI with deeply nested subcommands that rely on shared environment variables for configuration. Right now, I have to manually duplicate environment variable mappings across every level of the command hierarchy to ensure subcommands can access global settings. I would like the library to automatically search parent contexts for a matching environment variable prefix whenever a lookup fails in the current context.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 151,
+  "output_tokens": 72,
+  "thinking_tokens": 0,
+  "seconds": 0.64
+ }
+}

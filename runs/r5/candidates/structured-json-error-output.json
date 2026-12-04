@@ -1,0 +1,97 @@
+{
+ "axis": "errors-and-exit",
+ "slug": "structured-json-error-output",
+ "title": "Structured JSON error output mode for command failures",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c1_json_errors_command (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c2_click_json_errors_env_var (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c3_usage_error_param_hint (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c4_context_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c5_standalone_mode_false (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c7_json_errors_inactive (failed)",
+    "guard test breaks with the patch: tests/test_guard_structured_json_error_output.py::test_guard_click_exception_plain",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_basic.py::test_string_option[args2-Error: Option '--s' requires an argument.]",
+    "regression with the patch: tests/test_options.py::test_custom_type_flag_value_standalone_option[opt_params10-args10-Error:\\\\ Option\\\\ '\\\\-\\\\-pro'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args1-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-EnumSentinel.FALSY_SENTINEL]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args1-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-sentinel0]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args2-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-EnumSentinel.FALSY_SENTINEL]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args2-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-sentinel0]",
+    "regression with the patch: tests/test_termui.py::test_prompt_required_with_required[True-False-args1-Option '-v' requires an argument.]",
+    "regression with the patch: tests/test_testing.py::test_with_color_errors"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c4_context_precedence (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c1_json_errors_enabled (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c2_click_json_errors_env (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c4_context_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c7_json_errors_inactive (failed)",
+    "guard test breaks with the patch: tests/test_guard_structured_json_error_output.py::test_guard_click_exception_output",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_basic.py::test_string_option[args2-Error: Option '--s' requires an argument.]",
+    "regression with the patch: tests/test_options.py::test_custom_type_flag_value_standalone_option[opt_params10-args10-Error:\\\\ Option\\\\ '\\\\-\\\\-pro'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args1-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-EnumSentinel.FALSY_SENTINEL]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args1-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-sentinel0]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args2-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-EnumSentinel.FALSY_SENTINEL]",
+    "regression with the patch: tests/test_options.py::test_dual_options_custom_type_sentinel_flag_value[args2-Error:\\\\ Option\\\\ '\\\\-\\\\-config'\\\\ requires\\\\ an\\\\ argument\\\\.\\\\\\n-sentinel0]",
+    "regression with the patch: tests/test_termui.py::test_prompt_required_with_required[True-False-args1-Option '-v' requires an argument.]",
+    "regression with the patch: tests/test_testing.py::test_with_color_errors"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c1_json_errors_command_context_env (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c2_json_errors_env_case_insensitive (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c3_usage_error_param_hint (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c4_context_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c5_standalone_mode_false_reraise (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c1_json_errors_command_context_env (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c2_json_errors_env_case_insensitive (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c3_usage_error_param_hint (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c4_context_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_structured_json_error_output.py::test_c5_standalone_mode_false_reraise (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

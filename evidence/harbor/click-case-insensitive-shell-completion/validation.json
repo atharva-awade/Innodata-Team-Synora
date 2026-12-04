@@ -10,7 +10,7 @@
         0.0
       ],
       "expected": 0.0,
-      "seconds": 42.2,
+      "seconds": 38.8,
       "jobs_dir": "evidence/harbor/click-case-insensitive-shell-completion/nop"
     },
     {
@@ -20,7 +20,7 @@
         1.0
       ],
       "expected": 1.0,
-      "seconds": 44.7,
+      "seconds": 40.2,
       "jobs_dir": "evidence/harbor/click-case-insensitive-shell-completion/oracle"
     }
   ],

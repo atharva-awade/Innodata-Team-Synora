@@ -1,0 +1,65 @@
+{
+ "axis": "terminal-ui",
+ "slug": "progressbar-item-style-func",
+ "title": "Add item_style_func support to progressbar for styled item output",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c1_progressbar_item_style_func_param (failed)",
+    "feature test already passes at base: tests/test_feature_progressbar_item_style_func.py::test_c4_item_style_func_none",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c5_item_style_func_color_false (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c6_item_show_func_and_style_func (failed)"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c5_color_false_suppresses_style (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c6_item_show_func_and_item_style_func (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is '@t.overload' in src/click/termui.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c5_color_false_suppresses_style (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c5_color_false_suppresses_style (failed)",
+    "feature test does not pass with the patch: tests/test_feature_progressbar_item_style_func.py::test_c6_item_show_func_and_item_style_func (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

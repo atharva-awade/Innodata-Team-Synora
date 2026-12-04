@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-argument-accept-unknown-options",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"argument-accept-unknown-options\",\n \"title\": \"Allow arguments to accept unrecognized option tokens\",\n \"axis\": \"parsing-rules\",\n \"summary\": \"Add accept_unknown_options parameter to Argument to allow positional arguments to consume unrecognized option-like tokens when command-level ignore_unknown_options is enabled.\",\n \"motivation\": \"As a CLI maintainer wrapping other tools, I want positional arguments to be able to consume unknown option-like tokens starting with - so that I can pass raw flags through to a subcommand without requiring a -- separator.\",\n \"interface\": [\n  \"click.Argument(param_decls: cabc.Sequence[str], required: bool | None = None, accept_unknown_options: bool = False, help: str | None = None, **attrs: t.Any)\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Argument.__init__ must accept a boolean parameter named accept_unknown_options defaulting to False and store it as an instance attribute.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When accept_unknown_options=True is set on an Argument and ignore_unknown_options=True is enabled on the command, option-like tokens starting with - encountered in positional argument slots must be accepted and consumed by the argument rather than raising NoSuchOption.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When accept_unknown_options=True is set on an Argument but ignore_unknown_options=False on the command, encountering an unrecognized option-like token in positional argument positions must raise NoSuchOption.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When an argument with accept_unknown_options=True specifies nargs > 1 or nargs = -1, it must correctly consume multiple consecutive option-like tokens into its multi-value tuple or variable-length collection.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When multiple arguments are defined, an earlier argument with accept_unknown_options=True and nargs=-1 must consume all subsequent option-like tokens, leaving subsequent arguments to raise MissingParameter if required.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must\",\n   \"text\": \"When an argument with accept_unknown_options=True is required and receives no tokens at all, invoking the command without providing tokens must raise a MissingParameter exception.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Consuming unknown options into a positional argument\",\n   \"language\": \"python\",\n   \"code\": \"import click; @click.command(ignore_unknown_options=True); @click.argument(\\\"cmd\\\"); @click.argument(\\\"args\\\", nargs=-1, accept_unknown_options=True); def cli(cmd, args): click.echo(f\\\"{cmd} {args}\\\")\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Option parsing behavior for unknown options when not routed through arguments.\",\n  \"Unchanged: Shell completion generation for unknown options.\",\n  \"Out of scope: Accepting unknown options in arguments without ignore_unknown_options=True on the command.\"\n ]\n}\n\nTest module:\nimport click\n\ndef test_c1_argument_accept_unknown_options_init():\n    import click\n    arg = click.Argument([\"foo\"])\n    assert arg.accept_unknown_options is False\n    arg_custom = click.Argument([\"foo\"], accept_unknown_options=True)\n    assert arg_custom.accept_unknown_options is True\n\ndef test_c2_argument_accepts_unknown_options_with_command_ignore(runner):\n    import click\n    @click.command(context_settings={\"ignore_unknown_options\": True})\n    @click.argument(\"arg\", accept_unknown_options=True)\n    def cli(arg):\n        click.echo(arg)\n    result = runner.invoke(cli, [\"-foo\"])\n    assert not result.exception\n    assert \"-foo\" in result.output\n\ndef test_c3_argument_raises_no_such_option_without_command_ignore(runner):\n    import click\n    @click.command(context_settings={\"ignore_unknown_options\": False})\n    @click.argument(\"arg\", accept_unknown_options=True)\n    def cli(arg):\n        click.echo(arg)\n    result = runner.invoke(cli, [\"-foo\"])\n    assert result.exit_code != 0\n    assert \"No such option\" in result.output\n\ndef test_c4_argument_nargs_consumes_multiple_unknown_options(runner):\n    import click\n    @click.command(context_settings={\"ignore_unknown_options\": True})\n    @click.argument(\"args\", nargs=-1, accept_unknown_options=True)\n    def cli(args):\n        click.echo(\",\".join(args))\n    result = runner.invoke(cli, [\"-foo\", \"-bar\", \"baz\"])\n    assert not result.exception\n    assert \"-foo,-bar,baz\" in result.output\n    @click.command(context_settings={\"ignore_unknown_options\": True})\n    @click.argument(\"pair\", nargs=2, accept_unknown_options=True)\n    def cli2(pair):\n        click.echo(\"-\".join(pair))\n    result2 = runner.invoke(cli2, [\"-foo\", \"-bar\"])\n    assert not result2.exception\n    assert \"-foo--bar\" in result2.output\n\ndef test_c5_multiple_arguments_earlier_nargs_minus_one_consumes_all(runner):\n    import click\n    @click.command(context_settings={\"ignore_unknown_options\": True})\n    @click.argument(\"first\", nargs=-1, accept_unknown_options=True)\n    @click.argument(\"second\")\n    def cli(first, second):\n        click.echo(f\"first={first}, second={second}\")\n    result = runner.invoke(cli, [\"-foo\", \"-bar\"])\n    assert result.exit_code != 0\n    assert \"Missing argument\" in result.output\n\ndef test_c6_required_argument_accept_unknown_options_empty_raises_missing(runner):\n    import click\n    @click.command(context_settings={\"ignore_unknown_options\": True})\n    @click.argument(\"arg\", accept_unknown_options=True, required=True)\n    def cli(arg):\n        click.echo(arg)\n    result = runner.invoke(cli, [])\n    assert result.exit_code != 0\n    assert \"Missing argument\" in result.output\n\n\nFailure output (with the implementation applied):\n_______ test_c5_multiple_arguments_earlier_nargs_minus_one_consumes_all ________\ntests/test_feature_argument_accept_unknown_options.py:55: in test_c5_multiple_arguments_earlier_nargs_minus_one_consumes_all\n    assert result.exit_code != 0\nE   assert 0 != 0\nE    +  where 0 = <Result okay>.exit_code\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..1a8770f 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -3710,10 +3710,13 @@ class Argument(Parameter):\n \n     param_type_name = \"argument\"\n \n+    accept_unknown_options: bool\n+\n     def __init__(\n         self,\n         param_decls: cabc.Sequence[str],\n         required: bool | None = None,\n+        accept_unknown_options: bool = False,\n         help: str | None = None,\n         **attrs: t.Any,\n     ) -> None:\n@@ -3730,6 +3733,8 @@ class Argument(Parameter):\n         if \"multiple\" in attrs:\n             raise TypeError(\"__init__() got an unexpected keyword argument 'multiple'.\")\n \n+        self.accept_unknown_options = accept_unknown_options\n+\n         super().__init__(param_decls, required=required, help=help, **attrs)\n \n     @property\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C5\"\n  ],\n  \"reason\": \"The implementation fails to enforce the greedy consumption behavior required by C5. When an argument with nargs=-1 and accept_unknown_options=True is defined, it must consume all subsequent tokens, preventing them from being assigned to subsequent arguments. The implementation allows the subsequent argument to be satisfied, indicating the first argument did not greedily consume the available tokens.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2093,
+  "output_tokens": 104,
+  "thinking_tokens": 0,
+  "seconds": 1.81
+ }
+}

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-invocation-middleware-hooks",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Invocation-level argument and environment middleware hooks on CliRunner\n\nAdd argument_transform and env_transform middleware hooks to CliRunner to preprocess invocation arguments and environment variables globally.\n\nMotivation: Click currently requires explicitly passing environment variables and argument sequences to every .invoke() call, lacking runner-level hooks or middleware to pre-process invocation parameters globally.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently use `CliRunner` to test complex CLI tools that require consistent environment variables or argument patterns across many different test cases. Currently, I have to manually inject these parameters into every single `.invoke()` call, which leads to a lot of repetitive boilerplate code. I would like to see `argument_transform` and `env_transform` hooks added to `CliRunner` so that I can define these transformations once at the runner level.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 126,
+  "output_tokens": 89,
+  "thinking_tokens": 0,
+  "seconds": 9.69
+ }
+}

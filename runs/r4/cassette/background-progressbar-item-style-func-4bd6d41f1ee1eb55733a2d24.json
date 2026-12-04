@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-progressbar-item-style-func",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add item_style_func support to progressbar for styled item output\n\nAdd an item_style_func parameter to click.progressbar and ProgressBar to allow dynamic ANSI styling or custom formatting of individual items displayed during iteration.\n\nMotivation: CLI developers often need to display iterating items with visual cues indicating their status (e.g., success in green, failure in red). Currently, progressbar supports item_show_func for text representation but lacks built-in integration with click.style() or dynamic styling per item.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `progressbar` to track long-running tasks, but I find it difficult to provide visual feedback for individual items as they process. While `item_show_func` allows me to change the text, I cannot easily apply dynamic ANSI colors or styles based on the item's status without hacking the output string. It would be incredibly helpful to have an `item_style_func` parameter that allows me to pass a style function to format each item independently.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 161,
+  "output_tokens": 97,
+  "thinking_tokens": 0,
+  "seconds": 1.23
+ }
+}

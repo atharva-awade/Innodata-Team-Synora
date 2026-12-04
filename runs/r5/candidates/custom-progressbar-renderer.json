@@ -1,0 +1,28 @@
+{
+ "axis": "terminal-ui",
+ "slug": "custom-progressbar-renderer",
+ "title": "Custom progress bar renderer callback for advanced layout control",
+ "status": "rejected",
+ "reason": "the reference patch adds only 18 lines of library code; this run wants at least 20",
+ "gate": "scope",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_custom_progressbar_renderer.py::test_c3_render_func_takes_precedence_over_formatting_options (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [],
+   "actions": []
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

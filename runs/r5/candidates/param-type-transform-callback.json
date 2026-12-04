@@ -1,0 +1,84 @@
+{
+ "axis": "value-conversion",
+ "slug": "param-type-transform-callback",
+ "title": "Pre-conversion string transformation callback on ParamType",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is '#: if a list of this type is expected and the value is pulled from a' in src/click/types.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_param_type_transform_callback.py::test_c2_transform_applied_before_convert (failed)",
+    "feature test does not pass with the patch: tests/test_feature_param_type_transform_callback.py::test_c3_uniform_application_sources (failed)",
+    "feature test does not pass with the patch: tests/test_feature_param_type_transform_callback.py::test_c4_transform_exception_raises_bad_parameter (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "edit 13: search text matches 0 times; the closest line in the file is 'return prompt(' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is 'class ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):' in src/click/types.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_param_type_transform_callback.py::test_c2_transform_applied_before_convert (failed)",
+    "feature test does not pass with the patch: tests/test_feature_param_type_transform_callback.py::test_c3_uniform_application_sources (failed)",
+    "feature test does not pass with the patch: tests/test_feature_param_type_transform_callback.py::test_c4_transform_exception_raises_bad_parameter (failed)",
+    "regression with the patch: tests/test_arguments.py::test_file_args",
+    "regression with the patch: tests/test_arguments.py::test_file_atomics",
+    "regression with the patch: tests/test_arguments.py::test_nargs_tup_composite[opts0]",
+    "regression with the patch: tests/test_arguments.py::test_nargs_tup_composite[opts1]",
+    "regression with the patch: tests/test_arguments.py::test_nargs_tup_composite[opts2]",
+    "regression with the patch: tests/test_arguments.py::test_nargs_tup_composite[opts3]",
+    "regression with the patch: tests/test_arguments.py::test_path_allow_dash",
+    "regression with the patch: tests/test_arguments.py::test_stdout_default",
+    "regression with the patch: tests/test_basic.py::test_cast_multi_default[2-True-default5-expect5]",
+    "regression with the patch: tests/test_basic.py::test_choice_argument",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_custom_type",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_enum",
+    "regression with the patch: tests/test_basic.py::test_choice_argument_none",
+    "regression with the patch: tests/test_basic.py::test_choice_option",
+    "regression with the patch: tests/test_basic.py::test_datetime_option_custom",
+    "regression with the patch: tests/test_basic.py::test_datetime_option_default",
+    "regression with the patch: tests/test_basic.py::test_file_lazy_mode",
+    "regression with the patch: tests/test_basic.py::test_file_option",
+    "regression with the patch: tests/test_basic.py::test_path_option",
+    "regression with the patch: tests/test_chain.py::test_pipeline[args0-foo\\nbar-expect0]",
+    "... and 55 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-command-completion-variable",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable custom shell completion environment variable per Command\n\nAdd a complete_var parameter to Command and Group constructors to configure custom shell completion environment variables declaratively.\n\nMotivation: Developers distributing multiple nested tools under a single suite need to configure custom completion environment variable names on a Command to avoid conflicts with default auto-derived variables.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a suite of nested tools that all share the same base command structure, which causes conflicts with the default auto-derived shell completion environment variables. It is currently difficult to manage these collisions because I cannot declaratively specify unique variable names for each command. I would like the ability to pass a custom environment variable name to the `Command` and `Group` constructors to ensure each tool's completion logic remains isolated.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 121,
+  "output_tokens": 86,
+  "thinking_tokens": 0,
+  "seconds": 13.37
+ }
+}

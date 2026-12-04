@@ -54,7 +54,7 @@
     "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[30m]",
     "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[37m]",
     "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[38:2:255:0:0m]",
-    "... and 2034 more regressions"
+    "... and 2058 more regressions"
    ],
    "actions": [
     "implementation revised"
@@ -84,7 +84,7 @@
     "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[29m]",
     "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[2J]",
     "regression with the patch: tests/test_compat.py::test_ansi_re_matches_whole_sequence[\\x1b[30m]",
-    "... and 2036 more regressions"
+    "... and 2060 more regressions"
    ],
    "actions": [
     "implementation revised"

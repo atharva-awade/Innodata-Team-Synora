@@ -1,9 +1,9 @@
 {
  "chosen": [
-  "configurable-argument-help-heading",
-  "range-step-constraint",
-  "result-assertion-helpers",
   "custom-confirm-labels",
+  "range-step-constraint",
+  "dynamic-envvar-name-hook",
+  "result-assertion-helpers",
   "case-insensitive-shell-completion"
  ],
  "quality": {
@@ -1247,37 +1247,37 @@
    ]
   }
  ],
- "min_distance": 0.9445,
+ "min_distance": 0.9452,
  "order": [
   {
-   "task": "configurable-argument-help-heading",
-   "quality": 0.9625,
+   "task": "custom-confirm-labels",
+   "quality": 0.801,
    "nearest": null,
    "distance_to_nearest": null
   },
   {
    "task": "range-step-constraint",
    "quality": 0.7414,
-   "nearest": "configurable-argument-help-heading",
-   "distance_to_nearest": 0.9905
+   "nearest": "custom-confirm-labels",
+   "distance_to_nearest": 0.9901
+  },
+  {
+   "task": "dynamic-envvar-name-hook",
+   "quality": 0.7377,
+   "nearest": "custom-confirm-labels",
+   "distance_to_nearest": 0.9862
   },
   {
    "task": "result-assertion-helpers",
    "quality": 0.8216,
-   "nearest": "configurable-argument-help-heading",
-   "distance_to_nearest": 0.9904
-  },
-  {
-   "task": "custom-confirm-labels",
-   "quality": 0.801,
-   "nearest": "configurable-argument-help-heading",
-   "distance_to_nearest": 0.9896
+   "nearest": "dynamic-envvar-name-hook",
+   "distance_to_nearest": 0.9799
   },
   {
    "task": "case-insensitive-shell-completion",
    "quality": 0.6479,
-   "nearest": "configurable-argument-help-heading",
-   "distance_to_nearest": 0.9445
+   "nearest": "dynamic-envvar-name-hook",
+   "distance_to_nearest": 0.9452
   }
  ],
  "flagged": {
@@ -1297,5 +1297,46 @@
    "design_sound"
   ]
  },
- "below_bar": {}
+ "below_bar": {
+  "command-error-callback": [
+   "tests miss too many broken implementations (67%)",
+   "the reference patch adds only 19 lines of library code"
+  ],
+  "option-value-delimiter": [
+   "tests accept 3 of 5 plausible wrong implementations"
+  ],
+  "result-assertion-helpers": [
+   "tests miss too many broken implementations (79%)"
+  ],
+  "runner-execution-timeout": [
+   "tests accept 2 of 6 plausible wrong implementations"
+  ],
+  "uuid-allow-hex": [
+   "tests accept 2 of 5 plausible wrong implementations",
+   "the reference patch adds only 16 lines of library code"
+  ],
+  "case-insensitive-shell-completion": [
+   "tests miss too many broken implementations (74%)"
+  ],
+  "configurable-argument-help-heading": [
+   "the reference patch adds only 4 lines of library code"
+  ],
+  "alphabetical-option-sorting": [
+   "the reference patch adds only 6 lines of library code"
+  ],
+  "cli-runner-mix-stderr-knob": [
+   "tests miss too many broken implementations (75%)",
+   "the reference patch adds only 16 lines of library code"
+  ],
+  "command-completion-callback": [
+   "feature tests run only 73% of the patch"
+  ],
+  "command-custom-help-sections": [
+   "tests accept 1 of 3 plausible wrong implementations",
+   "the reference patch adds only 5 lines of library code"
+  ],
+  "path-auto-create-parent": [
+   "the reference patch adds only 14 lines of library code"
+  ]
+ }
 }

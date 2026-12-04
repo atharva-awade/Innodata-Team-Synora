@@ -1994,20 +1994,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2021,14 +2036,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2577,7 +2601,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_clear_on_finish.py::test_c1_progressbar_clear_on_finish_default"
     ],
-    "seconds": 0.83,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -2600,7 +2624,7 @@
      "tests/test_feature_progressbar_clear_on_finish.py::test_c5_progressbar_clear_on_finish_manual_finish",
      "tests/test_guard_progressbar_clear_on_finish.py::test_guard_progressbar_lands_on_final_position"
     ],
-    "seconds": 0.65,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2616,7 +2640,7 @@
     "status": "survived",
     "how": "Run a progress bar with clear_on_finish=True on a TTY stream, complete it, and verify that the progress bar lines are cleared from the terminal.",
     "killed_by": [],
-    "seconds": 0.71,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2632,7 +2656,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.77,
+    "seconds": 0.51,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2648,7 +2672,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.96,
+    "seconds": 0.5,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2664,7 +2688,7 @@
     "status": "survived",
     "how": "On a Windows platform or with os.name mocked to nt, run a progress bar on a TTY stream with clear_on_finish=True, complete it, and verify that ANSI escape sequences are written to the output stream.",
     "killed_by": [],
-    "seconds": 0.91,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2680,7 +2704,7 @@
     "status": "survived",
     "how": "Run a progress bar on a POSIX TTY stream with clear_on_finish=True, complete it, and verify that ANSI escape sequences are written to the output stream.",
     "killed_by": [],
-    "seconds": 1.03,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2696,7 +2720,7 @@
     "status": "survived",
     "how": "Run a progress bar with clear_on_finish=False on a TTY stream, complete it, and verify that AFTER_BAR is written to the output stream preserving existing behavior.",
     "killed_by": [],
-    "seconds": 1.08,
+    "seconds": 0.5,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2714,7 +2738,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_clear_on_finish.py::test_c1_progressbar_clear_on_finish_default"
     ],
-    "seconds": 0.67,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2732,7 +2756,7 @@
     "killed_by": [
      "tests/test_feature_progressbar_clear_on_finish.py::test_c1_progressbar_clear_on_finish_default"
     ],
-    "seconds": 0.68,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    },
@@ -2748,7 +2772,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.6,
+    "seconds": 0.52,
     "triage": "",
     "aligned": false
    },
@@ -2764,7 +2788,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.87,
+    "seconds": 0.5,
     "triage": "",
     "aligned": false
    },
@@ -2783,7 +2807,7 @@
      "tests/test_feature_progressbar_clear_on_finish.py::test_c4_progressbar_clear_on_finish_hidden_or_not_tty",
      "tests/test_guard_progressbar_clear_on_finish.py::test_guard_progressbar_hidden_manual"
     ],
-    "seconds": 0.6,
+    "seconds": 0.53,
     "triage": "",
     "aligned": true
    },
@@ -2799,7 +2823,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.59,
+    "seconds": 0.67,
     "triage": "",
     "aligned": false
    }

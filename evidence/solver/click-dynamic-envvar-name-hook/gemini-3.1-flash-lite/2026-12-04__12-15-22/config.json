@@ -1,0 +1,24 @@
+{
+    "job_name": "2026-12-04__12-15-22",
+    "jobs_dir": "<repo>/evidence/solver/click-dynamic-envvar-name-hook/gemini-3.1-flash-lite",
+    "n_concurrent_trials": 1,
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "gemini-cli",
+            "model_name": "gemini/gemini-3.1-flash-lite",
+            "kwargs": {
+                "version": "0.45.3"
+            }
+        }
+    ],
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-dynamic-envvar-name-hook"
+        }
+    ]
+}

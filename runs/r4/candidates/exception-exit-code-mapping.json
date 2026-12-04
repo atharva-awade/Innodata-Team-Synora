@@ -1,0 +1,95 @@
+{
+ "axis": "errors-and-exit",
+ "slug": "exception-exit-code-mapping",
+ "title": "Exception-to-exit-code mapping on Command and Context",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c1_command_exception_exit_codes (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c2_context_exception_exit_codes (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c3_exception_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c4_nested_groups_lookup (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c6_override_defaults (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c7_error_display (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "edit 5: search text matches 0 times; the closest line in the file is 'def __init__(' in src/click/core.py",
+    "edit 6: search text matches 0 times; the closest line in the file is 'except OSError as e:' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "edit 1: search text matches 0 times; the closest line in the file is 'from ._utils import FLAG_NEEDS_VALUE' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "edit 8: search text matches 0 times; the closest line in the file is '# Every handler below takes the same two steps: propagate when' in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c1_command_exception_exit_codes (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c2_context_exception_exit_codes (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c3_exception_precedence (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c4_nested_groups_lookup (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c5_standalone_mode_false (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c6_override_defaults (failed)",
+    "feature test does not pass with the patch: tests/test_feature_exception_exit_code_mapping.py::test_c7_error_display (failed)",
+    "guard test breaks with the patch: tests/test_guard_exception_exit_code_mapping.py::test_guard_click_exception_default_exit_code",
+    "guard test breaks with the patch: tests/test_guard_exception_exit_code_mapping.py::test_guard_usage_error_exit_code",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[12-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[7.9-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[False-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[Sentinel.UNSET-Error: Missing argument 'A...'.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[True-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[Yo-Error: Invalid value for '[A]...': Value must be an iterable.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default10-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default11-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default12-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default13-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default14-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default15-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default16-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default17-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default18-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default19-Error: Invalid value for '[A]...': Takes 2 values but 3 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default20-Error: Invalid value for '[A]...': Takes 2 values but 0 were given.]",
+    "regression with the patch: tests/test_arguments.py::test_bad_defaults_for_nargs[default21-Error: Invalid value for '[A]...': Takes 2 values but 1 was given.]",
+    "... and 126 more regressions"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

@@ -1,0 +1,62 @@
+{
+ "axis": "help-output",
+ "slug": "command-usage-prefix-hook",
+ "title": "Custom usage prefix and formatting hook on Command",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_usage_prefix_hook.py::test_c2_format_usage_invocation (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_usage_prefix_hook.py::test_c3_get_usage_and_help (failed)",
+    "feature test does not pass with the patch: tests/test_feature_command_usage_prefix_hook.py::test_c5_group_subcommand_usage (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_usage_prefix_hook.py::test_c5_group_subcommand_usage (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_command_usage_prefix_hook.py::test_c3_get_usage_and_help (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5, C6, C7",
+    "no feature tests were collected with the patch applied"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5, C6, C7"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

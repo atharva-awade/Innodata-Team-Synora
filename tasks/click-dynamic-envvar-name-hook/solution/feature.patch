@@ -1,0 +1,89 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..5872234 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2319,6 +2319,7 @@ class Parameter(ABC):
+     is_eager: bool
+     metavar: str | None
+     envvar: str | cabc.Sequence[str] | None
++    envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None
+     _custom_shell_complete: (
+         t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None
+     )
+@@ -2352,6 +2353,7 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+@@ -2380,6 +2382,7 @@ class Parameter(ABC):
+         self.is_eager = is_eager
+         self.metavar = metavar
+         self.envvar = envvar
++        self.envvar_resolver = envvar_resolver
+         self._custom_shell_complete = shell_complete
+         self.deprecated = deprecated
+ 
+@@ -2724,6 +2727,27 @@ class Parameter(ABC):
+ 
+         :meta private:
+         """
++        if self.envvar_resolver is not None:
++            resolved = self.envvar_resolver(ctx, self)
++            if resolved is not None:
++                if isinstance(resolved, str):
++                    if resolved:
++                        rv = os.environ.get(resolved)
++                        if rv:
++                            return rv
++                else:
++                    try:
++                        iterator = iter(resolved)
++                    except TypeError:
++                        iterator = None
++
++                    if iterator is not None:
++                        for envvar in iterator:
++                            if envvar:
++                                rv = os.environ.get(envvar)
++                                if rv:
++                                    return rv
++
+         if not self.envvar:
+             return None
+ 
+@@ -2999,6 +3023,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3007,6 +3032,7 @@ class Option(Parameter):
+             multiple=multiple,
+             deprecated=deprecated,
+             help=help,
++            envvar_resolver=envvar_resolver,
+             **attrs,
+         )
+ 
+@@ -3715,6 +3741,7 @@ class Argument(Parameter):
+         param_decls: cabc.Sequence[str],
+         required: bool | None = None,
+         help: str | None = None,
++        envvar_resolver: t.Callable[[Context, Parameter], str | cabc.Sequence[str] | None] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         # Auto-detect the requirement status of the argument if not explicitly set.
+@@ -3730,7 +3757,7 @@ class Argument(Parameter):
+         if "multiple" in attrs:
+             raise TypeError("__init__() got an unexpected keyword argument 'multiple'.")
+ 
+-        super().__init__(param_decls, required=required, help=help, **attrs)
++        super().__init__(param_decls, required=required, help=help, envvar_resolver=envvar_resolver, **attrs)
+ 
+     @property
+     def human_readable_name(self) -> str:

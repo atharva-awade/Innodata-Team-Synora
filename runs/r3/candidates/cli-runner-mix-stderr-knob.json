@@ -1992,20 +1992,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2019,14 +2034,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2527,7 +2551,7 @@
    "clauses": 5,
    "feature_tests": 5,
    "guard_tests": 3,
-   "regression_tests": 2410,
+   "regression_tests": 2434,
    "repair_rounds": 3,
    "patch_files": 1,
    "patch_lines_added": 18,
@@ -2587,7 +2611,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.84,
+    "seconds": 0.51,
     "triage": "equivalent",
     "aligned": null
    },
@@ -2608,7 +2632,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c4_mix_stderr_true_retains_independent_stderr",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c5_mix_stderr_true_capture_fd_mixes_stderr_and_retains_stderr"
     ],
-    "seconds": 0.65,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2628,7 +2652,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c4_mix_stderr_true_retains_independent_stderr",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c5_mix_stderr_true_capture_fd_mixes_stderr_and_retains_stderr"
     ],
-    "seconds": 0.72,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2644,7 +2668,7 @@
     "status": "survived",
     "how": "Initialize CliRunner with mix_stderr=True, invoke a command that writes to standard error, and assert that Result.stdout contains the standard error text.",
     "killed_by": [],
-    "seconds": 0.84,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2660,7 +2684,7 @@
     "status": "survived",
     "how": "Initialize CliRunner with mix_stderr=True, invoke a command that writes to standard error, and assert that Result.stdout contains the standard error text.",
     "killed_by": [],
-    "seconds": 0.73,
+    "seconds": 0.5,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2676,7 +2700,7 @@
     "status": "survived",
     "how": "Initialize CliRunner with mix_stderr=True, invoke a command that writes to standard error, and assert that Result.stdout contains the standard error text.",
     "killed_by": [],
-    "seconds": 0.58,
+    "seconds": 0.5,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2696,7 +2720,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c4_mix_stderr_true_retains_independent_stderr",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c5_mix_stderr_true_capture_fd_mixes_stderr_and_retains_stderr"
     ],
-    "seconds": 0.62,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2715,7 +2739,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c4_mix_stderr_true_retains_independent_stderr",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c5_mix_stderr_true_capture_fd_mixes_stderr_and_retains_stderr"
     ],
-    "seconds": 0.67,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2735,7 +2759,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c4_mix_stderr_true_retains_independent_stderr",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c5_mix_stderr_true_capture_fd_mixes_stderr_and_retains_stderr"
     ],
-    "seconds": 0.6,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2756,7 +2780,7 @@
      "tests/test_guard_cli_runner_mix_stderr_knob.py::test_guard_cli_runner_default_output",
      "tests/test_guard_cli_runner_mix_stderr_knob.py::test_guard_cli_runner_env"
     ],
-    "seconds": 0.58,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -2774,7 +2798,7 @@
     "killed_by": [
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c1_mix_stderr_init_default_and_attribute"
     ],
-    "seconds": 0.71,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -2799,7 +2823,7 @@
      "tests/test_guard_cli_runner_mix_stderr_knob.py::test_guard_cli_runner_default_output",
      "tests/test_guard_cli_runner_mix_stderr_knob.py::test_guard_cli_runner_env"
     ],
-    "seconds": 0.87,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -2823,7 +2847,7 @@
      "tests/test_guard_cli_runner_mix_stderr_knob.py::test_guard_cli_runner_default_output",
      "tests/test_guard_cli_runner_mix_stderr_knob.py::test_guard_cli_runner_env"
     ],
-    "seconds": 0.66,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2842,7 +2866,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c1_mix_stderr_init_default_and_attribute",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c3_mix_stderr_false_keeps_streams_separate"
     ],
-    "seconds": 0.66,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    },
@@ -2862,7 +2886,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c4_mix_stderr_true_retains_independent_stderr",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c5_mix_stderr_true_capture_fd_mixes_stderr_and_retains_stderr"
     ],
-    "seconds": 0.64,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    },
@@ -2880,7 +2904,7 @@
     "killed_by": [
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c3_mix_stderr_false_keeps_streams_separate"
     ],
-    "seconds": 0.72,
+    "seconds": 0.55,
     "triage": "",
     "aligned": true
    },
@@ -2900,7 +2924,7 @@
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c4_mix_stderr_true_retains_independent_stderr",
      "tests/test_feature_cli_runner_mix_stderr_knob.py::test_c5_mix_stderr_true_capture_fd_mixes_stderr_and_retains_stderr"
     ],
-    "seconds": 0.71,
+    "seconds": 0.55,
     "triage": "",
     "aligned": true
    },
@@ -2916,7 +2940,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.68,
+    "seconds": 0.5,
     "triage": "",
     "aligned": false
    }

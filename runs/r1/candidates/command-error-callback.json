@@ -2044,20 +2044,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2071,14 +2086,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2579,7 +2603,7 @@
    "clauses": 6,
    "feature_tests": 7,
    "guard_tests": 4,
-   "regression_tests": 2410,
+   "regression_tests": 2434,
    "repair_rounds": 4,
    "patch_files": 1,
    "patch_lines_added": 22,
@@ -2656,7 +2680,7 @@
      "tests/test_guard_command_error_callback.py::test_guard_abort_exception_standalone",
      "tests/test_guard_command_error_callback.py::test_guard_click_exception_standalone"
     ],
-    "seconds": 0.66,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -2672,7 +2696,7 @@
     "status": "survived",
     "how": "Trigger an exception during command execution and verify that on_error is invoked successfully without a NameError regarding the context.",
     "killed_by": [],
-    "seconds": 0.65,
+    "seconds": 0.62,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2688,7 +2712,7 @@
     "status": "survived",
     "how": "Configure command context settings with overlapping extra parameters and verify correct precedence handling.",
     "killed_by": [],
-    "seconds": 0.58,
+    "seconds": 0.59,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2704,7 +2728,7 @@
     "status": "survived",
     "how": "Provide context settings on a command and verify that default settings are correctly applied when not overridden.",
     "killed_by": [],
-    "seconds": 0.59,
+    "seconds": 0.56,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2720,7 +2744,7 @@
     "status": "survived",
     "how": "Configure a command with custom context settings and verify that those settings affect command execution.",
     "killed_by": [],
-    "seconds": 0.76,
+    "seconds": 0.58,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2747,7 +2771,7 @@
      "tests/test_guard_command_error_callback.py::test_guard_non_standalone_propagates",
      "tests/test_guard_command_error_callback.py::test_guard_successful_command"
     ],
-    "seconds": 0.58,
+    "seconds": 0.67,
     "triage": "",
     "aligned": null
    },
@@ -2774,7 +2798,7 @@
      "tests/test_guard_command_error_callback.py::test_guard_non_standalone_propagates",
      "tests/test_guard_command_error_callback.py::test_guard_successful_command"
     ],
-    "seconds": 0.58,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2790,7 +2814,7 @@
     "status": "survived",
     "how": "Invoke a command that raises an exception and verify that the context scope cleanup is deferred during execution.",
     "killed_by": [],
-    "seconds": 0.65,
+    "seconds": 0.63,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2806,7 +2830,7 @@
     "status": "survived",
     "how": "Invoke a command with arguments and options that raises an exception, verifying that argument parsing is executed prior to the error.",
     "killed_by": [],
-    "seconds": 0.7,
+    "seconds": 0.51,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2825,7 +2849,7 @@
      "tests/test_feature_command_error_callback.py::test_c3_abort_exception_callback",
      "tests/test_guard_command_error_callback.py::test_guard_abort_exception_standalone"
     ],
-    "seconds": 0.62,
+    "seconds": 0.64,
     "triage": "",
     "aligned": null
    },
@@ -2844,7 +2868,7 @@
      "tests/test_feature_command_error_callback.py::test_c3_abort_exception_callback",
      "tests/test_guard_command_error_callback.py::test_guard_abort_exception_standalone"
     ],
-    "seconds": 0.6,
+    "seconds": 0.59,
     "triage": "",
     "aligned": null
    },
@@ -2862,7 +2886,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c3_abort_exception_callback"
     ],
-    "seconds": 0.58,
+    "seconds": 0.67,
     "triage": "",
     "aligned": null
    },
@@ -2880,7 +2904,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c3_abort_exception_callback"
     ],
-    "seconds": 0.57,
+    "seconds": 0.64,
     "triage": "",
     "aligned": null
    },
@@ -2898,7 +2922,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c3_abort_exception_callback"
     ],
-    "seconds": 0.58,
+    "seconds": 0.64,
     "triage": "",
     "aligned": null
    },
@@ -2917,7 +2941,7 @@
      "tests/test_feature_command_error_callback.py::test_c4_eof_error_callback",
      "tests/test_feature_command_error_callback.py::test_c4_keyboard_interrupt_callback"
     ],
-    "seconds": 0.65,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -2936,7 +2960,7 @@
      "tests/test_feature_command_error_callback.py::test_c4_eof_error_callback",
      "tests/test_feature_command_error_callback.py::test_c4_keyboard_interrupt_callback"
     ],
-    "seconds": 0.6,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2952,7 +2976,7 @@
     "status": "survived",
     "how": "Invoke a command that raises an exception and verify that the on_error callback receives the active context instance as its first argument.",
     "killed_by": [],
-    "seconds": 0.69,
+    "seconds": 0.55,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2968,7 +2992,7 @@
     "status": "survived",
     "how": "Invoke a command that raises an exception and verify that the on_error callback receives the active context instance when available.",
     "killed_by": [],
-    "seconds": 0.6,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -2987,7 +3011,7 @@
      "tests/test_feature_command_error_callback.py::test_c4_eof_error_callback",
      "tests/test_feature_command_error_callback.py::test_c4_keyboard_interrupt_callback"
     ],
-    "seconds": 0.65,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -3007,7 +3031,7 @@
      "tests/test_feature_command_error_callback.py::test_c5_no_on_error_standard_handling",
      "tests/test_guard_command_error_callback.py::test_guard_click_exception_standalone"
     ],
-    "seconds": 0.6,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -3027,7 +3051,7 @@
      "tests/test_feature_command_error_callback.py::test_c5_no_on_error_standard_handling",
      "tests/test_guard_command_error_callback.py::test_guard_click_exception_standalone"
     ],
-    "seconds": 0.55,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -3045,7 +3069,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c2_click_exception_callback"
     ],
-    "seconds": 0.77,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -3063,7 +3087,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c2_click_exception_callback"
     ],
-    "seconds": 0.68,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -3081,7 +3105,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c2_click_exception_callback"
     ],
-    "seconds": 0.71,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -3106,7 +3130,7 @@
      "tests/test_guard_command_error_callback.py::test_guard_abort_exception_standalone",
      "tests/test_guard_command_error_callback.py::test_guard_click_exception_standalone"
     ],
-    "seconds": 0.7,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    },
@@ -3124,7 +3148,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c2_click_exception_callback"
     ],
-    "seconds": 0.64,
+    "seconds": 0.52,
     "triage": "",
     "aligned": true
    },
@@ -3142,7 +3166,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c3_abort_exception_callback"
     ],
-    "seconds": 0.56,
+    "seconds": 0.58,
     "triage": "",
     "aligned": true
    },
@@ -3180,7 +3204,7 @@
      "tests/test_feature_command_error_callback.py::test_c5_no_on_error_standard_handling",
      "tests/test_guard_command_error_callback.py::test_guard_click_exception_standalone"
     ],
-    "seconds": 0.52,
+    "seconds": 0.55,
     "triage": "",
     "aligned": true
    },
@@ -3198,7 +3222,7 @@
     "killed_by": [
      "tests/test_feature_command_error_callback.py::test_c6_standalone_mode_false_no_callback"
     ],
-    "seconds": 0.73,
+    "seconds": 0.65,
     "triage": "",
     "aligned": true
    }

@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-parameter-shell-complete-callback",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"parameter-shell-complete-callback\",\n \"title\": \"Parameter-level dynamic shell completion callback\",\n \"axis\": \"shell-completion\",\n \"summary\": \"Attach a dynamic shell completion callback directly to an option or argument without defining a custom parameter type.\",\n \"motivation\": \"Click currently delegates shell completion entirely to parameter types via ParamType.shell_complete, leaving no convenient way to attach inline completion functions directly to individual parameters without subclassing ParamType.\",\n \"interface\": [\n  \"click.core.Parameter.__init__(self, param_decls: cabc.Sequence[str] | None = None, type: types.ParamType[t.Any] | t.Any | None = None, required: bool = False, default: t.Any | t.Callable[[], t.Any] | None = UNSET, callback: t.Callable[[Context, Parameter, t.Any], t.Any] | None = None, nargs: int | None = None, multiple: bool = False, metavar: str | None = None, expose_value: bool = True, is_eager: bool = False, envvar: str | cabc.Sequence[str] | None = None, shell_complete: t.Callable[[Context, Parameter, str], list[CompletionItem] | list[str]] | None = None, deprecated: bool | str = False, help: str | None = None)\",\n  \"click.core.Parameter.shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]\",\n  \"click.shell_completion.ShellComplete.get_completions(self, args: list[str], incomplete: str) -> list[CompletionItem[str]]\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"Parameter.__init__ must accept a shell_complete keyword argument and store the provided callable for custom shell completion.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must\",\n   \"text\": \"If the custom shell_complete callback returns a non-iterable value such as None, Parameter.shell_complete must raise a TypeError.\"\n  },\n  {\n   \"id\": \"C7\",\n   \"kind\": \"must_not\",\n   \"text\": \"Parameter.shell_complete must not invoke the parameter type's shell_complete method when a custom shell_complete callback is defined and successfully executed.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Inline shell completion callback on an option\",\n   \"language\": \"python\",\n   \"code\": \"@click.command()\\n@click.option(\\\"--fruit\\\", shell_complete=lambda ctx, param, incomplete: [\\\"apple\\\", \\\"banana\\\", \\\"cherry\\\"])\\ndef cli(fruit):\\n    pass\"\n  },\n  {\n   \"title\": \"Executing completion for the option\",\n   \"language\": \"console\",\n   \"code\": \"$ _CLI_COMPLETE=bash_complete cli --fruit b\\napple\\nbanana\\ncherry\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: ParamType.shell_complete behavior for parameters without a custom callback.\",\n  \"Out of scope: Asynchronous shell completion callbacks.\",\n  \"Unchanged: Standard validation and parsing for parameter values.\",\n  \"Unchanged: Parameter.shell_complete must check if a custom shell_complete callback is defined and invoke it with (ctx, param, incomplete) in preference to the parameter type's default completion method.\",\n  \"Unchanged: When the custom shell_complete callback returns a list of plain strings, Parameter.shell_complete must automatically convert each string into a CompletionItem instance.\",\n  \"Unchanged: The custom shell_complete callback must operate correctly on both Option and Argument instances regardless of multiple, nargs, or other parameter attributes.\",\n  \"Unchanged: ShellComplete.get_completions must successfully route completion resolution through Parameter.shell_complete when completing a parameter defined with a custom callback.\"\n ]\n}\n\nTest module:\nimport pytest\nfrom click.core import Option, Argument, Context, Command\nfrom click.shell_completion import CompletionItem, ShellComplete\n\ndef test_c1_parameter_init_accepts_shell_complete():\n    def dummy_complete(ctx, param, incomplete):\n        return []\n    opt = Option([\"--test\"], shell_complete=dummy_complete)\n    assert opt.shell_complete is dummy_complete\n\n\ndef test_c6_shell_complete_raises_type_error():\n    def bad_complete(ctx, param, incomplete):\n        return None\n\n    ctx = Context(Command(\"cli\"))\n    opt = Option([\"--bad\"], shell_complete=bad_complete)\n    with pytest.raises(TypeError):\n        opt.shell_complete(ctx, \"\")\n\ndef test_c7_type_shell_complete_not_invoked():\n    type_called = False\n    class SpyType(click.ParamType):\n        def shell_complete(self, ctx, incomplete):\n            nonlocal type_called\n            type_called = True\n            return [CompletionItem(\"type\")]\n\n    def custom_complete(ctx, param, incomplete):\n        return [CompletionItem(\"custom\")]\n\n    ctx = Context(Command(\"cli\"))\n    opt = Option([\"--opt\"], type=SpyType(), shell_complete=custom_complete)\n    items = opt.shell_complete(ctx, \"\")\n    assert len(items) == 1\n    assert items[0].value == \"custom\"\n    assert not type_called\n\n\nFailure output (with the implementation applied):\n________________ test_c1_parameter_init_accepts_shell_complete _________________\ntests/test_feature_parameter_shell_complete_callback.py:9: in test_c1_parameter_init_accepts_shell_complete\n    assert opt.shell_complete is dummy_complete\nE   assert shell_complete is <function test_c1_parameter_init_accepts_shell_complete.<locals>.dummy_complete at 0x<addr>>\nE    +  where shell_complete = <Option test>.shell_complete\n\n___________________ test_c7_type_shell_complete_not_invoked ____________________\ntests/test_feature_parameter_shell_complete_callback.py:65: in test_c7_type_shell_complete_not_invoked\n    class SpyType(click.ParamType):\n                  ^^^^^\nE   NameError: name 'click' is not defined\n2 failed, 2442 passed, 24 skipped, 31000 deselected, 1 xfailed in <time>\n\nImplementation diff:\ndiff --git a/src/click/core.py b/src/click/core.py\nindex e4b6b57..7deed63 100644\n--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2877,13 +2877,14 @@ class Parameter(ABC):\n         \"\"\"\n         if self._custom_shell_complete is not None:\n             results = self._custom_shell_complete(ctx, self, incomplete)\n+            items = list(_check_iter(results))\n \n-            if results and isinstance(results[0], str):\n-                from click.shell_completion import CompletionItem\n+            from click.shell_completion import CompletionItem\n \n-                results = [CompletionItem(c) for c in results]\n-\n-            return t.cast(\"list[CompletionItem]\", results)\n+            return [\n+                CompletionItem(item) if isinstance(item, str) else item\n+                for item in items\n+            ]\n \n         return self.type.shell_complete(ctx, self, incomplete)\n \n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C1\"\n  ],\n  \"reason\": \"The implementation fails to store the custom shell_complete callback as an attribute accessible via the name 'shell_complete' on the Parameter instance. Instead, it stores it in a private attribute '_custom_shell_complete', causing the test that checks for the existence of the attribute 'shell_complete' to fail.\",\n  \"clause_fix\": \"Parameter.__init__ must store the provided shell_complete callable in an attribute named 'shell_complete'.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 1882,
+  "output_tokens": 125,
+  "thinking_tokens": 0,
+  "seconds": 3.34
+ }
+}

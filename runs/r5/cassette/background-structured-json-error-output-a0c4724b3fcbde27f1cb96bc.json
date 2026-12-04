@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-structured-json-error-output",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Structured JSON error output mode for command failures\n\nIntroduce json_errors configuration and CLICK_JSON_ERRORS environment variable to serialize Click exceptions into JSON output on standard error.\n\nMotivation: Click currently only formats errors as plain text strings intended for human terminal users, lacking any built-in mechanism for machine-readable JSON error output.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building an automated pipeline that relies on your CLI tool, but handling command failures is difficult because the error messages are formatted strictly for human readers. It is awkward to parse these plain text strings whenever a process exits with a non-zero status. I would like the option to enable a JSON output mode for errors so that my scripts can programmatically consume and react to failure details.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 123,
+  "output_tokens": 78,
+  "thinking_tokens": 0,
+  "seconds": 4.39
+ }
+}

@@ -1993,20 +1993,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2020,14 +2035,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2528,7 +2552,7 @@
    "clauses": 6,
    "feature_tests": 6,
    "guard_tests": 4,
-   "regression_tests": 2410,
+   "regression_tests": 2434,
    "repair_rounds": 2,
    "patch_files": 1,
    "patch_lines_added": 23,
@@ -2593,7 +2617,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c2_timeout_raises_timeout_error",
      "tests/test_feature_runner_execution_timeout.py::test_c3_timeout_catches_and_sets_result"
     ],
-    "seconds": 3.64,
+    "seconds": 3.68,
     "triage": "",
     "aligned": null
    },
@@ -2612,7 +2636,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c2_timeout_raises_timeout_error",
      "tests/test_feature_runner_execution_timeout.py::test_c3_timeout_catches_and_sets_result"
     ],
-    "seconds": 3.76,
+    "seconds": 3.7,
     "triage": "",
     "aligned": null
    },
@@ -2635,7 +2659,7 @@
      "tests/test_guard_runner_execution_timeout.py::test_guard_runner_invoke_env",
      "tests/test_guard_runner_execution_timeout.py::test_guard_runner_invoke_exit_code"
     ],
-    "seconds": 1.66,
+    "seconds": 1.58,
     "triage": "",
     "aligned": null
    },
@@ -2657,7 +2681,7 @@
      "tests/test_guard_runner_execution_timeout.py::test_guard_runner_invoke_env",
      "tests/test_guard_runner_execution_timeout.py::test_guard_runner_invoke_exit_code"
     ],
-    "seconds": 1.62,
+    "seconds": 1.54,
     "triage": "",
     "aligned": null
    },
@@ -2679,7 +2703,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c4_timeout_captures_output",
      "tests/test_feature_runner_execution_timeout.py::test_c5_timeout_completes_within_timeout"
     ],
-    "seconds": 0.89,
+    "seconds": 0.74,
     "triage": "",
     "aligned": null
    },
@@ -2701,7 +2725,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c4_timeout_captures_output",
      "tests/test_feature_runner_execution_timeout.py::test_c5_timeout_completes_within_timeout"
     ],
-    "seconds": 0.7,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -2723,7 +2747,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c4_timeout_captures_output",
      "tests/test_feature_runner_execution_timeout.py::test_c5_timeout_completes_within_timeout"
     ],
-    "seconds": 0.68,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -2745,7 +2769,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c4_timeout_captures_output",
      "tests/test_feature_runner_execution_timeout.py::test_c5_timeout_completes_within_timeout"
     ],
-    "seconds": 0.75,
+    "seconds": 0.65,
     "triage": "",
     "aligned": null
    },
@@ -2761,7 +2785,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 1.6,
+    "seconds": 1.55,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2780,7 +2804,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c1_timeout_parameter_signature_and_default",
      "tests/test_feature_runner_execution_timeout.py::test_c5_timeout_completes_within_timeout"
     ],
-    "seconds": 1.66,
+    "seconds": 1.58,
     "triage": "",
     "aligned": null
    },
@@ -2799,7 +2823,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c2_timeout_raises_timeout_error",
      "tests/test_feature_runner_execution_timeout.py::test_c3_timeout_catches_and_sets_result"
     ],
-    "seconds": 3.71,
+    "seconds": 3.64,
     "triage": "",
     "aligned": null
    },
@@ -2815,7 +2839,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 3.68,
+    "seconds": 3.66,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2831,7 +2855,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 3.69,
+    "seconds": 3.62,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2850,7 +2874,7 @@
      "tests/test_feature_runner_execution_timeout.py::test_c2_timeout_raises_timeout_error",
      "tests/test_feature_runner_execution_timeout.py::test_c3_timeout_catches_and_sets_result"
     ],
-    "seconds": 1.57,
+    "seconds": 1.53,
     "triage": "",
     "aligned": null
    },
@@ -2868,7 +2892,7 @@
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c3_timeout_catches_and_sets_result"
     ],
-    "seconds": 1.62,
+    "seconds": 1.52,
     "triage": "",
     "aligned": null
    },
@@ -2886,7 +2910,7 @@
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c3_timeout_catches_and_sets_result"
     ],
-    "seconds": 1.6,
+    "seconds": 1.52,
     "triage": "",
     "aligned": null
    },
@@ -2902,7 +2926,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 3.74,
+    "seconds": 3.65,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2918,7 +2942,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 1.52,
+    "seconds": 1.55,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2936,7 +2960,7 @@
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c2_timeout_raises_timeout_error"
     ],
-    "seconds": 1.52,
+    "seconds": 1.5,
     "triage": "",
     "aligned": null
    },
@@ -2954,7 +2978,7 @@
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c2_timeout_raises_timeout_error"
     ],
-    "seconds": 1.52,
+    "seconds": 1.54,
     "triage": "",
     "aligned": null
    },
@@ -2970,7 +2994,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 3.67,
+    "seconds": 3.62,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2986,7 +3010,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 1.53,
+    "seconds": 1.51,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -3002,7 +3026,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 1.67,
+    "seconds": 1.5,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -3019,9 +3043,10 @@
     "how": "tests failed",
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c1_timeout_parameter_signature_and_default",
-     "tests/test_guard_runner_execution_timeout.py::test_guard_runner_invoke_catch_exceptions_false"
+     "tests/test_guard_runner_execution_timeout.py::test_guard_runner_invoke_basic",
+     "tests/test_guard_runner_execution_timeout.py::test_guard_runner_invoke_env"
     ],
-    "seconds": 1.6,
+    "seconds": 1.52,
     "triage": "",
     "aligned": true
    },
@@ -3039,7 +3064,7 @@
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c2_timeout_raises_timeout_error"
     ],
-    "seconds": 1.52,
+    "seconds": 1.5,
     "triage": "",
     "aligned": true
    },
@@ -3057,7 +3082,7 @@
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c3_timeout_catches_and_sets_result"
     ],
-    "seconds": 1.6,
+    "seconds": 1.5,
     "triage": "",
     "aligned": true
    },
@@ -3075,7 +3100,7 @@
     "killed_by": [
      "tests/test_feature_runner_execution_timeout.py::test_c4_timeout_captures_output"
     ],
-    "seconds": 1.79,
+    "seconds": 1.52,
     "triage": "",
     "aligned": true
    },
@@ -3091,7 +3116,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 1.6,
+    "seconds": 1.51,
     "triage": "",
     "aligned": false
    },
@@ -3107,7 +3132,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 1.68,
+    "seconds": 1.57,
     "triage": "",
     "aligned": false
    }

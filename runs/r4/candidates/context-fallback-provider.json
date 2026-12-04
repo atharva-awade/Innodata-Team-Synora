@@ -1,0 +1,13 @@
+{
+ "axis": "context-defaults",
+ "slug": "context-fallback-provider",
+ "title": "Context-level fallback value provider for unsupplied parameters",
+ "status": "rejected",
+ "reason": "ModelError: model call failed after 8 attempts: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+ "gate": "error",
+ "rounds": [],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

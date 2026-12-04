@@ -33,7 +33,7 @@
     "regression with the patch: tests/test_termui.py::test_pipepager_less_detection_matches_stem[less.exe]",
     "regression with the patch: tests/test_termui.py::test_pipepager_less_detection_matches_stem[less]",
     "regression with the patch: tests/test_termui.py::test_pipepager_less_detection_matches_stem[not less]",
-    "... and 45 more regressions"
+    "... and 69 more regressions"
    ],
    "actions": [
     "implementation revised"

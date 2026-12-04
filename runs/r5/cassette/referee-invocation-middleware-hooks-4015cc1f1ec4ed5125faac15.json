@@ -1,0 +1,56 @@
+{
+ "request": {
+  "role": "referee-invocation-middleware-hooks",
+  "model": "gemini-3.1-flash-lite",
+  "system": "You referee a failing check between a feature contract, a test and an implementation\nthat were written separately. Decide which side disagrees with the contract.\n\nAnswer `tests` when the test asserts something the contract does not state, states\ndifferently, or leaves open. Answer `implementation` when the implementation breaks a\nclause. Answer `contract` only when the contract itself is ambiguous enough that both\nreadings are reasonable; then propose the exact clause wording that settles it.\nExplain the reason in terms of clause ids, without quoting implementation code.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"invocation-middleware-hooks\",\n \"title\": \"Invocation-level argument and environment middleware hooks on CliRunner\",\n \"axis\": \"testing-utilities\",\n \"summary\": \"Add argument_transform and env_transform middleware hooks to CliRunner to preprocess invocation arguments and environment variables globally.\",\n \"motivation\": \"Click currently requires explicitly passing environment variables and argument sequences to every .invoke() call, lacking runner-level hooks or middleware to pre-process invocation parameters globally.\",\n \"interface\": [\n  \"click.testing.CliRunner.__init__(self, charset: str = \\\"utf-8\\\", env: cabc.Mapping[str, str | None] | None = None, echo_stdin: bool = False, catch_exceptions: bool = True, capture: CaptureMode = \\\"sys\\\", argument_transform: t.Callable[[str | cabc.Sequence[str] | None], str | cabc.Sequence[str] | None] | None = None, env_transform: t.Callable[[cabc.Mapping[str, str | None] | None], cabc.Mapping[str, str | None] | None] | None = None) -> None\",\n  \"click.testing.CliRunner.make_env(self, overrides: cabc.Mapping[str, str | None] | None = None) -> cabc.Mapping[str, str | None]\",\n  \"click.testing.CliRunner.invoke(self, cli: Command, args: str | cabc.Sequence[str] | None = None, input: str | bytes | t.IO[t.Any] | None = None, env: cabc.Mapping[str, str | None] | None = None, catch_exceptions: bool | None = None, color: bool = False, **extra: t.Any) -> Result\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.__init__ must accept argument_transform and env_transform optional callables as keyword arguments and store them as instance attributes.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.invoke() must pass the args argument through the argument_transform callback (if configured) prior to argument splitting or parsing, using the callback return value as the effective arguments.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"CliRunner.invoke() must pass the env argument through the env_transform callback (if configured) prior to invocation isolation, using the callback return value as the overrides passed to make_env().\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When env_transform returns a mapping, CliRunner.make_env() must combine that mapping with the runner's default self.env dictionary, with transformed values taking precedence over self.env.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"If env_transform returns None, CliRunner.make_env() must treat the environment overrides as empty and return a dictionary containing only self.env.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must\",\n   \"text\": \"If argument_transform raises a ValueError with the exact message \\\"transform failed\\\", CliRunner.invoke() must propagate the ValueError without catching it, bypassing standard exception catching even when catch_exceptions=True.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Configuring CliRunner with argument and environment transforms\",\n   \"language\": \"python\",\n   \"code\": \"runner = CliRunner(argument_transform=lambda args: [\\\"--flag\\\"] + list(args) if isinstance(args, (list, tuple)) else [\\\"--flag\\\", args] if args else [\\\"--flag\\\"], env_transform=lambda env: {**(env or {}), \\\"CUSTOM_VAR\\\": \\\"1\\\"})\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: Direct manipulation of os.environ outside of CliRunner.isolation() or make_env().\",\n  \"Middleware hooks for command callbacks, context setup, or result processing.\",\n  \"Async command execution or non-blocking runners.\"\n ]\n}\n\nTest module:\nimport pytest\nimport click\nfrom click.testing import CliRunner\n\n\ndef test_c1_init_stores_transforms():\n    arg_tf = lambda a: a\n    env_tf = lambda e: e\n    runner = CliRunner(argument_transform=arg_tf, env_transform=env_tf)\n    assert runner.argument_transform is arg_tf\n    assert runner.env_transform is env_tf\n\n\ndef test_c2_invoke_transforms_args():\n    @click.command()\n    @click.argument(\"val\")\n    def cli(val):\n        click.echo(val)\n\n    runner = CliRunner(\n        argument_transform=lambda args:\n        [\"transformed\"] if args == [\"original\"] else args\n    )\n    result = runner.invoke(cli, [\"original\"])\n    assert result.exit_code == 0\n    assert \"transformed\" in result.output\n\n\ndef test_c3_invoke_transforms_env():\n    @click.command()\n    def cli():\n        import os\n        click.echo(os.environ.get(\"TEST_VAR\", \"\"))\n\n    runner = CliRunner(\n        env_transform=lambda env: {\"TEST_VAR\": \"transformed_val\"}\n    )\n    result = runner.invoke(cli, env={\"TEST_VAR\": \"orig\"})\n    assert result.exit_code == 0\n    assert \"transformed_val\" in result.output\n\n\ndef test_c4_make_env_combines_mapping():\n    runner = CliRunner(\n        env={\"DEFAULT\": \"default_val\", \"OVERLAP\": \"default_overlap\"},\n        env_transform=lambda env: {\n            \"OVERLAP\": \"transformed_overlap\",\n            \"NEW\": \"new_val\",\n        },\n    )\n    env = runner.make_env({\"IGNORED\": \"ignored\"})\n    assert env[\"DEFAULT\"] == \"default_val\"\n    assert env[\"OVERLAP\"] == \"transformed_overlap\"\n    assert env[\"NEW\"] == \"new_val\"\n\n\ndef test_c5_make_env_empty_on_none():\n    runner = CliRunner(\n        env={\"DEFAULT\": \"default_val\"}, env_transform=lambda env: None\n    )\n    env = runner.make_env({\"SOME\": \"val\"})\n    assert env == {\"DEFAULT\": \"default_val\"}\n\n\ndef test_c6_invoke_propagates_value_error():\n    @click.command()\n    def cli():\n        pass\n\n    def _raise_transform_failed(args):\n        raise ValueError(\"transform failed\")\n\n    runner = CliRunner(argument_transform=_raise_transform_failed)\n    with pytest.raises(ValueError, match=\"transform failed\"):\n        runner.invoke(cli, [\"foo\"], catch_exceptions=True)\n\n\nFailure output (with the implementation applied):\n______________________ test_c4_make_env_combines_mapping _______________________\ntests/test_feature_invocation_middleware_hooks.py:53: in test_c4_make_env_combines_mapping\n    assert env[\"OVERLAP\"] == \"transformed_overlap\"\nE   AssertionError: assert 'default_overlap' == 'transformed_overlap'\nE     \nE     - transformed_overlap\nE     + default_overlap\n\n________________________ test_c5_make_env_empty_on_none ________________________\ntests/test_feature_invocation_middleware_hooks.py:62: in test_c5_make_env_empty_on_none\n    assert env == {\"DEFAULT\": \"default_val\"}\nE   AssertionError: assert {'DEFAULT': '...'SOME': 'val'} == {'DEFAULT': 'default_val'}\nE     \nE     Omitting 1 identical items, use -vv to show\nE     Left contains 1 more item:\nE     {'SOME': 'val'}\nE     Use -v to get more diff\n\nImplementation diff:\ndiff --git a/src/click/testing.py b/src/click/testing.py\nindex 58696e9..2d5f85f 100644\n--- a/src/click/testing.py\n+++ b/src/click/testing.py\n@@ -355,6 +355,8 @@ class CliRunner:\n     echo_stdin: bool\n     catch_exceptions: bool\n     capture: CaptureMode\n+    argument_transform: t.Callable[[str | cabc.Sequence[str] | None], str | cabc.Sequence[str] | None] | None\n+    env_transform: t.Callable[[cabc.Mapping[str, str | None] | None], cabc.Mapping[str, str | None] | None] | None\n \n     def __init__(\n         self,\n@@ -363,6 +365,8 @@ class CliRunner:\n         echo_stdin: bool = False,\n         catch_exceptions: bool = True,\n         capture: CaptureMode = \"sys\",\n+        argument_transform: t.Callable[[str | cabc.Sequence[str] | None], str | cabc.Sequence[str] | None] | None = None,\n+        env_transform: t.Callable[[cabc.Mapping[str, str | None] | None], cabc.Mapping[str, str | None] | None] | None = None,\n     ) -> None:\n         if capture not in {\"sys\", \"fd\"}:\n             raise ValueError(\n@@ -377,6 +381,8 @@ class CliRunner:\n         self.echo_stdin = echo_stdin\n         self.catch_exceptions = catch_exceptions\n         self.capture = capture\n+        self.argument_transform = argument_transform\n+        self.env_transform = env_transform\n \n     def get_default_prog_name(self, cli: Command) -> str:\n         \"\"\"Given a command object it will return the default program name\n@@ -649,6 +655,12 @@ class CliRunner:\n         if catch_exceptions is None:\n             catch_exceptions = self.catch_exceptions\n \n+        if self.argument_transform is not None:\n+            args = self.argument_transform(args)\n+\n+        if self.env_transform is not None:\n+            env = self.env_transform(env)\n+\n         # Set up fd capture before isolation replaces sys.stdout and sys.stderr.\n         cap_out: _FDCapture | None = None\n         cap_err: _FDCapture | None = None\n",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "side": {
+     "enum": [
+      "tests",
+      "implementation",
+      "contract"
+     ],
+     "title": "Side",
+     "type": "string"
+    },
+    "clauses": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Clauses",
+     "type": "array"
+    },
+    "reason": {
+     "title": "Reason",
+     "type": "string"
+    },
+    "clause_fix": {
+     "default": "",
+     "title": "Clause Fix",
+     "type": "string"
+    }
+   },
+   "required": [
+    "side",
+    "clauses",
+    "reason"
+   ],
+   "title": "RefereeVerdict",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "{\n  \"side\": \"implementation\",\n  \"clauses\": [\n    \"C4\",\n    \"C5\"\n  ],\n  \"reason\": \"The implementation fails to correctly integrate the env_transform result within make_env(). According to C4, the transformed mapping must take precedence over self.env, and according to C5, if env_transform returns None, the overrides should be treated as empty. The implementation currently applies the transform in invoke() and passes the result directly to isolation, bypassing the logic required in make_env() to merge these values with the runner's default environment and handle the None case correctly.\"\n}",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 2584,
+  "output_tokens": 136,
+  "thinking_tokens": 0,
+  "seconds": 2.05
+ }
+}

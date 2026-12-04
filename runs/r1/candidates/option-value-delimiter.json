@@ -2000,20 +2000,35 @@
    "tests/test_utils/test_echo.py::test_echo_with_capsys",
    "tests/test_utils/test_echo.py::test_echo_writing_to_standard_error",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test0-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test1-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test2-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test3-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test4-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test5- less]",
@@ -2027,14 +2042,23 @@
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-cat]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test6-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test7-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test8-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- cat ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less ]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9- less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat ]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-cat]",
+   "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager[test9-less]",
    "tests/test_utils/test_echo_via_pager.py::test_echo_via_pager_yields_before_exception",
    "tests/test_utils/test_format_filename.py::test_filename_formatting",
    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[-abbreviation inside sentence]",
@@ -2535,7 +2559,7 @@
    "clauses": 5,
    "feature_tests": 5,
    "guard_tests": 3,
-   "regression_tests": 2410,
+   "regression_tests": 2434,
    "repair_rounds": 4,
    "patch_files": 1,
    "patch_lines_added": 32,
@@ -2607,7 +2631,7 @@
      "tests/test_guard_option_value_delimiter.py::test_guard_multiple_option",
      "tests/test_guard_option_value_delimiter.py::test_guard_option_help"
     ],
-    "seconds": 0.58,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2628,7 +2652,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c4_no_delimiter_no_splitting",
      "tests/test_guard_option_value_delimiter.py::test_guard_basic_option"
     ],
-    "seconds": 0.6,
+    "seconds": 0.56,
     "triage": "",
     "aligned": null
    },
@@ -2647,7 +2671,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c4_no_delimiter_no_splitting",
      "tests/test_guard_option_value_delimiter.py::test_guard_basic_option"
     ],
-    "seconds": 0.6,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2668,7 +2692,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c4_no_delimiter_no_splitting",
      "tests/test_guard_option_value_delimiter.py::test_guard_basic_option"
     ],
-    "seconds": 0.67,
+    "seconds": 0.55,
     "triage": "",
     "aligned": null
    },
@@ -2687,7 +2711,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string",
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.86,
+    "seconds": 0.54,
     "triage": "",
     "aligned": null
    },
@@ -2703,7 +2727,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.63,
+    "seconds": 0.56,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -2722,7 +2746,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string",
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.63,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2740,7 +2764,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.6,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -2756,7 +2780,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.63,
+    "seconds": 0.57,
     "triage": "equivalent",
     "aligned": null
    },
@@ -2774,7 +2798,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.58,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -2792,7 +2816,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.59,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -2810,7 +2834,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.53,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2828,7 +2852,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.62,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2844,7 +2868,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.65,
+    "seconds": 0.49,
     "triage": "equivalent",
     "aligned": null
    },
@@ -2862,7 +2886,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.59,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -2881,7 +2905,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string",
      "tests/test_feature_option_value_delimiter.py::test_c5_non_string_values_not_split"
     ],
-    "seconds": 0.6,
+    "seconds": 0.49,
     "triage": "",
     "aligned": null
    },
@@ -2899,7 +2923,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string"
     ],
-    "seconds": 0.58,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2917,7 +2941,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string"
     ],
-    "seconds": 0.59,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2935,7 +2959,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c5_non_string_values_not_split"
     ],
-    "seconds": 0.62,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -2953,7 +2977,7 @@
     "killed_by": [
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string"
     ],
-    "seconds": 0.61,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -2972,7 +2996,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string",
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.61,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -2991,7 +3015,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c2_delimiter_splits_string",
      "tests/test_feature_option_value_delimiter.py::test_c3_delimiter_multiple"
     ],
-    "seconds": 0.75,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -3013,7 +3037,7 @@
      "tests/test_guard_option_value_delimiter.py::test_guard_multiple_option",
      "tests/test_guard_option_value_delimiter.py::test_guard_option_help"
     ],
-    "seconds": 0.6,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -3038,7 +3062,7 @@
      "tests/test_guard_option_value_delimiter.py::test_guard_multiple_option",
      "tests/test_guard_option_value_delimiter.py::test_guard_option_help"
     ],
-    "seconds": 0.61,
+    "seconds": 0.55,
     "triage": "",
     "aligned": true
    },
@@ -3054,7 +3078,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.61,
+    "seconds": 0.65,
     "triage": "",
     "aligned": false
    },
@@ -3070,7 +3094,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.71,
+    "seconds": 0.67,
     "triage": "",
     "aligned": false
    },
@@ -3089,7 +3113,7 @@
      "tests/test_feature_option_value_delimiter.py::test_c4_no_delimiter_no_splitting",
      "tests/test_guard_option_value_delimiter.py::test_guard_basic_option"
     ],
-    "seconds": 0.6,
+    "seconds": 0.62,
     "triage": "",
     "aligned": true
    },
@@ -3105,7 +3129,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.58,
+    "seconds": 0.63,
     "triage": "",
     "aligned": false
    }

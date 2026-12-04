@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, Field, ValidationError
 
 from synora.ledger import Ledger
+from synora.text import strip_totals
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -65,6 +66,12 @@ class LLMResponse(BaseModel):
     seconds: float = 0.0
 
 
+def _loose_key(request: LLMRequest) -> str:
+    """The request key with pytest count lines and blank lines left out of the prompt."""
+    prompt = "\n".join(line for line in strip_totals(request.prompt).splitlines() if line.strip())
+    return request.model_copy(update={"prompt": prompt}).key()
+
+
 class Cassette:
     def __init__(self, folder: Path, mode: Mode):
         self.folder = folder
@@ -76,9 +83,31 @@ class Cassette:
 
     def get(self, request: LLMRequest) -> LLMResponse | None:
         path = self._path(request)
-        if not path.exists():
+        if path.exists():
+            return LLMResponse.model_validate(
+                json.loads(path.read_text(encoding="utf-8"))["response"]
+            )
+        if self.mode == "replay":
+            return self._closest(request)
+        return None
+
+    def _closest(self, request: LLMRequest) -> LLMResponse | None:
+        """A recording that differs from the request only in pytest's count lines.
+
+        Those totals cover the whole suite, so they move when the task image changes
+        under a recorded run (more upstream tests pass once `less` is installed) while
+        the failure the model was shown stays the same. A replay accepts the recording
+        only when exactly one response fits.
+        """
+        want = _loose_key(request)
+        found = set()
+        for path in self.folder.glob(f"{request.role}-*.json"):
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if _loose_key(LLMRequest.model_validate(record["request"])) == want:
+                found.add(json.dumps(record["response"], sort_keys=True))
+        if len(found) != 1:
             return None
-        return LLMResponse.model_validate(json.loads(path.read_text(encoding="utf-8"))["response"])
+        return LLMResponse.model_validate(json.loads(found.pop()))
 
     def put(self, request: LLMRequest, response: LLMResponse) -> None:
         record = {"request": request.model_dump(), "response": response.model_dump()}
@@ -139,8 +168,11 @@ class ModelClient:
 
         delay = 4.0
         waited = False
+        overloaded = 0.0
+        patience = float(os.environ.get("SYNORA_OVERLOAD_PATIENCE", "1800"))
+        attempts = 0
         last: Exception | None = None
-        for _ in range(self.max_retries):
+        while attempts < self.max_retries:
             started = time.monotonic()
             try:
                 result = self._sdk().models.generate_content(
@@ -162,11 +194,20 @@ class ModelClient:
                         self.ledger.event(
                             "model", "quota_wait", model=request.model, seconds=round(pause)
                         )
+                    attempts += 1
                     time.sleep(pause)
                     continue
                 if _retryable(exc):
-                    time.sleep(max(delay, _retry_after(message)))
+                    pause = max(delay, _retry_after(message))
                     delay = min(delay * 2, 60)
+                    if _overloaded(exc) and overloaded + pause <= patience:
+                        # A model at capacity ("high demand") tends to recover within
+                        # minutes. Waiting that out, up to SYNORA_OVERLOAD_PATIENCE
+                        # seconds, keeps the candidate instead of failing it.
+                        overloaded += pause
+                    else:
+                        attempts += 1
+                    time.sleep(pause)
                     continue
                 raise ModelError(message) from exc
             text = result.text or ""
@@ -179,7 +220,10 @@ class ModelClient:
                 thinking_tokens=getattr(meta, "thoughts_token_count", 0) or 0,
                 seconds=round(time.monotonic() - started, 2),
             )
-        raise ModelError(f"model call failed after {self.max_retries} attempts: {last}")
+        raise ModelError(
+            f"model call failed after {self.max_retries} attempts"
+            f" and {round(overloaded)}s waiting out overload: {last}"
+        )
 
     def complete(self, request: LLMRequest) -> LLMResponse:
         cached = self.cassette.get(request)
@@ -247,6 +291,11 @@ def _retryable(exc: Exception) -> bool:
     return True
 
 
+def _overloaded(exc: Exception) -> bool:
+    """The server is up but at capacity, as opposed to rate-limiting this key."""
+    return getattr(exc, "code", None) == 503 or "503 UNAVAILABLE" in str(exc)
+
+
 def _retry_after(message: str) -> float:
     """The server's own retryDelay hint, in seconds, capped at two minutes."""
     match = re.search(r"retryDelay['\"]?:\s*['\"](\d+(?:\.\d+)?)s", message)
@@ -258,8 +307,13 @@ def _strip_fences(text: str) -> str:
     return match.group(1) if match else text
 
 
+# The pair the shipped runs used. A free-tier key lists Pro models it cannot call
+# (they answer 404 or have no quota), so this pair wins whenever the key lists it.
+FREE_TIER = {"strong": "gemini-3.5-flash-lite", "fast": "gemini-3.1-flash-lite"}
+
+
 def resolve_models(available: list[str]) -> dict[str, str]:
-    """Pick the newest Pro-tier and Flash-tier Gemini models from a model list."""
+    """Models per tier: pinned, else the free-tier pair, else the newest Pro and Flash."""
 
     def version(name: str) -> tuple:
         numbers = re.findall(r"(\d+(?:\.\d+)?)", name)
@@ -276,8 +330,10 @@ def resolve_models(available: list[str]) -> dict[str, str]:
         stable = [n for n in names if "preview" not in n and "exp" not in n] or names
         return max(stable, key=version) if stable else None
 
-    strong = os.environ.get("SYNORA_MODEL_STRONG") or best("pro")
-    fast = os.environ.get("SYNORA_MODEL_FAST") or best("flash") or strong
+    listed = {n.removeprefix("models/") for n in available}
+    default = FREE_TIER if set(FREE_TIER.values()) <= listed else {}
+    strong = os.environ.get("SYNORA_MODEL_STRONG") or default.get("strong") or best("pro")
+    fast = os.environ.get("SYNORA_MODEL_FAST") or default.get("fast") or best("flash") or strong
     if not strong:
         raise ModelError("could not find a Gemini Pro model; set SYNORA_MODEL_STRONG")
     return {"strong": strong, "fast": fast}

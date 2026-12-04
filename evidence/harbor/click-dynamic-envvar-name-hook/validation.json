@@ -1,0 +1,28 @@
+{
+  "task": "click-dynamic-envvar-name-hook",
+  "lint_ok": true,
+  "lint_findings": [],
+  "runs": [
+    {
+      "agent": "nop",
+      "attempts": 1,
+      "rewards": [
+        0.0
+      ],
+      "expected": 0.0,
+      "seconds": 38.8,
+      "jobs_dir": "evidence/harbor/click-dynamic-envvar-name-hook/nop"
+    },
+    {
+      "agent": "oracle",
+      "attempts": 1,
+      "rewards": [
+        1.0
+      ],
+      "expected": 1.0,
+      "seconds": 39.7,
+      "jobs_dir": "evidence/harbor/click-dynamic-envvar-name-hook/oracle"
+    }
+  ],
+  "local_twin_image": "synora/pallets-click:cf19179"
+}

@@ -1,0 +1,17 @@
+{
+  "reward": 0.0,
+  "feature_passed": 0,
+  "feature_total": 6,
+  "regressions_failed": 0,
+  "regressions_total": 2437,
+  "failing_features": [
+    "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
+    "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
+    "tests/test_feature_custom_confirm_labels.py::test_c3_confirm_show_default_custom_labels",
+    "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
+    "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
+    "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
+  ],
+  "failing_regressions": [],
+  "collection_errors": []
+}

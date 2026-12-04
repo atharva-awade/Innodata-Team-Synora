@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-key-value-option-mapping",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Native Key-Value Parsing for Multiple Options\n\nAdd key_value and separator parameters to Option to automatically parse key=value strings into Python dictionaries with type casting.\n\nMotivation: CLI options with multiple=True currently require custom callbacks or boilerplate to parse key=value strings into dictionaries. Native support simplifies configuration options.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently using `multiple=True` to handle configuration strings, but I have to write custom callback functions to manually split and cast every key-value pair. This boilerplate makes my CLI code unnecessarily verbose and harder to maintain. I would love to see native support for `key_value` and `separator` parameters in `Option` to handle this parsing automatically.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 119,
+  "output_tokens": 74,
+  "thinking_tokens": 0,
+  "seconds": 0.6
+ }
+}
