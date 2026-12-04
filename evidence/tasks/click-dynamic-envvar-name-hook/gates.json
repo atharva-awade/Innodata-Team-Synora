@@ -98,7 +98,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
      "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
     ],
-    "seconds": 0.53,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -120,7 +120,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
      "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
     ],
-    "seconds": 0.51,
+    "seconds": 0.68,
     "triage": "",
     "aligned": null
    },
@@ -142,7 +142,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c5_envvar_resolver_absent_or_none",
      "tests/test_guard_dynamic_envvar_name_hook.py::test_guard_standard_envvar"
     ],
-    "seconds": 0.52,
+    "seconds": 0.6,
     "triage": "",
     "aligned": null
    },
@@ -163,7 +163,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.51,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -182,7 +182,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.51,
+    "seconds": 0.59,
     "triage": "",
     "aligned": null
    },
@@ -201,7 +201,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.51,
+    "seconds": 0.64,
     "triage": "",
     "aligned": null
    },
@@ -220,7 +220,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.53,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -238,7 +238,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.52,
+    "seconds": 0.66,
     "triage": "",
     "aligned": null
    },
@@ -256,7 +256,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.52,
+    "seconds": 0.65,
     "triage": "",
     "aligned": null
    },
@@ -274,7 +274,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.53,
+    "seconds": 0.65,
     "triage": "",
     "aligned": null
    },
@@ -292,7 +292,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c2_envvar_resolver_string_resolution"
     ],
-    "seconds": 0.62,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -311,7 +311,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.66,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -327,7 +327,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.72,
+    "seconds": 0.57,
     "triage": "equivalent",
     "aligned": null
    },
@@ -345,7 +345,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.64,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -363,7 +363,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.62,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -381,7 +381,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.61,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -399,7 +399,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.7,
+    "seconds": 0.69,
     "triage": "",
     "aligned": null
    },
@@ -417,7 +417,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.63,
+    "seconds": 0.56,
     "triage": "",
     "aligned": null
    },
@@ -435,7 +435,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.63,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -451,7 +451,7 @@
     "status": "survived",
     "how": "Instantiate a click.Argument with an envvar_resolver parameter and provide a corresponding environment variable, then invoke command execution. The argument should successfully resolve its value via the resolver.",
     "killed_by": [],
-    "seconds": 0.67,
+    "seconds": 0.59,
     "triage": "missing-test",
     "aligned": null
    },
@@ -472,7 +472,7 @@
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution",
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.62,
+    "seconds": 0.55,
     "triage": "",
     "aligned": true
    },
@@ -508,7 +508,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c3_envvar_resolver_sequence_resolution"
     ],
-    "seconds": 0.64,
+    "seconds": 0.65,
     "triage": "",
     "aligned": true
    },
@@ -526,7 +526,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.62,
+    "seconds": 0.58,
     "triage": "",
     "aligned": true
    },
@@ -544,7 +544,7 @@
     "killed_by": [
      "tests/test_feature_dynamic_envvar_name_hook.py::test_c4_envvar_resolver_fallback"
     ],
-    "seconds": 0.62,
+    "seconds": 0.57,
     "triage": "",
     "aligned": false
    }

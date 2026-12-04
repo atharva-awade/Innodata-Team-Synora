@@ -10,7 +10,7 @@
         0.0
       ],
       "expected": 0.0,
-      "seconds": 37.7,
+      "seconds": 38.6,
       "jobs_dir": "evidence/harbor/click-range-step-constraint/nop"
     },
     {
@@ -20,7 +20,7 @@
         1.0
       ],
       "expected": 1.0,
-      "seconds": 39.3,
+      "seconds": 39.0,
       "jobs_dir": "evidence/harbor/click-range-step-constraint/oracle"
     }
   ],

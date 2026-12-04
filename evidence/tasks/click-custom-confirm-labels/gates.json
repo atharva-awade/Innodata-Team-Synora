@@ -84,7 +84,7 @@
     "status": "survived",
     "how": "Call click.confirm with yes_text='s' and no_text=None, enter 's', and verify it returns True.",
     "killed_by": [],
-    "seconds": 0.55,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -100,7 +100,7 @@
     "status": "survived",
     "how": "Call click.confirm with yes_text='s', enter 's', and verify it returns True.",
     "killed_by": [],
-    "seconds": 0.5,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -116,7 +116,7 @@
     "status": "survived",
     "how": "Call click.confirm with no_text='n', enter 'n', and verify it returns False.",
     "killed_by": [],
-    "seconds": 0.5,
+    "seconds": 0.59,
     "triage": "missing-test",
     "aligned": null
    },
@@ -132,7 +132,7 @@
     "status": "survived",
     "how": "Call click.confirm with yes_text='y', enter 'y', and verify it returns True.",
     "killed_by": [],
-    "seconds": 0.5,
+    "seconds": 0.61,
     "triage": "missing-test",
     "aligned": null
    },
@@ -152,7 +152,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
     ],
-    "seconds": 0.5,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -172,7 +172,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels",
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
     ],
-    "seconds": 0.5,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -194,7 +194,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
      "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
     ],
-    "seconds": 0.51,
+    "seconds": 0.59,
     "triage": "",
     "aligned": null
    },
@@ -212,7 +212,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.51,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -230,7 +230,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.51,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -252,7 +252,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
      "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
     ],
-    "seconds": 0.51,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -272,7 +272,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
      "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
     ],
-    "seconds": 0.51,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -292,7 +292,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
      "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
     ],
-    "seconds": 0.51,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -311,7 +311,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
      "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels"
     ],
-    "seconds": 0.52,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -330,7 +330,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
      "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
     ],
-    "seconds": 0.53,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -350,7 +350,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c3_confirm_show_default_custom_labels",
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
     ],
-    "seconds": 0.59,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -369,7 +369,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive",
      "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
     ],
-    "seconds": 0.51,
+    "seconds": 0.55,
     "triage": "",
     "aligned": null
    },
@@ -385,7 +385,7 @@
     "status": "survived",
     "how": "Call click.confirm with text='Continue?', default=None, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 's/n'.",
     "killed_by": [],
-    "seconds": 0.5,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -401,7 +401,7 @@
     "status": "survived",
     "how": "Call click.confirm with text='Continue?', default=True, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 'S/n'.",
     "killed_by": [],
-    "seconds": 0.61,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -417,7 +417,7 @@
     "status": "survived",
     "how": "Call click.confirm with text='Continue?', default=None, yes_text='s', no_text='n', show_default=True, and verify the prompt default hint displays 's/n'.",
     "killed_by": [],
-    "seconds": 0.61,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -437,7 +437,7 @@
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.61,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -457,7 +457,7 @@
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.61,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -473,7 +473,7 @@
     "status": "survived",
     "how": "Call click.confirm with yes_text='s', enter 's', and verify it returns True.",
     "killed_by": [],
-    "seconds": 0.61,
+    "seconds": 0.59,
     "triage": "missing-test",
     "aligned": null
    },
@@ -493,7 +493,7 @@
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.62,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -513,7 +513,7 @@
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.65,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -531,7 +531,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.56,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -549,7 +549,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.59,
+    "seconds": 0.54,
     "triage": "",
     "aligned": null
    },
@@ -567,7 +567,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.62,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -585,7 +585,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.57,
+    "seconds": 0.65,
     "triage": "",
     "aligned": null
    },
@@ -603,7 +603,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.51,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -621,7 +621,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.55,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -639,7 +639,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.55,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -657,7 +657,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.57,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -675,7 +675,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.63,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -693,7 +693,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.57,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -711,7 +711,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.56,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -729,7 +729,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.56,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -765,7 +765,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c2_confirm_custom_labels_case_insensitive"
     ],
-    "seconds": 0.51,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -803,7 +803,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
     ],
-    "seconds": 0.62,
+    "seconds": 0.66,
     "triage": "",
     "aligned": null
    },
@@ -822,7 +822,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
     ],
-    "seconds": 0.62,
+    "seconds": 0.63,
     "triage": "",
     "aligned": null
    },
@@ -841,7 +841,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
     ],
-    "seconds": 0.63,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -860,7 +860,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.65,
+    "seconds": 0.7,
     "triage": "",
     "aligned": null
    },
@@ -879,7 +879,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.51,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -897,7 +897,7 @@
     "killed_by": [
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
     ],
-    "seconds": 0.51,
+    "seconds": 0.6,
     "triage": "",
     "aligned": null
    },
@@ -915,7 +915,7 @@
     "killed_by": [
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_basic"
     ],
-    "seconds": 0.58,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -933,7 +933,7 @@
     "killed_by": [
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.52,
+    "seconds": 0.65,
     "triage": "",
     "aligned": null
    },
@@ -951,7 +951,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard"
     ],
-    "seconds": 0.52,
+    "seconds": 0.59,
     "triage": "",
     "aligned": null
    },
@@ -969,7 +969,7 @@
     "killed_by": [
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.55,
+    "seconds": 0.65,
     "triage": "",
     "aligned": null
    },
@@ -988,7 +988,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard",
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.56,
+    "seconds": 0.6,
     "triage": "",
     "aligned": null
    },
@@ -1006,7 +1006,7 @@
     "killed_by": [
      "tests/test_guard_custom_confirm_labels.py::test_guard_confirm_default"
     ],
-    "seconds": 0.62,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -1022,7 +1022,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.65,
+    "seconds": 0.56,
     "triage": "outside-contract",
     "aligned": null
    },
@@ -1040,7 +1040,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c1_confirm_none_labels_accepts_standard"
     ],
-    "seconds": 0.63,
+    "seconds": 0.54,
     "triage": "",
     "aligned": true
    },
@@ -1056,7 +1056,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.49,
+    "seconds": 0.56,
     "triage": "",
     "aligned": false
    },
@@ -1076,7 +1076,7 @@
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative",
      "tests/test_feature_custom_confirm_labels.py::test_c6_confirm_default_false_capitalizes_negative"
     ],
-    "seconds": 0.57,
+    "seconds": 0.64,
     "triage": "",
     "aligned": false
    },
@@ -1094,7 +1094,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c4_confirm_default_none_custom_labels"
     ],
-    "seconds": 0.63,
+    "seconds": 0.62,
     "triage": "",
     "aligned": true
    },
@@ -1112,7 +1112,7 @@
     "killed_by": [
      "tests/test_feature_custom_confirm_labels.py::test_c5_confirm_default_true_capitalizes_affirmative"
     ],
-    "seconds": 0.5,
+    "seconds": 0.62,
     "triage": "",
     "aligned": true
    },

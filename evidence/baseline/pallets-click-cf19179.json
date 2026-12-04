@@ -3,7 +3,7 @@
  "tag": "8.5.1",
  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
  "image": "synora/pallets-click:cf19179",
- "image_id": "sha256:32b791a0ccad1a68e209b2c6a1fbd5bdc1bf9b98661f3337c13bcfe4764a0b32",
+ "image_id": "sha256:b4405e3ec5869871245745fe640f44b7a72122f6f03abd56f0642cd570c282a1",
  "runs": [
   {
    "name": "run-0",
@@ -12,7 +12,7 @@
    "failed": 0,
    "skipped": 24,
    "other": 1,
-   "seconds": 12.6
+   "seconds": 7.13
   },
   {
    "name": "run-1",
@@ -21,7 +21,7 @@
    "failed": 0,
    "skipped": 24,
    "other": 1,
-   "seconds": 7.6
+   "seconds": 9.95
   },
   {
    "name": "run-2",
@@ -30,7 +30,7 @@
    "failed": 0,
    "skipped": 24,
    "other": 1,
-   "seconds": 8.16
+   "seconds": 8.4
   }
  ],
  "stable_passing": [

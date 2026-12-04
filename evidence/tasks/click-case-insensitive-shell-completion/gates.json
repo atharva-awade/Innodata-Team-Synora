@@ -99,7 +99,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.64,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -119,7 +119,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.62,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -137,7 +137,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.6,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -173,7 +173,7 @@
     "status": "survived",
     "how": "Initialize a child context with completion_case_sensitive=False while its parent context has completion_case_sensitive=True, and verify that the child context retains completion_case_sensitive=False instead of incorrectly inheriting True.",
     "killed_by": [],
-    "seconds": 0.56,
+    "seconds": 0.61,
     "triage": "missing-test",
     "aligned": null
    },
@@ -191,7 +191,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
     ],
-    "seconds": 0.55,
+    "seconds": 0.68,
     "triage": "",
     "aligned": null
    },
@@ -207,7 +207,7 @@
     "status": "survived",
     "how": "Create a context with an explicit completion_case_sensitive value and verify it does not get incorrectly overridden by parent context settings.",
     "killed_by": [],
-    "seconds": 0.56,
+    "seconds": 0.6,
     "triage": "missing-test",
     "aligned": null
    },
@@ -225,7 +225,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
     ],
-    "seconds": 0.56,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -241,7 +241,7 @@
     "status": "survived",
     "how": "Create a child context without specifying completion_case_sensitive when the parent context has completion_case_sensitive=False, and verify the child inherits False from the parent.",
     "killed_by": [],
-    "seconds": 0.5,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -261,7 +261,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.49,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -281,7 +281,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.51,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -299,7 +299,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
     ],
-    "seconds": 0.5,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -339,7 +339,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.5,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -355,7 +355,7 @@
     "status": "survived",
     "how": "Request completions for command options starting with a non-alphanumeric character such as dash when completion_case_sensitive is set to False, and verify that case-insensitive matching is applied to option names.",
     "killed_by": [],
-    "seconds": 0.49,
+    "seconds": 0.54,
     "triage": "missing-test",
     "aligned": null
    },
@@ -371,7 +371,7 @@
     "status": "survived",
     "how": "Request completions for options starting with a non-alphanumeric character with completion_case_sensitive=False and verify case-insensitive matching works correctly for options.",
     "killed_by": [],
-    "seconds": 0.49,
+    "seconds": 0.52,
     "triage": "missing-test",
     "aligned": null
    },
@@ -387,7 +387,7 @@
     "status": "survived",
     "how": "Call shell_complete entry point function without specifying completion_case_sensitive in context arguments, and verify it defaults to True.",
     "killed_by": [],
-    "seconds": 0.49,
+    "seconds": 0.57,
     "triage": "missing-test",
     "aligned": null
    },
@@ -403,7 +403,7 @@
     "status": "survived",
     "how": "Invoke shell_complete with empty context arguments and ensure default case sensitivity is correctly applied as True.",
     "killed_by": [],
-    "seconds": 0.49,
+    "seconds": 0.55,
     "triage": "missing-test",
     "aligned": null
    },
@@ -419,7 +419,7 @@
     "status": "survived",
     "how": "Call shell_complete function passing completion_case_sensitive=False in context arguments and verify the completer instance receives this configuration.",
     "killed_by": [],
-    "seconds": 0.61,
+    "seconds": 0.67,
     "triage": "missing-test",
     "aligned": null
    },
@@ -437,7 +437,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
     ],
-    "seconds": 0.61,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -461,7 +461,7 @@
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_bash_complete_init",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.62,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -479,7 +479,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.6,
+    "seconds": 0.56,
     "triage": "",
     "aligned": null
    },
@@ -497,7 +497,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.63,
+    "seconds": 0.64,
     "triage": "",
     "aligned": null
    },
@@ -515,7 +515,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.63,
+    "seconds": 0.56,
     "triage": "",
     "aligned": null
    },
@@ -538,7 +538,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.54,
+    "seconds": 0.53,
     "triage": "",
     "aligned": null
    },
@@ -558,7 +558,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.5,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -578,7 +578,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.65,
+    "seconds": 0.55,
     "triage": "",
     "aligned": null
    },
@@ -598,7 +598,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.62,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -614,7 +614,7 @@
     "status": "survived",
     "how": "Perform shell completion on a parameter with a custom shell complete function when completion_case_sensitive is configured, and verify the custom completion results are returned correctly.",
     "killed_by": [],
-    "seconds": 0.58,
+    "seconds": 0.55,
     "triage": "missing-test",
     "aligned": null
    },
@@ -630,7 +630,7 @@
     "status": "survived",
     "how": "Use a custom shell complete function on a parameter and verify that get_completions returns the valid completion items rather than None.",
     "killed_by": [],
-    "seconds": 0.54,
+    "seconds": 0.62,
     "triage": "missing-test",
     "aligned": null
    },
@@ -650,7 +650,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.53,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -670,7 +670,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.54,
+    "seconds": 0.57,
     "triage": "",
     "aligned": null
    },
@@ -688,7 +688,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.55,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -707,7 +707,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.56,
+    "seconds": 0.69,
     "triage": "",
     "aligned": null
    },
@@ -726,7 +726,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.55,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -744,7 +744,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.57,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -762,7 +762,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.55,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -782,7 +782,7 @@
      "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
      "tests/test_guard_case_insensitive_shell_completion.py::test_guard_shell_complete_basic"
     ],
-    "seconds": 0.55,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -800,7 +800,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
     ],
-    "seconds": 0.54,
+    "seconds": 0.56,
     "triage": "",
     "aligned": true
    },
@@ -818,7 +818,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity"
     ],
-    "seconds": 0.55,
+    "seconds": 0.52,
     "triage": "",
     "aligned": false
    },
@@ -836,7 +836,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.55,
+    "seconds": 0.51,
     "triage": "",
     "aligned": true
    },
@@ -854,7 +854,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions"
     ],
-    "seconds": 0.55,
+    "seconds": 0.51,
     "triage": "",
     "aligned": false
    },
@@ -872,7 +872,7 @@
     "killed_by": [
      "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter"
     ],
-    "seconds": 0.54,
+    "seconds": 0.52,
     "triage": "",
     "aligned": true
    }

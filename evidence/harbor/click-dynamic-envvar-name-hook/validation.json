@@ -10,7 +10,7 @@
         0.0
       ],
       "expected": 0.0,
-      "seconds": 38.8,
+      "seconds": 38.0,
       "jobs_dir": "evidence/harbor/click-dynamic-envvar-name-hook/nop"
     },
     {
@@ -20,7 +20,7 @@
         1.0
       ],
       "expected": 1.0,
-      "seconds": 39.7,
+      "seconds": 37.4,
       "jobs_dir": "evidence/harbor/click-dynamic-envvar-name-hook/oracle"
     }
   ],
