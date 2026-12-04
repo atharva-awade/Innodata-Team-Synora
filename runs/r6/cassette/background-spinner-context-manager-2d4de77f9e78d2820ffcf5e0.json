@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-spinner-context-manager",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add a spinner context manager for indeterminate progress\n\nProvides a spinner function and context manager in click.termui for displaying indeterminate progress animations in the terminal.\n\nMotivation: CLI applications frequently perform long-running operations of unknown duration such as network requests or subprocess calls. Providing a built-in spinner improves user experience by indicating that the application is active.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building a CLI tool that performs several long-running network requests where the total duration is unknown. Right now, I have to manually implement custom terminal animations to let users know the application hasn't frozen, which feels overly complicated for such a common task. It would be incredibly helpful if the library provided a built-in spinner context manager to handle these indeterminate progress states automatically.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 126,
+  "output_tokens": 78,
+  "thinking_tokens": 0,
+  "seconds": 0.8
+ }
+}

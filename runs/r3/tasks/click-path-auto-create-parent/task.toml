@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-path-auto-create-parent"
+name = "taskwright/click-path-auto-create-parent"
 version = "1.0.0"
 description = "Add create_parent option to Path parameter type"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "value-conversion"
 clauses = 6
 feature_tests = 6
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 2
 repair_rounds = 2
 patch_files = 1

@@ -109,7 +109,7 @@
      "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic",
      "tests/test_guard_range_step_constraint.py::test_guard_int_range_basic"
     ],
-    "seconds": 0.53,
+    "seconds": 0.58,
     "triage": "",
     "aligned": null
    },
@@ -130,7 +130,7 @@
      "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic",
      "tests/test_guard_range_step_constraint.py::test_guard_int_range_basic"
     ],
-    "seconds": 0.56,
+    "seconds": 0.64,
     "triage": "",
     "aligned": null
    },
@@ -151,7 +151,7 @@
      "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic",
      "tests/test_guard_range_step_constraint.py::test_guard_int_range_basic"
     ],
-    "seconds": 0.52,
+    "seconds": 0.55,
     "triage": "",
     "aligned": null
    },
@@ -169,7 +169,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
     ],
-    "seconds": 0.51,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -187,7 +187,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.54,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -205,7 +205,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.64,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -223,7 +223,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.63,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -243,7 +243,7 @@
      "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
      "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
     ],
-    "seconds": 0.58,
+    "seconds": 0.49,
     "triage": "",
     "aligned": null
    },
@@ -261,7 +261,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.56,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -279,7 +279,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.53,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -299,7 +299,7 @@
      "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
      "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
     ],
-    "seconds": 0.56,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -319,7 +319,7 @@
      "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
      "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
     ],
-    "seconds": 0.6,
+    "seconds": 0.51,
     "triage": "",
     "aligned": null
    },
@@ -339,7 +339,7 @@
      "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
      "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
     ],
-    "seconds": 0.54,
+    "seconds": 0.52,
     "triage": "",
     "aligned": null
    },
@@ -358,7 +358,7 @@
      "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
      "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
     ],
-    "seconds": 0.6,
+    "seconds": 0.5,
     "triage": "",
     "aligned": null
    },
@@ -376,7 +376,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.53,
+    "seconds": 0.61,
     "triage": "",
     "aligned": null
    },
@@ -394,7 +394,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.6,
+    "seconds": 0.65,
     "triage": "",
     "aligned": null
    },
@@ -431,7 +431,7 @@
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
      "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
     ],
-    "seconds": 0.58,
+    "seconds": 0.62,
     "triage": "",
     "aligned": null
    },
@@ -487,7 +487,7 @@
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
      "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
     ],
-    "seconds": 0.55,
+    "seconds": 0.54,
     "triage": "",
     "aligned": null
    },
@@ -525,7 +525,7 @@
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
      "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
     ],
-    "seconds": 0.55,
+    "seconds": 0.56,
     "triage": "",
     "aligned": null
    },
@@ -541,7 +541,7 @@
     "status": "survived",
     "how": "Provide an input to FloatRange that violates the step constraint by an amount larger than tight precision tolerances (e.g., step 1.0, value 0.5) and verify that it raises a BadParameter exception rather than passing due to loose tolerance.",
     "killed_by": [],
-    "seconds": 0.51,
+    "seconds": 0.72,
     "triage": "missing-test",
     "aligned": null
    },
@@ -557,7 +557,7 @@
     "status": "survived",
     "how": "Provide an input to FloatRange that deviates from a valid step interval by a moderate offset (e.g., step 1.0, value 0.5) and expect a BadParameter exception.",
     "killed_by": [],
-    "seconds": 0.55,
+    "seconds": 0.73,
     "triage": "missing-test",
     "aligned": null
    },
@@ -576,7 +576,7 @@
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation",
      "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
     ],
-    "seconds": 0.51,
+    "seconds": 0.81,
     "triage": "",
     "aligned": null
    },
@@ -592,7 +592,7 @@
     "status": "survived",
     "how": "Provide an input that violates the step constraint for a FloatRange (e.g., FloatRange with step 0.25 and input 0.3) and expect a BadParameter exception.",
     "killed_by": [],
-    "seconds": 0.51,
+    "seconds": 0.61,
     "triage": "missing-test",
     "aligned": null
    },
@@ -615,7 +615,7 @@
      "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances",
      "tests/test_guard_range_step_constraint.py::test_guard_float_range_basic"
     ],
-    "seconds": 0.51,
+    "seconds": 0.78,
     "triage": "",
     "aligned": true
    },
@@ -633,7 +633,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c2_step_alignment_validation"
     ],
-    "seconds": 0.54,
+    "seconds": 0.68,
     "triage": "",
     "aligned": true
    },
@@ -652,7 +652,7 @@
      "tests/test_feature_range_step_constraint.py::test_c3_step_violation_raises_bad_parameter",
      "tests/test_feature_range_step_constraint.py::test_c4_clamp_with_step_fails"
     ],
-    "seconds": 0.51,
+    "seconds": 0.69,
     "triage": "",
     "aligned": true
    },
@@ -668,7 +668,7 @@
     "status": "survived",
     "how": "",
     "killed_by": [],
-    "seconds": 0.51,
+    "seconds": 0.86,
     "triage": "",
     "aligned": false
    },
@@ -686,7 +686,7 @@
     "killed_by": [
      "tests/test_feature_range_step_constraint.py::test_c5_float_range_precision_tolerances"
     ],
-    "seconds": 0.53,
+    "seconds": 0.72,
     "triage": "",
     "aligned": true
    }

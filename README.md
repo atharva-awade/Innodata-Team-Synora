@@ -1,28 +1,28 @@
-# Synora
+# Taskwright
 
-Synora is a contract-first factory for feature-development tasks. It reads
+Taskwright is a contract-first factory for feature-development tasks. It reads
 [pallets/click](https://github.com/pallets/click) at release 8.5.1 and produces
 task packages in the [Harbor](https://harborframework.com) 0.25 format. Each
 package is validated by Harbor itself (the untouched repository scores 0.0, the
 reference implementation scores 1.0) and by gates that check whether its tests
 would notice a wrong implementation.
 
-Built for Track 1 (Coding Task Factory) of the Innodata AI Hackathon by Team Synora.
+Built for Track 1 (Coding Task Factory) of the Innodata AI Hackathon by Team Synora. The factory is called Taskwright; its command and Python package keep the team's name, `synora`.
 
 ## The five shipped tasks
 
 | Task | Axis | Mutants caught | Decoys caught | Meets the strict bar | Blind solver (flash-lite 3.1 / 3.5) |
 | --- | --- | --- | --- | --- | --- |
+| [click-datetime-timezone-conversion](tasks/click-datetime-timezone-conversion) | value conversion | 22 of 22 | 5 of 6 | yes | frontier (0.0 / 0.0) |
 | [click-custom-confirm-labels](tasks/click-custom-confirm-labels) | terminal UI | 43 of 52 | 5 of 6 | yes | easy (1.0 / 1.0) |
-| [click-range-step-constraint](tasks/click-range-step-constraint) | value conversion | 24 of 27 | 4 of 5 | yes | easy (1.0 / 1.0) |
 | [click-dynamic-envvar-name-hook](tasks/click-dynamic-envvar-name-hook) | context defaults | 18 of 20 | 5 of 5 | yes | easy (1.0 / 1.0) |
+| [click-range-step-constraint](tasks/click-range-step-constraint) | value conversion | 24 of 27 | 4 of 5 | yes | easy (1.0 / 1.0) |
 | [click-result-assertion-helpers](tasks/click-result-assertion-helpers) | testing utilities | 19 of 25 | 5 of 6 | no (mutants 79%) | easy (1.0 / 1.0) |
-| [click-case-insensitive-shell-completion](tasks/click-case-insensitive-shell-completion) | shell completion | 28 of 38 | 5 of 5 | no (mutants 74%) | medium (0.4 / 1.0) |
 
 Each scores 0.0 with Harbor's `nop` agent and 1.0 with `oracle`, and passed the
-maintainer review. They came from the first three recorded runs (`runs/r1`, `r2`,
-`r3`: 40 candidates, 15 accepted). The two harder runs (`r4`, `r5`: 16 candidates)
-accepted none; see [Harder runs](#harder-runs). `report/index.html` shows every gate
+maintainer review. They came from recorded runs `r1` to `r3` (40 candidates, 15 accepted) and `r6`
+(8 candidates, 1 accepted, under the strict bar). The two harder runs (`r4`, `r5`:
+16 candidates) accepted none; see [Harder runs](#harder-runs). `report/index.html` shows every gate
 result, including the rejected candidates. The solver column is one attempt per
 model on a free-tier key, so read it as a first signal, not a measured rate.
 
@@ -234,7 +234,7 @@ run is going, `synora serve` serves the same page and streams the ledger into it
 
 If the machine reaches the internet only through such a proxy, set
 `SYNORA_BUILD_PROXY` (the proxy URL) and `SYNORA_BUILD_CA_BUNDLE` (a PEM bundle
-that includes the proxy's CA). Synora then builds a local twin of the
+that includes the proxy's CA). Taskwright then builds a local twin of the
 environment image with the CA bundle added after `FROM` and the proxy passed as
 build arguments (so it never stays in the image), and points Harbor at it as a
 prebuilt image. Shipped task packages always keep the canonical Dockerfile.

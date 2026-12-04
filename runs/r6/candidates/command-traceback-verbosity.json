@@ -1,0 +1,13 @@
+{
+ "axis": "errors-and-exit",
+ "slug": "command-traceback-verbosity",
+ "title": "Configurable traceback visibility and formatting option on Command",
+ "status": "rejected",
+ "reason": "ModelError: daily quota exhausted for gemini-3.5-flash-lite: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, ",
+ "gate": "error",
+ "rounds": [],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

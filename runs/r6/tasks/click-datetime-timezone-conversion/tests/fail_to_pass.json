@@ -1,0 +1,9 @@
+[
+ "tests/test_feature_datetime_timezone_conversion.py::test_c1_timezone_init",
+ "tests/test_feature_datetime_timezone_conversion.py::test_c2_invalid_format",
+ "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+ "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+ "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+ "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+ "tests/test_feature_datetime_timezone_conversion.py::test_c6_invalid_timezone"
+]

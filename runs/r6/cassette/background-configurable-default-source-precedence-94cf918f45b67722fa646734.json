@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-configurable-default-source-precedence",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable Parameter Default Source Precedence Order\n\nAllow configuring the fallback evaluation precedence order between environment variables, default maps, and parameter defaults via Context and Command context settings.\n\nMotivation: Click currently hardcodes the fallback resolution order where environment variables take precedence over default maps, making it impossible to let configuration files override environment variables without custom wrapper code.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to manage application settings where I need configuration files to take precedence over environment variables. Right now, Click hardcodes the resolution order so that environment variables always override everything else, which forces me to write clunky wrapper code to achieve the behavior I need. I would like the ability to configure the fallback precedence order directly within the context settings so I can define a custom hierarchy that fits my project's requirements.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 125,
+  "output_tokens": 85,
+  "thinking_tokens": 0,
+  "seconds": 0.71
+ }
+}

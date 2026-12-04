@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-cli-runner-mix-stderr-knob"
+name = "taskwright/click-cli-runner-mix-stderr-knob"
 version = "1.0.0"
 description = "Add mix_stderr constructor parameter to CliRunner"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "testing-utilities"
 clauses = 5
 feature_tests = 5
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 3
 repair_rounds = 3
 patch_files = 1

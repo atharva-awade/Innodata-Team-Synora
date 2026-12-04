@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-datetime-timezone-conversion"
+    },
+    "trial_name": "click-datetime-timezone-conversi__TapjDRU",
+    "trials_dir": "<repo>/evidence/harbor/click-datetime-timezone-conversion/oracle/2026-12-04__15-39-24",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "b2e3e107-7f18-4624-8005-6a58e47353bf"
+}

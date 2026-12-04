@@ -1,0 +1,22 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "4a1a7fdd-4eda-42d6-a958-5e883e419021",
+  "agent": {
+    "name": "gemini-cli",
+    "version": "0.45.3"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-04T15:45:38.701Z",
+      "source": "user",
+      "message": "# Add timezone conversion support to DateTime parameter type\n\nI frequently use the `DateTime` parameter type to parse user inputs, but I currently have to manually convert these objects to the correct timezone inside every command function. It would be much more convenient if the parameter type could handle this conversion automatically by accepting a timezone argument. Please add support for a `tzinfo` or identifier string parameter so that I can receive localized datetime objects directly from the parser.\n\n## What to build\n\nAllow DateTime parameter type to accept a timezone argument (tzinfo or timezone identifier string) to convert or localize parsed datetime objects.\n\n## Interface\n\n- `click.types.DateTime.__init__(self, formats: cabc.Sequence[str] | None = None, timezone: datetime.tzinfo | str | None = None) -> None`\n- `click.types.DateTime.convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> datetime`\n\n## Requirements\n\n1. DateTime.__init__ must accept an optional timezone parameter accepting a datetime.tzinfo object or a string timezone identifier, storing it for use during conversion.\n2. When timezone is provided and the parsed datetime object is naive, DateTime.convert must localize the datetime object to that timezone.\n3. When timezone is provided and the parsed datetime object is timezone-aware, DateTime.convert must convert the datetime object to the target timezone.\n4. When timezone is not specified and remains None, DateTime.convert must return the parsed datetime object with its original timezone awareness.\n5. When the input value to DateTime.convert is already a datetime instance, DateTime.convert must apply the configured timezone localization or conversion to it.\n6. If an invalid string timezone identifier is passed to timezone, instantiating DateTime or converting a value must raise a lookup error or ValueError.\n\n## Examples\n\nUsing DateTime with UTC timezone\n\n```python\nimport datetime; from click.types import DateTime; dt_type = DateTime(timezone=datetime.timezone.utc); res = dt_type.convert('2023-01-01 12:00:00', None, None); assert res.tzinfo == datetime.timezone.utc\n```\n\nUsing DateTime with timezone identifier string\n\n```python\nfrom zoneinfo import ZoneInfo; from click.types import DateTime; dt_type = DateTime(timezone='America/New_York'); res = dt_type.convert('2023-01-01 12:00:00', None, None); assert res.tzinfo == ZoneInfo('America/New_York')\n```\n\n## Out of scope\n\n- Unchanged: to_info_dict() output remains byte-for-byte identical, with no new keys or modifications.\n- Unchanged: Existing format parsing logic and default formats work exactly as before.\n- Parsing custom timezone strings embedded directly inside the format string without a configured timezone argument is out of scope.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n"
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 1
+  }
+}

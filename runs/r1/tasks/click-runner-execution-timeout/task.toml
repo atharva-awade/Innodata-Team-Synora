@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-runner-execution-timeout"
+name = "taskwright/click-runner-execution-timeout"
 version = "1.0.0"
 description = "Add execution timeout support to CliRunner.invoke"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "testing-utilities"
 clauses = 6
 feature_tests = 6
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 4
 repair_rounds = 2
 patch_files = 1

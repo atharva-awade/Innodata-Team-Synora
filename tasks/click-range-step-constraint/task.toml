@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-range-step-constraint"
+name = "taskwright/click-range-step-constraint"
 version = "1.0.0"
 description = "Add step increment validation to IntRange and FloatRange"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "value-conversion"
 clauses = 5
 feature_tests = 5
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 4
 repair_rounds = 5
 patch_files = 1

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-cli-runner-terminal-dimensions",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable Terminal Width and Height on CliRunner\n\nAdd support for specifying custom terminal width and height dimensions directly on CliRunner initialization and command invocation.\n\nMotivation: Developers testing help text wrapping, table formatting, and responsive layouts currently have to manually manipulate environment variables or monkeypatch formatting internals. Providing explicit constructor and invocation parameters simplifies precise testing across different screen dimensions.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently trying to test how my CLI output handles different screen dimensions, but I have to resort to manual environment variable manipulation or monkeypatching to simulate specific terminal sizes. It would be much more convenient if I could define the terminal width and height directly through the `CliRunner` constructor or invocation parameters. Adding this support would allow me to test responsive layouts and table formatting much more reliably.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 128,
+  "output_tokens": 79,
+  "thinking_tokens": 0,
+  "seconds": 138.07
+ }
+}

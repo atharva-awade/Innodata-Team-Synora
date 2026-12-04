@@ -1,0 +1,19 @@
+{
+ "axis": "parsing-rules",
+ "slug": "allow-interspersed-args",
+ "title": "Allow disabling interspersed option parsing on Command",
+ "status": "rejected",
+ "reason": "the reference patch adds only 11 lines of library code; this run wants at least 20",
+ "gate": "scope",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [],
+   "actions": []
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

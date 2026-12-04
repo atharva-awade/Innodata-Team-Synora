@@ -1,0 +1,67 @@
+{
+    "id": "b9ddde22-96ed-4cc3-8fbe-e53f7b7ccf81",
+    "started_at": "2026-12-04T15:45:21.447320",
+    "updated_at": "2026-12-04T15:46:15.868912",
+    "finished_at": "2026-12-04T15:46:15.868912",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "gemini-cli__gemini-3.5-flash-lite__adhoc": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "feature_passed": 0.0,
+                        "feature_total": 7.0,
+                        "regressions_failed": 0.0,
+                        "regressions_total": 2438.0,
+                        "reward": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "0.0": [
+                            "click-datetime-timezone-conversi__ZYraHdy"
+                        ]
+                    },
+                    "feature_passed": {
+                        "0": [
+                            "click-datetime-timezone-conversi__ZYraHdy"
+                        ]
+                    },
+                    "feature_total": {
+                        "7": [
+                            "click-datetime-timezone-conversi__ZYraHdy"
+                        ]
+                    },
+                    "regressions_failed": {
+                        "0": [
+                            "click-datetime-timezone-conversi__ZYraHdy"
+                        ]
+                    },
+                    "regressions_total": {
+                        "2438": [
+                            "click-datetime-timezone-conversi__ZYraHdy"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "ApiRateLimitError": [
+                        "click-datetime-timezone-conversi__ZYraHdy"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 0,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 0,
+        "cost_usd": 0.0
+    }
+}

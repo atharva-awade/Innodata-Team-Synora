@@ -1,0 +1,66 @@
+{
+ "axis": "context-defaults",
+ "slug": "configurable-default-source-precedence",
+ "title": "Configurable Parameter Default Source Precedence Order",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c4_consume_value_standard_precedence_when_none_or_omitted (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c5_consume_value_commandline_prompt_higher_priority (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c6_subcontext_inherits_default_source_precedence (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c4_consume_value_standard_precedence_when_none_or_omitted (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c5_consume_value_commandline_prompt_higher_priority (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c4_consume_value_standard_precedence_when_none_or_omitted (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c5_consume_value_commandline_prompt_higher_priority (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c6_subcontext_inherits_default_source_precedence (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c4_consume_value_standard_precedence_when_none_or_omitted (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c5_consume_value_commandline_prompt_higher_priority (failed)",
+    "feature test does not pass with the patch: tests/test_feature_configurable_default_source_precedence.py::test_c6_subcontext_inherits_default_source_precedence (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "edit 1: search text matches 2 times (lines 338, 362); include more surrounding lines in src/click/core.py"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

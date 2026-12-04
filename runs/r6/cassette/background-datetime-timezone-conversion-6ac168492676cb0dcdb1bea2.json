@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-datetime-timezone-conversion",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Add timezone conversion support to DateTime parameter type\n\nAllow DateTime parameter type to accept a timezone argument (tzinfo or timezone identifier string) to convert or localize parsed datetime objects.\n\nMotivation: CLI developers frequently need parsed datetime inputs to be timezone-aware or converted to a specific timezone. Adding a timezone option to DateTime parameter type eliminates repetitive conversion boilerplate in command functions.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently use the `DateTime` parameter type to parse user inputs, but I currently have to manually convert these objects to the correct timezone inside every command function. It would be much more convenient if the parameter type could handle this conversion automatically by accepting a timezone argument. Please add support for a `tzinfo` or identifier string parameter so that I can receive localized datetime objects directly from the parser.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 129,
+  "output_tokens": 79,
+  "thinking_tokens": 0,
+  "seconds": 0.6
+ }
+}

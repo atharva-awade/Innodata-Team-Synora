@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-command-completion-callback"
+name = "taskwright/click-command-completion-callback"
 version = "1.0.0"
 description = "Add completion callback hook to Command for custom post-processing of completion items"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "shell-completion"
 clauses = 5
 feature_tests = 5
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 3
 repair_rounds = 3
 patch_files = 1

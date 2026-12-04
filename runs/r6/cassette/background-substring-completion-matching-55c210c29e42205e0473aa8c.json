@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-substring-completion-matching",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Substring Matching Completion Strategy\n\nAdd substring matching support to shell completion in Click, allowing completion candidates to match anywhere within the identifier rather than strictly by prefix.\n\nMotivation: Click currently enforces strict prefix matching for all shell completion candidates without a configuration knob to broaden matching strategies. Users who remember a middle part of an identifier cannot easily find choices.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I frequently use Click’s shell completion to navigate complex command structures, but it currently only suggests options that start with the characters I have already typed. This makes it difficult to find commands when I only remember a word from the middle of the identifier. I would like the ability to enable substring matching so that completion candidates appear regardless of where the match occurs in the string.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 124,
+  "output_tokens": 74,
+  "thinking_tokens": 0,
+  "seconds": 4.73
+ }
+}

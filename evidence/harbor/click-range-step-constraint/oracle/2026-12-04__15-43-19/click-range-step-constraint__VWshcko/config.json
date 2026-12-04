@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-range-step-constraint"
+    },
+    "trial_name": "click-range-step-constraint__VWshcko",
+    "trials_dir": "<repo>/evidence/harbor/click-range-step-constraint/oracle/2026-12-04__15-43-19",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "676e4900-c2b9-4ee7-afe9-9b1bfc4a3479"
+}

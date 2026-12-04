@@ -1,0 +1,59 @@
+{
+ "task": "click-datetime-timezone-conversion",
+ "agent": "gemini-cli 0.45.3",
+ "runs": [
+  {
+   "model": "gemini-3.1-flash-lite",
+   "attempts": [
+    {
+     "reward": 0.0,
+     "failing_features": [],
+     "failing_regressions": 1,
+     "failing_clauses": [],
+     "crash": ""
+    }
+   ],
+   "seconds": 150.5,
+   "jobs_dir": "evidence/solver/click-datetime-timezone-conversion/gemini-3.1-flash-lite"
+  },
+  {
+   "model": "gemini-3.5-flash-lite",
+   "attempts": [
+    {
+     "reward": 0.0,
+     "failing_features": [
+      "tests/test_feature_datetime_timezone_conversion.py::test_c1_timezone_init",
+      "tests/test_feature_datetime_timezone_conversion.py::test_c2_invalid_format",
+      "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+      "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+      "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+      "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+      "tests/test_feature_datetime_timezone_conversion.py::test_c6_invalid_timezone"
+     ],
+     "failing_regressions": 0,
+     "failing_clauses": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6"
+     ],
+     "crash": ""
+    }
+   ],
+   "seconds": 58.3,
+   "jobs_dir": "evidence/solver/click-datetime-timezone-conversion/gemini-3.5-flash-lite"
+  }
+ ],
+ "tier": "frontier",
+ "clause_failure": {
+  "C1": 0.5,
+  "C2": 0.5,
+  "C3": 0.5,
+  "C4": 0.5,
+  "C5": 0.5,
+  "C6": 0.5
+ },
+ "review": []
+}

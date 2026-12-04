@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-option-value-delimiter"
+name = "taskwright/click-option-value-delimiter"
 version = "1.0.0"
 description = "Option value splitting via delimiter constructor knob"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "parsing-rules"
 clauses = 5
 feature_tests = 5
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 3
 repair_rounds = 4
 patch_files = 1

@@ -1,7 +1,0 @@
-[
- "tests/test_feature_case_insensitive_shell_completion.py::test_c1_default_case_sensitivity",
- "tests/test_feature_case_insensitive_shell_completion.py::test_c2_accepts_completion_case_sensitive",
- "tests/test_feature_case_insensitive_shell_completion.py::test_c3_case_insensitive_get_completions",
- "tests/test_feature_case_insensitive_shell_completion.py::test_c4_case_sensitive_get_completions",
- "tests/test_feature_case_insensitive_shell_completion.py::test_c5_subclasses_accept_parameter"
-]

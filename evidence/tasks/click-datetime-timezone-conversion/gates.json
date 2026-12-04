@@ -1,0 +1,706 @@
+{
+ "axis": "value-conversion",
+ "slug": "datetime-timezone-conversion",
+ "title": "Add timezone conversion support to DateTime parameter type",
+ "status": "accepted",
+ "reason": "",
+ "gate": "",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "traceability: These clauses have no test named after them: C1, C2, C3, C4, C5, C6",
+    "feature test does not pass with the patch: tests/test_feature_datetime_timezone_conversion.py::test_c1 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_datetime_timezone_conversion.py::test_c2 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_datetime_timezone_conversion.py::test_c3 (failed)",
+    "feature test does not pass with the patch: tests/test_feature_datetime_timezone_conversion.py::test_c5 (failed)"
+   ],
+   "actions": [
+    "tests revised",
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "regression with the patch: tests/test_imports.py::test_light_imports"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "strength: 3 broken variants went unnoticed"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [],
+   "actions": [
+    "accepted"
+   ]
+  }
+ ],
+ "trace": {
+  "clause_tests": {
+   "C1": [
+    "test_c1_timezone_init"
+   ],
+   "C2": [
+    "test_c2_naive_localization",
+    "test_c2_invalid_format"
+   ],
+   "C3": [
+    "test_c3_aware_conversion"
+   ],
+   "C4": [
+    "test_c4_none_timezone"
+   ],
+   "C5": [
+    "test_c5_datetime_input"
+   ],
+   "C6": [
+    "test_c6_invalid_timezone"
+   ]
+  },
+  "untested": [],
+  "untagged": [],
+  "unknown": {},
+  "ungrounded_names": {},
+  "ungrounded_literals": {}
+ },
+ "strength": {
+  "coverage": {
+   "executable": 27,
+   "covered": 27,
+   "missed": {}
+  },
+  "variants": [
+   {
+    "id": "m001",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 561,
+    "operator": "statement-deleted",
+    "original": "self._timezone = timezone",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m002",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 562,
+    "operator": "condition-negated",
+    "original": "isinstance(timezone, str)",
+    "mutated": "(not isinstance(timezone, str))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c1_timezone_init",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c6_invalid_timezone",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_to_info_dict"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m003",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 564,
+    "operator": "statement-deleted",
+    "original": "ZoneInfo(timezone)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c6_invalid_timezone"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m004",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 568,
+    "operator": "condition-negated",
+    "original": "isinstance(self._timezone, str)",
+    "mutated": "(not isinstance(self._timezone, str))",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m005",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 570,
+    "operator": "return-value",
+    "original": "return ZoneInfo(self._timezone)",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.63,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m006",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 571,
+    "operator": "return-value",
+    "original": "return self._timezone",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion"
+    ],
+    "seconds": 0.55,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m007",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 588,
+    "operator": "statement-deleted",
+    "original": "dt: datetime | None = None",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_invalid_format"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m008",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 590,
+    "operator": "statement-deleted",
+    "original": "dt = value",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m009",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 593,
+    "operator": "statement-deleted",
+    "original": "converted = self._try_to_convert_date(value, format)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_invalid_format",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m010",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 595,
+    "operator": "condition-negated",
+    "original": "converted is not None",
+    "mutated": "(not converted is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.61,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m011",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 595,
+    "operator": "relational",
+    "original": "converted is not None",
+    "mutated": "(converted is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m012",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 596,
+    "operator": "statement-deleted",
+    "original": "dt = converted",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m013",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 599,
+    "operator": "condition-negated",
+    "original": "dt is not None",
+    "mutated": "(not dt is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_invalid_format",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m014",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 599,
+    "operator": "relational",
+    "original": "dt is not None",
+    "mutated": "(dt is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_invalid_format",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.54,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m015",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 600,
+    "operator": "statement-deleted",
+    "original": "tz = self.timezone",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m016",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 601,
+    "operator": "condition-negated",
+    "original": "tz is not None",
+    "mutated": "(not tz is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m017",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 601,
+    "operator": "relational",
+    "original": "tz is not None",
+    "mutated": "(tz is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m018",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 602,
+    "operator": "condition-negated",
+    "original": "dt.tzinfo is None",
+    "mutated": "(not dt.tzinfo is None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m019",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 602,
+    "operator": "relational",
+    "original": "dt.tzinfo is None",
+    "mutated": "(dt.tzinfo is not None)",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.56,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m020",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 603,
+    "operator": "statement-deleted",
+    "original": "dt = dt.replace(tzinfo=tz)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m021",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 605,
+    "operator": "statement-deleted",
+    "original": "dt = dt.astimezone(tz)",
+    "mutated": "pass",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion"
+    ],
+    "seconds": 0.52,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "m022",
+    "kind": "mutant",
+    "file": "src/click/types.py",
+    "line": 606,
+    "operator": "return-value",
+    "original": "return dt",
+    "mutated": "return None",
+    "clause": null,
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c4_none_timezone",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_custom_formats",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_default_parsing",
+     "tests/test_guard_datetime_timezone_conversion.py::test_guard_datetime_option_cli"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": null
+   },
+   {
+    "id": "d-c1",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C1 by failing to validate the string timezone identifier during initialization, deferring the error until the conversion phase.",
+    "mutated": "",
+    "clause": "C1",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c6_invalid_timezone"
+    ],
+    "seconds": 0.51,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c2",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The implementation incorrectly uses astimezone() on a naive datetime object instead of replace(), causing it to apply the system's local offset instead of just attaching the target timezone.",
+    "mutated": "",
+    "clause": "C2",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c2_naive_localization",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.62,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c3",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C3 by using replace() instead of astimezone() for timezone-aware datetimes, causing them to be localized to the new timezone rather than converted.",
+    "mutated": "",
+    "clause": "C3",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c4",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy incorrectly forces the parsed datetime to be localized or converted to the configured timezone even when timezone is None, breaking the contract that None should return the original object.",
+    "mutated": "",
+    "clause": "C4",
+    "status": "survived",
+    "how": "",
+    "killed_by": [],
+    "seconds": 0.64,
+    "triage": "",
+    "aligned": false
+   },
+   {
+    "id": "d-c5",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy breaks C5 by explicitly checking if the input value is an instance of datetime and skipping the timezone conversion if it is, thus failing to apply the configured timezone to pre-parsed datetime objects.",
+    "mutated": "",
+    "clause": "C5",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c3_aware_conversion",
+     "tests/test_feature_datetime_timezone_conversion.py::test_c5_datetime_input"
+    ],
+    "seconds": 0.54,
+    "triage": "",
+    "aligned": true
+   },
+   {
+    "id": "d-c6",
+    "kind": "decoy",
+    "file": "src/click/types.py",
+    "line": 0,
+    "operator": "clause-decoy",
+    "original": "The decoy swallows exceptions during ZoneInfo instantiation, failing to raise a lookup error for invalid timezone strings as required by C6.",
+    "mutated": "",
+    "clause": "C6",
+    "status": "killed",
+    "how": "tests failed",
+    "killed_by": [
+     "tests/test_feature_datetime_timezone_conversion.py::test_c6_invalid_timezone"
+    ],
+    "seconds": 0.53,
+    "triage": "",
+    "aligned": true
+   }
+  ],
+  "error": ""
+ },
+ "upstream": {
+  "ok": true,
+  "upstream_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "passing_upstream": [],
+  "checked": 7,
+  "note": ""
+ },
+ "metrics": {
+  "clauses": 6,
+  "feature_tests": 7,
+  "guard_tests": 4,
+  "regression_tests": 2434,
+  "repair_rounds": 4,
+  "patch_files": 1,
+  "patch_lines_added": 38,
+  "patch_coverage": 1.0,
+  "mutants": 22,
+  "mutants_killed": 22,
+  "mutants_equivalent": 0,
+  "mutation_score": 1.0,
+  "mutation_score_raw": 1.0,
+  "decoys": 6,
+  "decoys_killed": 5,
+  "decoys_caught_by_own_clause": 4,
+  "shuffle_seeds": 2,
+  "review_realism": 5
+ },
+ "review": {
+  "task": "datetime-timezone-conversion",
+  "run_id": "r6",
+  "review": {
+   "premise_true": true,
+   "default_preserved": true,
+   "design_sound": true,
+   "realism": 5,
+   "notes": ""
+  },
+  "error": ""
+ }
+}

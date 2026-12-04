@@ -1,0 +1,70 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+FFFFFF.................................................................. [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+.............................................sssssssssssssssssssss...... [ 64%]
+............ss.......................................................... [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+................s....................................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 90%]
+........................................................................ [ 93%]
+........................................................................ [ 96%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+_________________ test_c1_confirm_none_labels_accepts_standard _________________
+tests/test_feature_custom_confirm_labels.py:12: in test_c1_confirm_none_labels_accepts_standard
+    assert "RESULT: True" in result.output
+E   assert 'RESULT: True' in ''
+E    +  where '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+________________ test_c2_confirm_custom_labels_case_insensitive ________________
+tests/test_feature_custom_confirm_labels.py:26: in test_c2_confirm_custom_labels_case_insensitive
+    assert "RESULT: True" in result_upper.output
+E   assert 'RESULT: True' in ''
+E    +  where '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+__________________ test_c3_confirm_show_default_custom_labels __________________
+tests/test_feature_custom_confirm_labels.py:65: in test_c3_confirm_show_default_custom_labels
+    assert "s" in result.output and "n" in result.output
+E   assert ('s' in '')
+E    +  where '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+__________________ test_c4_confirm_default_none_custom_labels __________________
+tests/test_feature_custom_confirm_labels.py:74: in test_c4_confirm_default_none_custom_labels
+    assert "[s/n]" in result.output or "s/n" in result.output
+E   assert ('[s/n]' in '' or 's/n' in '')
+E    +  where '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+E    +  and   '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+_____________ test_c5_confirm_default_true_capitalizes_affirmative _____________
+tests/test_feature_custom_confirm_labels.py:83: in test_c5_confirm_default_true_capitalizes_affirmative
+    assert "[S/n]" in result.output or "S" in result.output
+E   assert ('[S/n]' in '' or 'S' in '')
+E    +  where '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+E    +  and   '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+______________ test_c6_confirm_default_false_capitalizes_negative ______________
+tests/test_feature_custom_confirm_labels.py:92: in test_c6_confirm_default_false_capitalizes_negative
+    assert "[s/N]" in result.output or "N" in result.output
+E   assert ('[s/N]' in '' or 'N' in '')
+E    +  where '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+E    +  and   '' = <Result TypeError("confirm() got an unexpected keyword argument 'yes_text'")>.output
+6 failed, 2437 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.59s

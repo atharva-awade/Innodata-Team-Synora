@@ -1,0 +1,83 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..5a9d509 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -8,6 +8,7 @@ import stat
+ import sys
+ import typing as t
+ import uuid
++import datetime as dt
+ from datetime import datetime
+ from gettext import gettext as _
+ from gettext import ngettext
+@@ -538,18 +539,36 @@ class DateTime(ParamType[datetime]):
+                     which they should be tried. Defaults to
+                     ``'%Y-%m-%d'``, ``'%Y-%m-%dT%H:%M:%S'``,
+                     ``'%Y-%m-%d %H:%M:%S'``.
++    :param timezone: A timezone object or identifier string to localize
++                     or convert parsed datetimes.
+     """
+ 
+     name = "datetime"
+ 
+     formats: cabc.Sequence[str]
++    _timezone: dt.tzinfo | str | None
+ 
+-    def __init__(self, formats: cabc.Sequence[str] | None = None):
++    def __init__(
++        self,
++        formats: cabc.Sequence[str] | None = None,
++        timezone: dt.tzinfo | str | None = None,
++    ) -> None:
+         self.formats = formats or [
+             "%Y-%m-%d",
+             "%Y-%m-%dT%H:%M:%S",
+             "%Y-%m-%d %H:%M:%S",
+         ]
++        self._timezone = timezone
++        if isinstance(timezone, str):
++            from zoneinfo import ZoneInfo
++            ZoneInfo(timezone)
++
++    @property
++    def timezone(self) -> dt.tzinfo | None:
++        if isinstance(self._timezone, str):
++            from zoneinfo import ZoneInfo
++            return ZoneInfo(self._timezone)
++        return self._timezone
+ 
+     def to_info_dict(self) -> DateTimeInfoDict:
+         return {"formats": self.formats, **super().to_info_dict()}
+@@ -566,14 +585,25 @@ class DateTime(ParamType[datetime]):
+     def convert(
+         self, value: t.Any, param: Parameter | None, ctx: Context | None
+     ) -> datetime:
++        dt: datetime | None = None
+         if isinstance(value, datetime):
+-            return value
+-
+-        for format in self.formats:
+-            converted = self._try_to_convert_date(value, format)
+-
+-            if converted is not None:
+-                return converted
++            dt = value
++        else:
++            for format in self.formats:
++                converted = self._try_to_convert_date(value, format)
++
++                if converted is not None:
++                    dt = converted
++                    break
++
++        if dt is not None:
++            tz = self.timezone
++            if tz is not None:
++                if dt.tzinfo is None:
++                    dt = dt.replace(tzinfo=tz)
++                else:
++                    dt = dt.astimezone(tz)
++            return dt
+ 
+         formats_str = ", ".join(map(repr, self.formats))
+         self.fail(

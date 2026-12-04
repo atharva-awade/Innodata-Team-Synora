@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-custom-confirm-labels"
+name = "taskwright/click-custom-confirm-labels"
 version = "1.0.0"
 description = "Allow custom confirmation labels in confirm()"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "terminal-ui"
 clauses = 6
 feature_tests = 6
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 3
 repair_rounds = 2
 patch_files = 1

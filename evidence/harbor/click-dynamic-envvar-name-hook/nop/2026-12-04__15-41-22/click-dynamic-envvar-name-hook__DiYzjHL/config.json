@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-dynamic-envvar-name-hook"
+    },
+    "trial_name": "click-dynamic-envvar-name-hook__DiYzjHL",
+    "trials_dir": "<repo>/evidence/harbor/click-dynamic-envvar-name-hook/nop/2026-12-04__15-41-22",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7a22ac23-c156-497e-87e6-d9ab912a7bc9"
+}

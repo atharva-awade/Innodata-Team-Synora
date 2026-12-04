@@ -1,0 +1,13 @@
+{
+    "jobs_dir": "<repo>/evidence/harbor/click-datetime-timezone-conversion/oracle",
+    "quiet": true,
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "<repo>/.synora-cache/twins/click-datetime-timezone-conversion"
+        }
+    ]
+}

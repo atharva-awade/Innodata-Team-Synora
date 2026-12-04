@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-datetime-timezone-conversion"
+    },
+    "trial_name": "click-datetime-timezone-conversi__tBFZii5",
+    "trials_dir": "<repo>/evidence/harbor/click-datetime-timezone-conversion/nop/2026-12-04__15-38-45",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "69f48372-37c2-4312-8d0a-e4e63af65304"
+}

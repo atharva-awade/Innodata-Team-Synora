@@ -41,14 +41,14 @@ def task_config(bundle: TaskBundle, target: Target) -> dict:
         "clauses": len(contract.clauses),
         "feature_tests": len(bundle.fail_to_pass),
         "regression_tests": len(bundle.pass_to_pass),
-        "generator": f"synora {__version__}",
+        "generator": f"taskwright {__version__}",
     }
     metadata.update(bundle.metrics)
     return {
         "schema_version": "1.4",
         "artifacts": [f"/app/{target.source_dir}"],
         "task": {
-            "name": f"synora/{bundle.task_id}",
+            "name": f"taskwright/{bundle.task_id}",
             "version": "1.0.0",
             "description": contract.title,
             "authors": [{"name": "Team Synora"}],

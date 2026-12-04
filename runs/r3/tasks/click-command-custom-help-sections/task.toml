@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-command-custom-help-sections"
+name = "taskwright/click-command-custom-help-sections"
 version = "1.0.0"
 description = "Custom help section hook for commands"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "help-output"
 clauses = 3
 feature_tests = 3
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 3
 repair_rounds = 5
 patch_files = 1

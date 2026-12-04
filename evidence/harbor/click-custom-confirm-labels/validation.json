@@ -10,7 +10,7 @@
         0.0
       ],
       "expected": 0.0,
-      "seconds": 37.7,
+      "seconds": 38.5,
       "jobs_dir": "evidence/harbor/click-custom-confirm-labels/nop"
     },
     {
@@ -20,7 +20,7 @@
         1.0
       ],
       "expected": 1.0,
-      "seconds": 38.1,
+      "seconds": 39.3,
       "jobs_dir": "evidence/harbor/click-custom-confirm-labels/oracle"
     }
   ],

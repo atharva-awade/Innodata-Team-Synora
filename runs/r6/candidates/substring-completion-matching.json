@@ -1,0 +1,106 @@
+{
+ "axis": "shell-completion",
+ "slug": "substring-completion-matching",
+ "title": "Substring Matching Completion Strategy",
+ "status": "rejected",
+ "reason": "did not pass the execution and traceability gates within the repair budget",
+ "gate": "execution",
+ "rounds": [
+  {
+   "number": 1,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_substring_completion_matching.py::test_c5_substring_matching_enabled_matching (failed)",
+    "feature test does not pass with the patch: tests/test_feature_substring_completion_matching.py::test_c6_substring_matching_disabled_prefix (failed)"
+   ],
+   "actions": [
+    "tests revised"
+   ]
+  },
+  {
+   "number": 2,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_substring_completion_matching.py::test_c4_shell_complete_function_substring_matching (failed)",
+    "feature test does not pass with the patch: tests/test_feature_substring_completion_matching.py::test_c5_substring_matching_enabled (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 3,
+   "problems": [
+    "patch did not apply or the suite did not run",
+    "no feature tests were collected with the patch applied",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-None]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs0-pass_argv0]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs1-pass_argv1]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs2-pass_argv2]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs3-pass_argv3]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs4-pass_argv4]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs5-pass_argv5]",
+    "regression with the patch: tests/test_arguments.py::test_argument_get_help_record_never_none[None]",
+    "regression with the patch: tests/test_arguments.py::test_argument_get_help_record_never_none[documented]",
+    "regression with the patch: tests/test_arguments.py::test_argument_get_help_record_never_none[empty]",
+    "regression with the patch: tests/test_arguments.py::test_argument_help",
+    "regression with the patch: tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all",
+    "regression with the patch: tests/test_arguments.py::test_argument_help_empty_string_lists_all",
+    "... and 2414 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 4,
+   "problems": [
+    "patch did not apply or the suite did not run",
+    "no feature tests were collected with the patch applied",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_exiting_after_success",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-1]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-2]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[body-None]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-1]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_abort[prompt-None]",
+    "regression with the patch: tests/test_abort_interrupt.py::test_interrupt_while_reporting_error",
+    "regression with the patch: tests/test_abort_interrupt.py::test_late_interrupt_with_disabled_standalone_mode",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs0-pass_argv0]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs1-pass_argv1]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs2-pass_argv2]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs3-pass_argv3]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs4-pass_argv4]",
+    "regression with the patch: tests/test_arguments.py::test_argument_custom_class_can_override_type_cast_value_and_never_sees_unset[argument_kwargs5-pass_argv5]",
+    "regression with the patch: tests/test_arguments.py::test_argument_get_help_record_never_none[None]",
+    "regression with the patch: tests/test_arguments.py::test_argument_get_help_record_never_none[documented]",
+    "regression with the patch: tests/test_arguments.py::test_argument_get_help_record_never_none[empty]",
+    "regression with the patch: tests/test_arguments.py::test_argument_help",
+    "regression with the patch: tests/test_arguments.py::test_argument_help_deprecated_without_help_lists_all",
+    "regression with the patch: tests/test_arguments.py::test_argument_help_empty_string_lists_all",
+    "... and 2414 more regressions"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  },
+  {
+   "number": 5,
+   "problems": [
+    "feature test does not pass with the patch: tests/test_feature_substring_completion_matching.py::test_c4_shell_complete_function_substring_matching (failed)",
+    "feature test does not pass with the patch: tests/test_feature_substring_completion_matching.py::test_c5_substring_matching_enabled (failed)"
+   ],
+   "actions": [
+    "implementation revised"
+   ]
+  }
+ ],
+ "bundle": null,
+ "trace": null,
+ "strength": null,
+ "upstream": null
+}

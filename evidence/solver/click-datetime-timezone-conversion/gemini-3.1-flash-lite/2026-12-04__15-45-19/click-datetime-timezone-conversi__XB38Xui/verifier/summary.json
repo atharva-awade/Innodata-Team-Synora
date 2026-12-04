@@ -1,0 +1,12 @@
+{
+  "reward": 0.0,
+  "feature_passed": 7,
+  "feature_total": 7,
+  "regressions_failed": 1,
+  "regressions_total": 2438,
+  "failing_features": [],
+  "failing_regressions": [
+    "tests/test_imports.py::test_light_imports"
+  ],
+  "collection_errors": []
+}

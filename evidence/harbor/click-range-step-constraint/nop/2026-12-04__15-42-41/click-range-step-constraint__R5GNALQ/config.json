@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-range-step-constraint"
+    },
+    "trial_name": "click-range-step-constraint__R5GNALQ",
+    "trials_dir": "<repo>/evidence/harbor/click-range-step-constraint/nop/2026-12-04__15-42-41",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d491b583-1f96-48ec-95fe-4e84a1293d65"
+}

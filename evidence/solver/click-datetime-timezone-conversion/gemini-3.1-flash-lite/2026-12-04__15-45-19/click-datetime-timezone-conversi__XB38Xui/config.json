@@ -1,0 +1,19 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-datetime-timezone-conversion"
+    },
+    "trial_name": "click-datetime-timezone-conversi__XB38Xui",
+    "trials_dir": "<repo>/evidence/solver/click-datetime-timezone-conversion/gemini-3.1-flash-lite/2026-12-04__15-45-19",
+    "agent": {
+        "name": "gemini-cli",
+        "model_name": "gemini/gemini-3.1-flash-lite",
+        "kwargs": {
+            "version": "0.45.3"
+        }
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "211c62b7-0f29-4909-8014-5db388506f5f"
+}

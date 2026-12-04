@@ -4,7 +4,7 @@ artifacts = [
 ]
 
 [task]
-name = "synora/click-command-error-callback"
+name = "taskwright/click-command-error-callback"
 version = "1.0.0"
 description = "Behavioural Contract for Command Error Callback"
 authors = [
@@ -29,7 +29,7 @@ behaviour_axis = "errors-and-exit"
 clauses = 6
 feature_tests = 7
 regression_tests = 2434
-generator = "synora 0.1.0"
+generator = "taskwright 0.1.0"
 guard_tests = 4
 repair_rounds = 4
 patch_files = 1

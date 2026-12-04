@@ -1,0 +1,21 @@
+{
+ "request": {
+  "role": "background-command-traceback-verbosity",
+  "model": "gemini-3.1-flash-lite",
+  "system": "Write the opening paragraph of a GitHub feature request for the change below, in the\nvoice of a library user. Two to four plain sentences: the situation, what is awkward\ntoday, what they want. No headings, no marketing words, no mention of tests.\n",
+  "prompt": "Configurable Traceback Visibility and Formatting on Command\n\nAdds a show_traceback constructor parameter and attribute to Command supporting booleans and callables to control traceback display for unhandled exceptions.\n\nMotivation: CLI developers need to control whether end users see intimidating full Python tracebacks or clean error messages on unhandled exceptions in production without writing custom main wrappers.",
+  "temperature": 0.4,
+  "seed": 7,
+  "json_schema": null,
+  "max_output_tokens": 65536,
+  "thinking": null
+ },
+ "response": {
+  "text": "I am currently building CLI tools where unhandled exceptions trigger full Python tracebacks that confuse my end users. Right now, I have to wrap my entire execution logic in custom try-except blocks just to suppress this output and show a clean error message instead. It would be much more helpful if I could simply toggle traceback visibility directly through a constructor parameter on the Command class.",
+  "model": "gemini-3.1-flash-lite",
+  "input_tokens": 127,
+  "output_tokens": 74,
+  "thinking_tokens": 0,
+  "seconds": 45.19
+ }
+}

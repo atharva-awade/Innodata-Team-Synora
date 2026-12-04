@@ -1,0 +1,55 @@
+{
+ "request": {
+  "role": "review-datetime-timezone-conversion",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You are a maintainer of pallets/click. A task is proposed for a benchmark of realistic\nfeature work on the library at release 8.5.1. You see the task instruction exactly as\na developer receives it, the current source of the code it touches, and the reference\npatch that solves it. Judge it the way you would judge a feature request together\nwith its pull request. Be strict and concrete.\n\n- premise_true: everything the instruction says or implies about how the library\n  behaves TODAY matches the source shown. False if it asks for something that already\n  works, or if its story misdescribes current behaviour.\n- default_preserved: code that does not use the new interface behaves exactly as\n  before. False if previously accepted input is now rejected, default output\n  changes, or existing calls return something different.\n- design_sound: you would merge the reference patch: no leaked threads, processes or\n  global state, no swallowed errors, consistent with the library's conventions.\n- realism: 1 to 5, how likely real users of the library are to ask for this.\n\nIn `notes`, give the specific behaviour behind any false answer, in one or two\nsentences.\n",
+  "prompt": "Task instruction:\n# Add timezone conversion support to DateTime parameter type\n\nI frequently use the `DateTime` parameter type to parse user inputs, but I currently have to manually convert these objects to the correct timezone inside every command function. It would be much more convenient if the parameter type could handle this conversion automatically by accepting a timezone argument. Please add support for a `tzinfo` or identifier string parameter so that I can receive localized datetime objects directly from the parser.\n\n## What to build\n\nAllow DateTime parameter type to accept a timezone argument (tzinfo or timezone identifier string) to convert or localize parsed datetime objects.\n\n## Interface\n\n- `click.types.DateTime.__init__(self, formats: cabc.Sequence[str] | None = None, timezone: datetime.tzinfo | str | None = None) -> None`\n- `click.types.DateTime.convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> datetime`\n\n## Requirements\n\n1. DateTime.__init__ must accept an optional timezone parameter accepting a datetime.tzinfo object or a string timezone identifier, storing it for use during conversion.\n2. When timezone is provided and the parsed datetime object is naive, DateTime.convert must localize the datetime object to that timezone.\n3. When timezone is provided and the parsed datetime object is timezone-aware, DateTime.convert must convert the datetime object to the target timezone.\n4. When timezone is not specified and remains None, DateTime.convert must return the parsed datetime object with its original timezone awareness.\n5. When the input value to DateTime.convert is already a datetime instance, DateTime.convert must apply the configured timezone localization or conversion to it.\n6. If an invalid string timezone identifier is passed to timezone, instantiating DateTime or converting a value must raise a lookup error or ValueError.\n\n## Examples\n\nUsing DateTime with UTC timezone\n\n```python\nimport datetime; from click.types import DateTime; dt_type = DateTime(timezone=datetime.timezone.utc); res = dt_type.convert('2023-01-01 12:00:00', None, None); assert res.tzinfo == datetime.timezone.utc\n```\n\nUsing DateTime with timezone identifier string\n\n```python\nfrom zoneinfo import ZoneInfo; from click.types import DateTime; dt_type = DateTime(timezone='America/New_York'); res = dt_type.convert('2023-01-01 12:00:00', None, None); assert res.tzinfo == ZoneInfo('America/New_York')\n```\n\n## Out of scope\n\n- Unchanged: to_info_dict() output remains byte-for-byte identical, with no new keys or modifications.\n- Unchanged: Existing format parsing logic and default formats work exactly as before.\n- Parsing custom timezone strings embedded directly inside the format string without a configured timezone argument is out of scope.\n\n## Notes\n\n- Existing behaviour that the requirements above do not mention must stay the same.\n- The change belongs in the library source under `src/`. Tests and docs are optional.\n\n\nCurrent source of the code the patch touches:\n# src/click/types.py, click.types.DateTime.__init__ (lines 547-552)\n    def __init__(self, formats: cabc.Sequence[str] | None = None):\n        self.formats = formats or [\n            \"%Y-%m-%d\",\n            \"%Y-%m-%dT%H:%M:%S\",\n            \"%Y-%m-%d %H:%M:%S\",\n        ]\n\n# src/click/types.py, click.types.DateTime.to_info_dict (lines 554-555)\n    def to_info_dict(self) -> DateTimeInfoDict:\n        return {\"formats\": self.formats, **super().to_info_dict()}\n\n# src/click/types.py, click.types.DateTime.convert (lines 566-587)\n    def convert(\n        self, value: t.Any, param: Parameter | None, ctx: Context | None\n    ) -> datetime:\n        if isinstance(value, datetime):\n            return value\n\n        for format in self.formats:\n            converted = self._try_to_convert_date(value, format)\n\n            if converted is not None:\n                return converted\n\n        formats_str = \", \".join(map(repr, self.formats))\n        self.fail(\n            ngettext(\n                \"{value!r} does not match the format {format}.\",\n                \"{value!r} does not match the formats {formats}.\",\n                len(self.formats),\n            ).format(value=value, format=formats_str, formats=formats_str),\n            param,\n            ctx,\n        )\n\nReference patch:\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..5a9d509 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -8,6 +8,7 @@ import stat\n import sys\n import typing as t\n import uuid\n+import datetime as dt\n from datetime import datetime\n from gettext import gettext as _\n from gettext import ngettext\n@@ -538,18 +539,36 @@ class DateTime(ParamType[datetime]):\n                     which they should be tried. Defaults to\n                     ``'%Y-%m-%d'``, ``'%Y-%m-%dT%H:%M:%S'``,\n                     ``'%Y-%m-%d %H:%M:%S'``.\n+    :param timezone: A timezone object or identifier string to localize\n+                     or convert parsed datetimes.\n     \"\"\"\n \n     name = \"datetime\"\n \n     formats: cabc.Sequence[str]\n+    _timezone: dt.tzinfo | str | None\n \n-    def __init__(self, formats: cabc.Sequence[str] | None = None):\n+    def __init__(\n+        self,\n+        formats: cabc.Sequence[str] | None = None,\n+        timezone: dt.tzinfo | str | None = None,\n+    ) -> None:\n         self.formats = formats or [\n             \"%Y-%m-%d\",\n             \"%Y-%m-%dT%H:%M:%S\",\n             \"%Y-%m-%d %H:%M:%S\",\n         ]\n+        self._timezone = timezone\n+        if isinstance(timezone, str):\n+            from zoneinfo import ZoneInfo\n+            ZoneInfo(timezone)\n+\n+    @property\n+    def timezone(self) -> dt.tzinfo | None:\n+        if isinstance(self._timezone, str):\n+            from zoneinfo import ZoneInfo\n+            return ZoneInfo(self._timezone)\n+        return self._timezone\n \n     def to_info_dict(self) -> DateTimeInfoDict:\n         return {\"formats\": self.formats, **super().to_info_dict()}\n@@ -566,14 +585,25 @@ class DateTime(ParamType[datetime]):\n     def convert(\n         self, value: t.Any, param: Parameter | None, ctx: Context | None\n     ) -> datetime:\n+        dt: datetime | None = None\n         if isinstance(value, datetime):\n-            return value\n-\n-        for format in self.formats:\n-            converted = self._try_to_convert_date(value, format)\n-\n-            if converted is not None:\n-                return converted\n+            dt = value\n+        else:\n+            for format in self.formats:\n+                converted = self._try_to_convert_date(value, format)\n+\n+                if converted is not None:\n+                    dt = converted\n+                    break\n+\n+        if dt is not None:\n+            tz = self.timezone\n+            if tz is not None:\n+                if dt.tzinfo is None:\n+                    dt = dt.replace(tzinfo=tz)\n+                else:\n+                    dt = dt.astimezone(tz)\n+            return dt\n \n         formats_str = \", \".join(map(repr, self.formats))\n         self.fail(\n",
+  "temperature": 0.0,
+  "seed": 7,
+  "json_schema": {
+   "properties": {
+    "premise_true": {
+     "title": "Premise True",
+     "type": "boolean"
+    },
+    "default_preserved": {
+     "title": "Default Preserved",
+     "type": "boolean"
+    },
+    "design_sound": {
+     "title": "Design Sound",
+     "type": "boolean"
+    },
+    "realism": {
+     "maximum": 5,
+     "minimum": 1,
+     "title": "Realism",
+     "type": "integer"
+    },
+    "notes": {
+     "default": "",
+     "title": "Notes",
+     "type": "string"
+    }
+   },
+   "required": [
+    "premise_true",
+    "default_preserved",
+    "design_sound",
+    "realism"
+   ],
+   "title": "Review",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\n  \"premise_true\": true,\n  \"default_preserved\": true,\n  \"design_sound\": true,\n  \"realism\": 5,\n  \"notes\": \"\"\n}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 2138,
+  "output_tokens": 46,
+  "thinking_tokens": 937,
+  "seconds": 3.48
+ }
+}

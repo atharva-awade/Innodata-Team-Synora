@@ -1,10 +1,10 @@
 {
  "chosen": [
+  "datetime-timezone-conversion",
   "custom-confirm-labels",
-  "range-step-constraint",
   "dynamic-envvar-name-hook",
-  "result-assertion-helpers",
-  "case-insensitive-shell-completion"
+  "range-step-constraint",
+  "result-assertion-helpers"
  ],
  "quality": {
   "command-error-callback": 0.7321,
@@ -21,7 +21,8 @@
   "command-custom-help-sections": 0.7667,
   "dynamic-envvar-name-hook": 0.7377,
   "path-auto-create-parent": 0.8348,
-  "range-step-constraint": 0.7414
+  "range-step-constraint": 0.7414,
+  "datetime-timezone-conversion": 0.8042
  },
  "distance": {
   "command-error-callback": {
@@ -33,6 +34,7 @@
    "command-custom-help-sections": 0.9721,
    "configurable-argument-help-heading": 0.6977,
    "custom-confirm-labels": 0.9838,
+   "datetime-timezone-conversion": 0.9789,
    "dynamic-envvar-name-hook": 0.8617,
    "option-value-delimiter": 0.8331,
    "path-auto-create-parent": 0.9867,
@@ -51,6 +53,7 @@
    "command-error-callback": 0.8331,
    "configurable-argument-help-heading": 0.8833,
    "custom-confirm-labels": 0.9887,
+   "datetime-timezone-conversion": 0.9775,
    "dynamic-envvar-name-hook": 0.8275,
    "path-auto-create-parent": 0.9826,
    "range-step-constraint": 0.9784,
@@ -68,6 +71,7 @@
    "command-error-callback": 0.9877,
    "configurable-argument-help-heading": 0.9904,
    "custom-confirm-labels": 1.0,
+   "datetime-timezone-conversion": 0.9929,
    "dynamic-envvar-name-hook": 0.9799,
    "option-value-delimiter": 0.9923,
    "path-auto-create-parent": 0.99,
@@ -85,6 +89,7 @@
    "command-error-callback": 0.931,
    "configurable-argument-help-heading": 0.8885,
    "custom-confirm-labels": 0.9855,
+   "datetime-timezone-conversion": 0.9812,
    "dynamic-envvar-name-hook": 0.8963,
    "option-value-delimiter": 0.9237,
    "path-auto-create-parent": 0.9829,
@@ -102,6 +107,7 @@
    "command-error-callback": 0.9855,
    "configurable-argument-help-heading": 0.9826,
    "custom-confirm-labels": 0.9818,
+   "datetime-timezone-conversion": 0.7297,
    "dynamic-envvar-name-hook": 0.9904,
    "option-value-delimiter": 0.9844,
    "path-auto-create-parent": 0.7318,
@@ -118,6 +124,7 @@
    "command-error-callback": 0.9336,
    "configurable-argument-help-heading": 0.9445,
    "custom-confirm-labels": 0.975,
+   "datetime-timezone-conversion": 0.9927,
    "dynamic-envvar-name-hook": 0.9452,
    "option-value-delimiter": 0.9392,
    "path-auto-create-parent": 0.9896,
@@ -135,6 +142,7 @@
    "command-custom-help-sections": 0.5389,
    "command-error-callback": 0.6977,
    "custom-confirm-labels": 0.9896,
+   "datetime-timezone-conversion": 0.9848,
    "dynamic-envvar-name-hook": 0.8547,
    "option-value-delimiter": 0.8833,
    "path-auto-create-parent": 0.975,
@@ -152,6 +160,7 @@
    "command-custom-help-sections": 0.9914,
    "command-error-callback": 0.9838,
    "configurable-argument-help-heading": 0.9896,
+   "datetime-timezone-conversion": 0.9897,
    "dynamic-envvar-name-hook": 0.9862,
    "option-value-delimiter": 0.9887,
    "path-auto-create-parent": 0.9863,
@@ -169,6 +178,7 @@
    "command-error-callback": 0.6694,
    "configurable-argument-help-heading": 0.3571,
    "custom-confirm-labels": 0.9857,
+   "datetime-timezone-conversion": 0.9921,
    "dynamic-envvar-name-hook": 0.8518,
    "option-value-delimiter": 0.875,
    "path-auto-create-parent": 0.9794,
@@ -186,6 +196,7 @@
    "command-error-callback": 0.9534,
    "configurable-argument-help-heading": 0.9102,
    "custom-confirm-labels": 0.9895,
+   "datetime-timezone-conversion": 0.9873,
    "dynamic-envvar-name-hook": 0.931,
    "option-value-delimiter": 0.9518,
    "path-auto-create-parent": 0.9838,
@@ -203,6 +214,7 @@
    "command-error-callback": 0.695,
    "configurable-argument-help-heading": 0.7992,
    "custom-confirm-labels": 0.9938,
+   "datetime-timezone-conversion": 0.9781,
    "dynamic-envvar-name-hook": 0.9169,
    "option-value-delimiter": 0.9043,
    "path-auto-create-parent": 0.9873,
@@ -220,6 +232,7 @@
    "command-error-callback": 0.9721,
    "configurable-argument-help-heading": 0.5389,
    "custom-confirm-labels": 0.9914,
+   "datetime-timezone-conversion": 0.9974,
    "dynamic-envvar-name-hook": 0.9238,
    "option-value-delimiter": 0.9683,
    "path-auto-create-parent": 0.9944,
@@ -238,6 +251,7 @@
    "command-error-callback": 0.8617,
    "configurable-argument-help-heading": 0.8547,
    "custom-confirm-labels": 0.9862,
+   "datetime-timezone-conversion": 0.982,
    "option-value-delimiter": 0.8275,
    "path-auto-create-parent": 0.9886,
    "range-step-constraint": 0.9917,
@@ -255,6 +269,7 @@
    "command-error-callback": 0.9867,
    "configurable-argument-help-heading": 0.975,
    "custom-confirm-labels": 0.9863,
+   "datetime-timezone-conversion": 0.7342,
    "dynamic-envvar-name-hook": 0.9886,
    "option-value-delimiter": 0.9826,
    "range-step-constraint": 0.7245,
@@ -272,12 +287,31 @@
    "command-error-callback": 0.9878,
    "configurable-argument-help-heading": 0.9905,
    "custom-confirm-labels": 0.9901,
+   "datetime-timezone-conversion": 0.7067,
    "dynamic-envvar-name-hook": 0.9917,
    "option-value-delimiter": 0.9784,
    "path-auto-create-parent": 0.7245,
    "result-assertion-helpers": 0.9932,
    "runner-execution-timeout": 0.9818,
    "uuid-allow-hex": 0.7393
+  },
+  "datetime-timezone-conversion": {
+   "datetime-timezone-conversion": 0.0,
+   "alphabetical-option-sorting": 0.9921,
+   "case-insensitive-shell-completion": 0.9927,
+   "cli-runner-mix-stderr-knob": 0.9873,
+   "command-completion-callback": 0.9781,
+   "command-custom-help-sections": 0.9974,
+   "command-error-callback": 0.9789,
+   "configurable-argument-help-heading": 0.9848,
+   "custom-confirm-labels": 0.9897,
+   "dynamic-envvar-name-hook": 0.982,
+   "option-value-delimiter": 0.9775,
+   "path-auto-create-parent": 0.7342,
+   "range-step-constraint": 0.7067,
+   "result-assertion-helpers": 0.9929,
+   "runner-execution-timeout": 0.9812,
+   "uuid-allow-hex": 0.7297
   }
  },
  "fingerprints": [
@@ -807,6 +841,66 @@
    ]
   },
   {
+   "task": "datetime-timezone-conversion",
+   "axis": "value-conversion",
+   "symbols": [
+    "click.types.DateTime.__init__",
+    "click.types.DateTime.convert",
+    "click.types.DateTime.to_info_dict"
+   ],
+   "tests": [
+    "test_basic.test_datetime_argument_optional_metavar",
+    "test_basic.test_datetime_option_custom",
+    "test_basic.test_datetime_option_default",
+    "test_info_dict.test_parameter"
+   ],
+   "words": [
+    "accept",
+    "accepting",
+    "already",
+    "apply",
+    "aware",
+    "awareness",
+    "configured",
+    "conversion",
+    "convert",
+    "converting",
+    "datetime",
+    "during",
+    "error",
+    "identifier",
+    "init__",
+    "input",
+    "instance",
+    "instantiating",
+    "invalid",
+    "localization",
+    "localize",
+    "lookup",
+    "naive",
+    "none",
+    "object",
+    "optional",
+    "original",
+    "parameter",
+    "parsed",
+    "passed",
+    "provided",
+    "raise",
+    "remains",
+    "return",
+    "specified",
+    "storing",
+    "string",
+    "target",
+    "timezone",
+    "tzinfo",
+    "use",
+    "value",
+    "valueerror"
+   ]
+  },
+  {
    "task": "dynamic-envvar-name-hook",
    "axis": "context-defaults",
    "symbols": [
@@ -1247,37 +1341,37 @@
    ]
   }
  ],
- "min_distance": 0.9452,
+ "min_distance": 0.7067,
  "order": [
   {
-   "task": "custom-confirm-labels",
-   "quality": 0.801,
+   "task": "datetime-timezone-conversion",
+   "quality": 0.8042,
    "nearest": null,
    "distance_to_nearest": null
   },
   {
-   "task": "range-step-constraint",
-   "quality": 0.7414,
-   "nearest": "custom-confirm-labels",
-   "distance_to_nearest": 0.9901
+   "task": "custom-confirm-labels",
+   "quality": 0.801,
+   "nearest": "datetime-timezone-conversion",
+   "distance_to_nearest": 0.9897
   },
   {
    "task": "dynamic-envvar-name-hook",
    "quality": 0.7377,
-   "nearest": "custom-confirm-labels",
-   "distance_to_nearest": 0.9862
+   "nearest": "datetime-timezone-conversion",
+   "distance_to_nearest": 0.982
+  },
+  {
+   "task": "range-step-constraint",
+   "quality": 0.7414,
+   "nearest": "datetime-timezone-conversion",
+   "distance_to_nearest": 0.7067
   },
   {
    "task": "result-assertion-helpers",
    "quality": 0.8216,
    "nearest": "dynamic-envvar-name-hook",
    "distance_to_nearest": 0.9799
-  },
-  {
-   "task": "case-insensitive-shell-completion",
-   "quality": 0.6479,
-   "nearest": "dynamic-envvar-name-hook",
-   "distance_to_nearest": 0.9452
   }
  ],
  "flagged": {

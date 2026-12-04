@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "<repo>/.synora-cache/twins/click-result-assertion-helpers"
+    },
+    "trial_name": "click-result-assertion-helpers__YBJDFpt",
+    "trials_dir": "<repo>/evidence/harbor/click-result-assertion-helpers/nop/2026-12-04__15-43-58",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "d75e25a4-bc0e-4b69-8f23-376bfb82cf2d"
+}

@@ -1,0 +1,72 @@
+{
+ "request": {
+  "role": "triage-datetime-timezone-conversion",
+  "model": "gemini-3.5-flash-lite",
+  "system": "You review mutants of a feature implementation that no acceptance test detected.\nEach mutant changes one spot of the reference implementation. For each one decide:\n\n- `equivalent`: the mutant behaves exactly like the original for every input the\n  public API allows, so no test could ever tell them apart;\n- `outside-contract`: it changes behaviour, but no clause of the contract requires\n  the original behaviour, so the tests are right not to care;\n- `missing-test`: it breaks a clause, so the tests have a gap.\n\nFor `missing-test`, name the clause and write a hint for the test author that\ndescribes the input and the expected observable result in contract terms. The test\nauthor never sees the implementation, so the hint must not quote code, line numbers,\nvariable names or private names.\n",
+  "prompt": "Contract:\n{\n \"slug\": \"datetime-timezone-conversion\",\n \"title\": \"Add timezone conversion support to DateTime parameter type\",\n \"axis\": \"value-conversion\",\n \"summary\": \"Allow DateTime parameter type to accept a timezone argument (tzinfo or timezone identifier string) to convert or localize parsed datetime objects.\",\n \"motivation\": \"CLI developers frequently need parsed datetime inputs to be timezone-aware or converted to a specific timezone. Adding a timezone option to DateTime parameter type eliminates repetitive conversion boilerplate in command functions.\",\n \"interface\": [\n  \"click.types.DateTime.__init__(self, formats: cabc.Sequence[str] | None = None, timezone: datetime.tzinfo | str | None = None) -> None\",\n  \"click.types.DateTime.convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> datetime\"\n ],\n \"clauses\": [\n  {\n   \"id\": \"C1\",\n   \"kind\": \"must\",\n   \"text\": \"DateTime.__init__ must accept an optional timezone parameter accepting a datetime.tzinfo object or a string timezone identifier, storing it for use during conversion.\"\n  },\n  {\n   \"id\": \"C2\",\n   \"kind\": \"must\",\n   \"text\": \"When timezone is provided and the parsed datetime object is naive, DateTime.convert must localize the datetime object to that timezone.\"\n  },\n  {\n   \"id\": \"C3\",\n   \"kind\": \"must\",\n   \"text\": \"When timezone is provided and the parsed datetime object is timezone-aware, DateTime.convert must convert the datetime object to the target timezone.\"\n  },\n  {\n   \"id\": \"C4\",\n   \"kind\": \"must\",\n   \"text\": \"When timezone is not specified and remains None, DateTime.convert must return the parsed datetime object with its original timezone awareness.\"\n  },\n  {\n   \"id\": \"C5\",\n   \"kind\": \"must\",\n   \"text\": \"When the input value to DateTime.convert is already a datetime instance, DateTime.convert must apply the configured timezone localization or conversion to it.\"\n  },\n  {\n   \"id\": \"C6\",\n   \"kind\": \"must\",\n   \"text\": \"If an invalid string timezone identifier is passed to timezone, instantiating DateTime or converting a value must raise a lookup error or ValueError.\"\n  }\n ],\n \"examples\": [\n  {\n   \"title\": \"Using DateTime with UTC timezone\",\n   \"language\": \"python\",\n   \"code\": \"import datetime; from click.types import DateTime; dt_type = DateTime(timezone=datetime.timezone.utc); res = dt_type.convert('2023-01-01 12:00:00', None, None); assert res.tzinfo == datetime.timezone.utc\"\n  },\n  {\n   \"title\": \"Using DateTime with timezone identifier string\",\n   \"language\": \"python\",\n   \"code\": \"from zoneinfo import ZoneInfo; from click.types import DateTime; dt_type = DateTime(timezone='America/New_York'); res = dt_type.convert('2023-01-01 12:00:00', None, None); assert res.tzinfo == ZoneInfo('America/New_York')\"\n  }\n ],\n \"non_goals\": [\n  \"Unchanged: to_info_dict() output remains byte-for-byte identical, with no new keys or modifications.\",\n  \"Unchanged: Existing format parsing logic and default formats work exactly as before.\",\n  \"Parsing custom timezone strings embedded directly inside the format string without a configured timezone argument is out of scope.\"\n ]\n}\n\nReference implementation diff:\ndiff --git a/src/click/types.py b/src/click/types.py\nindex b6e98a9..5a9d509 100644\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -8,6 +8,7 @@ import stat\n import sys\n import typing as t\n import uuid\n+import datetime as dt\n from datetime import datetime\n from gettext import gettext as _\n from gettext import ngettext\n@@ -538,18 +539,36 @@ class DateTime(ParamType[datetime]):\n                     which they should be tried. Defaults to\n                     ``'%Y-%m-%d'``, ``'%Y-%m-%dT%H:%M:%S'``,\n                     ``'%Y-%m-%d %H:%M:%S'``.\n+    :param timezone: A timezone object or identifier string to localize\n+                     or convert parsed datetimes.\n     \"\"\"\n \n     name = \"datetime\"\n \n     formats: cabc.Sequence[str]\n+    _timezone: dt.tzinfo | str | None\n \n-    def __init__(self, formats: cabc.Sequence[str] | None = None):\n+    def __init__(\n+        self,\n+        formats: cabc.Sequence[str] | None = None,\n+        timezone: dt.tzinfo | str | None = None,\n+    ) -> None:\n         self.formats = formats or [\n             \"%Y-%m-%d\",\n             \"%Y-%m-%dT%H:%M:%S\",\n             \"%Y-%m-%d %H:%M:%S\",\n         ]\n+        self._timezone = timezone\n+        if isinstance(timezone, str):\n+            from zoneinfo import ZoneInfo\n+            ZoneInfo(timezone)\n+\n+    @property\n+    def timezone(self) -> dt.tzinfo | None:\n+        if isinstance(self._timezone, str):\n+            from zoneinfo import ZoneInfo\n+            return ZoneInfo(self._timezone)\n+        return self._timezone\n \n     def to_info_dict(self) -> DateTimeInfoDict:\n         return {\"formats\": self.formats, **super().to_info_dict()}\n@@ -566,14 +585,25 @@ class DateTime(ParamType[datetime]):\n     def convert(\n         self, value: t.Any, param: Parameter | None, ctx: Context | None\n     ) -> datetime:\n+        dt: datetime | None = None\n         if isinstance(value, datetime):\n-            return value\n-\n-        for format in self.formats:\n-            converted = self._try_to_convert_date(value, format)\n-\n-            if converted is not None:\n-                return converted\n+            dt = value\n+        else:\n+            for format in self.formats:\n+                converted = self._try_to_convert_date(value, format)\n+\n+                if converted is not None:\n+                    dt = converted\n+                    break\n+\n+        if dt is not None:\n+            tz = self.timezone\n+            if tz is not None:\n+                if dt.tzinfo is None:\n+                    dt = dt.replace(tzinfo=tz)\n+                else:\n+                    dt = dt.astimezone(tz)\n+            return dt\n \n         formats_str = \", \".join(map(repr, self.formats))\n         self.fail(\n\n\nMutants no test detected:\n[\n {\n  \"id\": \"m007\",\n  \"file\": \"src/click/types.py\",\n  \"line\": 588,\n  \"from\": \"dt: datetime | None = None\",\n  \"to\": \"pass\"\n }\n]",
+  "temperature": 0.2,
+  "seed": 7,
+  "json_schema": {
+   "$defs": {
+    "MutantRuling": {
+     "properties": {
+      "id": {
+       "title": "Id",
+       "type": "string"
+      },
+      "verdict": {
+       "enum": [
+        "equivalent",
+        "outside-contract",
+        "missing-test"
+       ],
+       "title": "Verdict",
+       "type": "string"
+      },
+      "clause": {
+       "default": "",
+       "title": "Clause",
+       "type": "string"
+      },
+      "hint": {
+       "default": "",
+       "description": "for missing-test: input and expected result",
+       "title": "Hint",
+       "type": "string"
+      }
+     },
+     "required": [
+      "id",
+      "verdict"
+     ],
+     "title": "MutantRuling",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "rulings": {
+     "items": {
+      "$ref": "#/$defs/MutantRuling"
+     },
+     "title": "Rulings",
+     "type": "array"
+    }
+   },
+   "required": [
+    "rulings"
+   ],
+   "title": "TriageList",
+   "type": "object"
+  },
+  "max_output_tokens": 65536,
+  "thinking": "high"
+ },
+ "response": {
+  "text": "{\"rulings\":[{\"id\":\"m007\",\"verdict\":\"missing-test\",\"clause\":\"Existing format parsing logic\",\"hint\":\"Pass an invalid date string that matches none of the formats to DateTime.convert, and verify that it raises a parameter conversion error rather than a NameError.\"}]}",
+  "model": "gemini-3.5-flash-lite",
+  "input_tokens": 1897,
+  "output_tokens": 59,
+  "thinking_tokens": 2381,
+  "seconds": 13.0
+ }
+}
