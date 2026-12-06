@@ -51,8 +51,11 @@ class ValidationResult(BaseModel):
 
 
 def _harbor() -> str:
-    candidate = Path(sys.executable).with_name("harbor")
-    return str(candidate) if candidate.exists() else "harbor"
+    for name in ("harbor", "harbor.exe"):
+        candidate = Path(sys.executable).with_name(name)
+        if candidate.exists():
+            return str(candidate)
+    return "harbor"
 
 
 def lint(task_dir: Path) -> tuple[bool, list[dict]]:
@@ -68,17 +71,35 @@ def lint(task_dir: Path) -> tuple[bool, list[dict]]:
     return proc.returncode == 0 and not findings, findings
 
 
-def _local_twin(task_dir: Path, image: str) -> Path:
-    """Copy of the task that tells Harbor to use the locally built twin image."""
+def supports_egress_control() -> bool:
+    from harbor.environments.docker.docker import DockerEnvironment
+
+    return DockerEnvironment._egress_control_kernel_support()
+
+
+def _local_twin(
+    task_dir: Path, image: str | None = None, *, static_verifier_network: bool = False
+) -> Path:
+    """Copy of the task adapted for local Harbor runs without changing canonical packages."""
     twin = CACHE / "twins" / task_dir.name
     if twin.exists():
         shutil.rmtree(twin)
     shutil.copytree(task_dir, twin)
+    for path in twin.rglob("*"):
+        if path.is_file() and (
+            path.suffix in {".sh", ".patch", ".py"} or path.name == "Dockerfile"
+        ):
+            data = path.read_bytes()
+            if b"\r\n" in data:
+                path.write_bytes(data.replace(b"\r\n", b"\n"))
     import tomllib
 
     config = tomllib.loads((twin / "task.toml").read_text(encoding="utf-8"))
-    config.setdefault("environment", {})["docker_image"] = image
-    (twin / "task.toml").write_text(tomli_w.dumps(config), encoding="utf-8")
+    if image:
+        config.setdefault("environment", {})["docker_image"] = image
+    if static_verifier_network:
+        config.setdefault("verifier", {})["network_mode"] = "public"
+    (twin / "task.toml").write_text(tomli_w.dumps(config), encoding="utf-8", newline="\n")
     return twin
 
 
@@ -125,7 +146,7 @@ def harbor_run(
 
 
 def relative(path: Path) -> str:
-    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path.name
 
 
 def run_agent(task_dir: Path, agent: str, attempts: int, out_root: Path) -> AgentRun:
@@ -170,9 +191,10 @@ def validate_task(
 
     run_dir = task_dir
     twin_image = None
-    if uses_local_twin():
-        twin_image = build_environment_image(target)
-        run_dir = _local_twin(task_dir, twin_image)
+    static_net = not supports_egress_control()
+    if uses_local_twin() or static_net:
+        twin_image = build_environment_image(target) if uses_local_twin() else None
+        run_dir = _local_twin(task_dir, twin_image, static_verifier_network=static_net)
 
     out_root = EVIDENCE / "harbor" / task_dir.name
     runs = [run_agent(run_dir, agent, attempts, out_root) for agent in ("nop", "oracle")]

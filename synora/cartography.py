@@ -103,7 +103,7 @@ def static_symbols(package_dir: Path, package: str) -> tuple[list[str], list[Sym
         module = f"{package}.{path.stem}" if path.stem != "__init__" else package
         modules.append(module)
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        rel = str(path.relative_to(root.parent))
+        rel = path.relative_to(root.parent).as_posix()
         for node in tree.body:
             if isinstance(node, ast.ClassDef):
                 symbols.append(

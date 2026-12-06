@@ -96,8 +96,10 @@ def run_once(
         for group, files in (("feature", bundle.feature_tests), ("guard", bundle.guard_tests)):
             (stage / group).mkdir(parents=True, exist_ok=True)
             for test in files:
-                (stage / group / test.name).write_text(test.content, encoding="utf-8")
-        (stage / "feature.patch").write_text(patch_text or bundle.patch, encoding="utf-8")
+                (stage / group / test.name).write_text(test.content, encoding="utf-8", newline="\n")
+        (stage / "feature.patch").write_text(
+            patch_text or bundle.patch, encoding="utf-8", newline="\n"
+        )
         out.mkdir()
         out.chmod(0o777)
 

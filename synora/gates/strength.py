@@ -100,7 +100,7 @@ def patched_sources(source_root: Path, patch: str) -> dict[str, str]:
             if origin.exists():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_bytes(origin.read_bytes())
-        (root / "feature.patch").write_text(patch, encoding="utf-8")
+        (root / "feature.patch").write_text(patch, encoding="utf-8", newline="\n")
         proc = subprocess.run(
             ["git", "apply", "--whitespace=nowarn", "feature.patch"],
             cwd=root,
@@ -144,8 +144,8 @@ def measure(
         for group, files in (("feature", bundle.feature_tests), ("guard", bundle.guard_tests)):
             (stage / group).mkdir(parents=True, exist_ok=True)
             for test in files:
-                (stage / group / test.name).write_text(test.content, encoding="utf-8")
-        (stage / "feature.patch").write_text(bundle.patch, encoding="utf-8")
+                (stage / group / test.name).write_text(test.content, encoding="utf-8", newline="\n")
+        (stage / "feature.patch").write_text(bundle.patch, encoding="utf-8", newline="\n")
         (stage / "variants").mkdir()
         out.mkdir()
         out.chmod(0o777)
@@ -154,7 +154,7 @@ def measure(
         manifest = []
         for mutant in mutants:
             staged = f"variants/{mutant.id}.py"
-            (stage / staged).write_text(mutant.source, encoding="utf-8")
+            (stage / staged).write_text(mutant.source, encoding="utf-8", newline="\n")
             manifest.append({"id": mutant.id, "files": {mutant.file: staged}})
             described[mutant.id] = Variant(
                 id=mutant.id,
@@ -169,7 +169,7 @@ def measure(
             staged_files = {}
             for index, (rel, content) in enumerate(sorted(files.items())):
                 staged = f"variants/{variant.id}-{index}.py"
-                (stage / staged).write_text(content, encoding="utf-8")
+                (stage / staged).write_text(content, encoding="utf-8", newline="\n")
                 staged_files[rel] = staged
             manifest.append({"id": variant.id, "files": staged_files})
             described[variant.id] = variant

@@ -42,7 +42,7 @@ def test_package_layout(tmp_path):
         "tests/fail_to_pass.json",
         "tests/pass_to_pass.json",
     }
-    written = {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
+    written = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
     assert written == expected
     assert json.loads((root / "tests/fail_to_pass.json").read_text()) == [
         "tests/test_feature_demo.py::test_x"

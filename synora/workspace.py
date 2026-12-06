@@ -61,7 +61,7 @@ class Workspace:
                     problems.append(f"edit {number}: {edit.file} already exists; use search text")
                     continue
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(edit.replace, encoding="utf-8")
+                path.write_text(edit.replace, encoding="utf-8", newline="\n")
                 continue
             if not path.exists():
                 problems.append(f"edit {number}: {edit.file} does not exist")
@@ -71,7 +71,7 @@ class Workspace:
             if problem:
                 problems.append(f"edit {number}: search text {problem} in {edit.file}")
                 continue
-            path.write_text(updated, encoding="utf-8")
+            path.write_text(updated, encoding="utf-8", newline="\n")
         return problems
 
     def diff(self) -> str:

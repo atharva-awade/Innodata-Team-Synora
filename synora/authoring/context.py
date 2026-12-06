@@ -26,7 +26,7 @@ class RepoView:
         return package_dir / f"{parts[1]}.py"
 
     def module_file(self, module: str) -> str:
-        return str(self.module_path(module).relative_to(self.root))
+        return self.module_path(module).relative_to(self.root).as_posix()
 
     def read(self, relative: str) -> str:
         return (self.root / relative).read_text(encoding="utf-8")
@@ -104,7 +104,7 @@ class RepoView:
                 continue
             text = path.read_text(encoding="utf-8")[: max(budget, 0)]
             budget -= len(text)
-            blocks.append(f"# {path.relative_to(self.root)}\n{text}")
+            blocks.append(f"# {path.relative_to(self.root).as_posix()}\n{text}")
         conftest = self.root / "tests" / "conftest.py"
         if conftest.exists():
             blocks.insert(0, f"# tests/conftest.py\n{conftest.read_text(encoding='utf-8')}")

@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 
 from synora.gates.traceability import clause_tags
 from synora.harbor.images import build_environment_image, uses_local_twin
-from synora.harbor.validate import _local_twin, harbor_run, relative
+from synora.harbor.validate import _local_twin, harbor_run, relative, supports_egress_control
 from synora.ledger import Ledger
 from synora.paths import EVIDENCE
 from synora.target import CLICK, Target
@@ -174,8 +174,10 @@ def assess(
         raise RuntimeError("the blind solver needs GEMINI_API_KEY in the environment")
     task_dir = task_dir.resolve()
     run_dir = task_dir
-    if uses_local_twin():
-        run_dir = _local_twin(task_dir, build_environment_image(target))
+    static_net = not supports_egress_control()
+    if uses_local_twin() or static_net:
+        twin_image = build_environment_image(target) if uses_local_twin() else None
+        run_dir = _local_twin(task_dir, twin_image, static_verifier_network=static_net)
     clauses = clause_test_names(task_dir)
     out_root = EVIDENCE / "solver" / task_dir.name
     cli_version = os.environ.get("SYNORA_GEMINI_CLI_VERSION", GEMINI_CLI_VERSION)

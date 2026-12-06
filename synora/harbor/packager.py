@@ -72,7 +72,7 @@ def task_config(bundle: TaskBundle, target: Target) -> dict:
 
 def _write(path: Path, text: str, executable: bool = False) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
     if executable:
         path.chmod(0o755)
 
